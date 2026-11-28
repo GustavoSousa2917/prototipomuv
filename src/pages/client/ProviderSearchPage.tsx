@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -9,9 +9,12 @@ import Textarea from '../../components/ui/Textarea'
 import { useAuth } from '../../contexts/authContext'
 import { initialNeedDraft } from '../../domain/freightNeed'
 import type { NeedDraft, NeedErrors } from '../../domain/freightNeed'
-import { formatTariffAmount } from '../../domain/tariff'
 import { formatMeasure, vehicleTypes } from '../../domain/vehicle'
-import { searchProviders } from '../../services/providerSearch'
+import type { VehicleType } from '../../domain/vehicle'
+import { revalidateProvider, sameQuoteReference, sameQuotedTerms, searchProviders } from '../../services/providerSearch'
+import type { SearchCandidate, SearchResult } from '../../services/providerSearch'
+import { NeedSummary, ProviderCard, ProviderComparison, SearchCategories, QuoteConfirmation } from './ProviderSearchResults'
+import { captureSearchSources, useSearchFreshness } from './providerSearchFreshness'
 import { distanceMessages, resolveSimulatedDistance, simulatedPoints } from '../../services/simulatedDistance'
 
 function Endpoint({ label, value, error, onChange }: {
@@ -49,35 +52,160 @@ function Endpoint({ label, value, error, onChange }: {
 function NeedPage({ userId }: { userId: string }) {
   const [draft, setDraft] = useState(initialNeedDraft)
   const [errors, setErrors] = useState<NeedErrors>({})
-  const [result, setResult] = useState<ReturnType<typeof searchProviders>>()
+  const [result, setResult] = useState<SearchResult>()
+  const [step, setStep] = useState<'edit' | 'category' | 'compare' | 'review'>('edit')
+  const [category, setCategory] = useState<VehicleType>()
+  const [selected, setSelected] = useState<SearchCandidate>()
+  const [pending, setPending] = useState<{ candidate: SearchCandidate; review: boolean }>()
+  const [stale, setStale] = useState(false)
+  const [civilChanged, setCivilChanged] = useState(false)
+  const [message, setMessage] = useState('')
+  const [sourcesMatch, setSourcesMatch] = useState<() => boolean>()
+  const stepHeading = useRef<HTMLHeadingElement>(null)
+  const previousStep = useRef(step)
+  const previousConfirmation = useRef(false)
+  const invalidate = useCallback((dateChanged: boolean) => {
+    setStale(true)
+    if (dateChanged) setCivilChanged(true)
+  }, [])
+  useSearchFreshness(result?.evaluatedAt, sourcesMatch, invalidate)
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      previousStep.current = step
+      stepHeading.current?.focus()
+    }
+  }, [step])
+  useEffect(() => {
+    if (previousConfirmation.current && !pending && step === 'compare') stepHeading.current?.focus()
+    previousConfirmation.current = !!pending
+  }, [pending, step])
   const form = useRef<HTMLFormElement>(null)
-  const focusError = useRef(false)
   const distance = draft.originId && draft.destinationId ? resolveSimulatedDistance(draft.originId, draft.destinationId) : null
 
   useEffect(() => {
-    if (focusError.current) {
-      focusError.current = false
-      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')?.focus()
-    }
+    if (Object.keys(errors).length) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')?.focus()
   }, [errors])
 
+  function clearSelection() {
+    setSelected(undefined)
+    setPending(undefined)
+  }
+
+  function clearResearch() {
+    setResult(undefined)
+    setSourcesMatch(undefined)
+    setCategory(undefined)
+    clearSelection()
+    setStale(false)
+    setCivilChanged(false)
+  }
+
   function edit<K extends keyof NeedDraft>(field: K, value: NeedDraft[K]) {
+    if (draft[field] === value) return
     setDraft((previous) => ({ ...previous, [field]: value }))
     setErrors({})
-    setResult(undefined)
+    clearResearch()
+    setMessage('')
+  }
+
+  function acceptResearch(next: SearchResult, match: () => boolean) {
+    setResult(next)
+    setSourcesMatch(() => match)
+    setStale(false)
+    setCivilChanged(false)
+  }
+
+  function inputFailure(next: Exclude<ReturnType<typeof searchProviders>, SearchResult>) {
+    if (next.kind === 'unavailable') {
+      setStale(true)
+      setMessage('Avaliação inconclusiva. A fonte de dados está indisponível. Tente atualizar.')
+      return
+    }
+    if (next.kind === 'distanceError' && next.reason === 'unavailable') {
+      setStale(true)
+      setMessage(distanceMessages.unavailable + ' Tente atualizar.')
+      return
+    }
+    clearResearch()
+    setStep('edit')
+    if (next.kind === 'invalid') {
+      setErrors(next.errors)
+      setMessage(next.errors.date ? 'Atualize a data pretendida e pesquise novamente.' : 'Confira os campos indicados.')
+    } else if (next.kind === 'distanceError') {
+      setErrors({ destinationId: distanceMessages[next.reason] })
+      setMessage(distanceMessages[next.reason])
+    } else setMessage('A pesquisa exige uma sessão válida no contexto Cliente.')
+  }
+
+  function research() {
+    const match = captureSearchSources()
+    const next = searchProviders(userId, draft)
+    if (next.kind !== 'searched') {
+      inputFailure(next)
+      return
+    }
+    acceptResearch(next, match)
+    clearSelection()
+    setCategory(undefined)
+    setMessage('')
+    setStep('category')
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const next = searchProviders(userId, draft)
-    setResult(next)
-    if (next.kind === 'invalid') {
-      focusError.current = true
-      setErrors(next.errors)
-    } else if (next.kind === 'distanceError' && (next.reason === 'samePoint' || next.reason === 'invalidPoints' || next.reason === 'unsupported')) {
-      focusError.current = true
-      setErrors({ destinationId: distanceMessages[next.reason] })
+    research()
+  }
+
+  function chooseCategory(choice: VehicleType) {
+    if (stale) return
+    if (choice !== category) clearSelection()
+    setCategory(choice)
+    setMessage('')
+    setStep('compare')
+  }
+
+  function validate(candidate: SearchCandidate, review: boolean, confirmation?: SearchCandidate) {
+    const match = captureSearchSources()
+    const next = revalidateProvider(userId, draft, candidate)
+    if (next.kind === 'current') {
+      acceptResearch(next.result, match)
+      const baseline = confirmation ?? candidate
+      if (!sameQuotedTerms(baseline.estimate, next.candidate.estimate)) {
+        setSelected(candidate)
+        setPending({ candidate: next.candidate, review })
+        setStep('compare')
+        setMessage(confirmation ? 'O preço ou a distância mudou novamente. Confira os novos valores.' : 'Confirme a alteração antes de continuar.')
+        return
+      }
+      setSelected(next.candidate)
+      setPending(undefined)
+      setMessage(!sameQuoteReference(baseline.estimate, next.candidate.estimate)
+        ? 'Referência da estimativa atualizada, sem mudança de preço ou distância.'
+        : review ? '' : 'Prestador selecionado.')
+      setStep(review ? 'review' : 'compare')
+      return
     }
+    if (next.kind === 'ineligible' || next.kind === 'inconclusive' || next.kind === 'estimateUnavailable') {
+      acceptResearch(next.result, match)
+      setPending(undefined)
+      if (next.kind === 'ineligible') {
+        setSelected(undefined)
+        setMessage('O candidato deixou de atender aos critérios demonstrativos. Atualize a pesquisa ou escolha outro prestador.')
+      } else {
+        setSelected(candidate)
+        setStale(true)
+        setMessage(next.kind === 'inconclusive' ? 'Avaliação inconclusiva para o prestador escolhido. Atualize para tentar novamente.'
+          : 'Estimativa indisponível para o prestador escolhido. Atualize para tentar novamente.')
+      }
+      setStep('compare')
+      return
+    }
+    inputFailure(next)
+  }
+
+  function editNeed() {
+    setStep('edit')
+    setMessage('')
   }
 
   function field(key: Exclude<keyof NeedDraft, 'commonService'>, label: string, inputMode?: 'numeric' | 'decimal', required = false) {
@@ -85,20 +213,21 @@ function NeedPage({ userId }: { userId: string }) {
       onChange={(event) => edit(key, event.target.value)} />
   }
 
-  let message = ''
-  if (result?.kind === 'searched') {
-    if (result.incomplete) message = 'Pesquisa incompleta. Algumas opções não puderam ser verificadas.'
-    else if (!result.candidates.length && !result.unavailableEstimates) message = 'Nenhum candidato compatível com os critérios demonstrativos foi encontrado.'
-    else message = 'Pesquisa concluída.'
-  } else if (result?.kind === 'unavailable') message = 'Pesquisa incompleta. A fonte de dados está indisponível.'
-  else if (result?.kind === 'denied') message = 'A pesquisa exige uma sessão válida no contexto Cliente.'
-  else if (result?.kind === 'invalid') message = 'Confira os campos indicados.'
-  else if (result?.kind === 'distanceError') message = distanceMessages[result.reason]
+  const researchStatus = result?.incomplete ? 'Pesquisa incompleta. Algumas opções não puderam ser verificadas.'
+    : result && !result.candidates.length && !result.unavailableEstimates
+      ? 'Nenhum candidato compatível com os critérios demonstrativos foi encontrado.' : ''
+  const pastDate = civilChanged && !!result && draft.date < localDate()
+  const stageTitle = { edit: 'Caracterizar necessidade', category: 'Escolher categoria', compare: 'Comparar prestadores', review: 'Revisar seleção' }
 
   return <div className="space-y-4 [overflow-wrap:anywhere]">
     <h1 className="text-muv-h1 font-bold">Solicitar frete</h1>
-    <p>Informe sua necessidade para pesquisar prestadores no recorte demonstrativo.</p>
-    <form ref={form} onSubmit={submit} noValidate className="space-y-4">
+    <h2 ref={stepHeading} tabIndex={-1} className="text-muv-h2 font-semibold">{stageTitle[step]}</h2>
+    <p role="status">
+      {step === 'review' && !stale && 'Seleção revisada. '}
+      {message}
+      {stale && step !== 'edit' && (pastDate ? ' A data pretendida passou. Edite a necessidade.' : ' Atualização necessária antes de avançar.')}
+    </p>
+    <form ref={form} onSubmit={submit} noValidate hidden={step !== 'edit'} className={step === 'edit' ? 'space-y-4' : 'hidden'}>
       <Card className="space-y-4">
         <Select label="Modalidade" value={draft.modality} error={errors.modality} onChange={(event) => edit('modality', event.target.value)}>
           <option value="PESSOA">Pessoas</option><option value="ENCOMENDA">Encomendas</option>
@@ -147,26 +276,52 @@ function NeedPage({ userId }: { userId: string }) {
       <Textarea label="Observações (opcional)" value={draft.notes} error={errors.notes} onChange={(event) => edit('notes', event.target.value)} />
       <Button type="submit">Pesquisar prestadores</Button>
     </form>
-    <p role="status">{message}</p>
-    {result?.kind === 'searched' && <Card className="space-y-3">
-      <h2 className="text-muv-h2 font-semibold">Resumo da pesquisa</h2>
-      <p>Disponibilidade não verificada. Valores estimados com distância simulada.</p>
-      {result.unavailableEstimates > 0 && <p>Estimativa indisponível para parte das opções.</p>}
-      {Object.entries(vehicleTypes).map(([category, name]) => {
-        const candidates = result.candidates.filter((candidate) => candidate.category === category)
-        if (!candidates.length) return null
-        return <section key={category}>
-          <h3 className="font-semibold">{name} · {candidates.length}</h3>
-          <ul>{candidates.map((candidate) => <li key={candidate.estimate.tariffId}>
-            {candidate.name} · R$ {formatTariffAmount(candidate.estimate.cents)}
-          </li>)}</ul>
-        </section>
-      })}
-    </Card>}
+    {step !== 'edit' && result && <>
+      <p role="status">{researchStatus}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={editNeed}>Editar necessidade</Button>
+        <Button variant="outline" onClick={() => selected ? validate(selected, step === 'review') : research()}>Atualizar pesquisa</Button>
+      </div>
+      <NeedSummary result={result} />
+      {step === 'category' && <>
+        <p>Disponibilidade não verificada.</p>
+        <SearchCategories result={result} disabled={stale} choose={chooseCategory} />
+      </>}
+      {step === 'compare' && category && <>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-semibold">Categoria escolhida · {vehicleTypes[category]}</p>
+          <Button variant="outline" onClick={() => { setStep('category'); setMessage('') }}>Voltar às categorias</Button>
+        </div>
+        {pending && selected && <QuoteConfirmation previous={selected} current={pending.candidate}
+          confirm={() => validate(selected, pending.review, pending.candidate)}
+          cancel={() => { clearSelection(); setMessage('Escolha um prestador para continuar.') }} />}
+        <ProviderComparison result={result} category={category} selected={selected} stale={stale} disabled={stale || !!pending}
+          select={(candidate) => validate(candidate, false)} />
+        {!result.candidates.some((candidate) => candidate.category === category) && <p>Nenhuma opção comparável nesta categoria.</p>}
+        {selected && <Button disabled={stale || !!pending} onClick={() => validate(selected, true)}>Revisar seleção</Button>}
+      </>}
+      {step === 'review' && selected && <>
+        <ProviderCard candidate={selected} stale={stale} />
+        {stale ? <p>Revise novamente após atualizar a pesquisa.</p> : <Card className="space-y-2">
+          <h3 className="font-semibold">Seleção revisada.</h3>
+          <p>{result.need.modality === 'PESSOA'
+            ? 'Acomodação da bagagem depende de confirmação.'
+            : 'Acomodação física da encomenda depende de confirmação.'}</p>
+          <p>Nenhuma solicitação foi enviada. Nenhum recurso foi reservado e nenhum valor foi contratado.</p>
+        </Card>}
+        <Button variant="outline" onClick={() => { setMessage(''); setStep('compare') }}>Voltar à comparação</Button>
+      </>}
+    </>}
+    {step === 'edit' && result && <Button variant="outline" onClick={() => setStep('category')}>Voltar aos resultados</Button>}
   </div>
 }
 
+function localDate() {
+  const date = new Date()
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+}
+
 export default function ProviderSearchPage() {
-  const { user } = useAuth()
-  return user ? <NeedPage key={user.id} userId={user.id} /> : null
+  const { user, access } = useAuth()
+  return user && access?.activeContext?.kind === 'client' ? <NeedPage key={user.id} userId={user.id} /> : null
 }

@@ -1069,3 +1069,13 @@ comercial e a referência transitória de preço.
 A consulta não grava dados. LocalStorage não oferece transação global
 entre fontes e o serviço distingue fontes indisponíveis. A jornada fica
 em memória e o resumo é invalidado ao editar os campos.
+
+### Comparação, seleção e revisão
+
+A página observa as fontes já utilizadas pela Prontidão e a referência
+civil local. Eventos de armazenamento, foco, visibilidade, retorno e
+virada do dia apenas sinalizam desatualização. A revalidação lê as fontes
+novamente ao selecionar, revisar, confirmar mudança ou atualizar. O
+mesmo mecanismo de pesquisa distingue incerteza da opção escolhida e
+incerteza alheia. Toda a jornada reside em memória da página por conta e
+contexto. LocalStorage não fornece transação global ou reserva.

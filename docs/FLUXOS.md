@@ -227,3 +227,12 @@ exibe um resumo de candidatos confirmados por categoria e estimativa.
 Percurso ausente, pesquisa incompleta e ausência conclusiva são estados
 distintos. Alterar o formulário descarta o resumo. O fluxo atual
 termina no resumo da pesquisa.
+
+### Comparação e revisão em 16.4–16.5
+
+Após a pesquisa, escolha uma categoria comparável e depois um único
+prestador. A ação Revisar seleção revalida a escolha e exibe o resumo
+completo. Pode-se voltar à comparação ou editar a necessidade. Alterar
+um campo invalida os resultados anteriores. Alterações de distância ou
+preço exigem confirmação com nova revalidação. Perda conclusiva invalida
+a seleção e incerteza suspende a conclusão.

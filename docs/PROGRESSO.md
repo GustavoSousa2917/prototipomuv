@@ -1781,3 +1781,65 @@ demanda, com 10,83 kB no chunk de fatos compartilhados. Prontidão,
 Veículos, Tarifas e catálogo municipal permanecem sob demanda.
 A inspeção confirmou ausência de ciclos pertinentes e ausência de
 provisionamento privilegiado na produção.
+
+## Etapas 16.4–16.5 — Comparação, seleção e revisão
+
+As etapas 16.1–16.3 foram sincronizadas em
+`7f1cb5c7ecbe0624f8291ce6641cdc1d0fe9312e`. A jornada progressiva
+de `/cliente/solicitar-frete` abrange necessidade, escolha explícita
+de uma categoria, comparação, seleção única e revisão transitória.
+Comparação e revisão incluem resumo da necessidade, valores em BRL,
+distância simulada e disponibilidade não verificada. Não há envio,
+reserva, contratação ou gravação da jornada.
+
+A revalidação reutiliza a pesquisa comercial na seleção, revisão,
+atualização e confirmação. Mudança monetária ou de distância exige
+aceite explícito, reavaliado no momento da confirmação. Alteração
+de referência com os mesmos valores atualiza a referência. Perda
+conclusiva descarta a seleção e fontes obrigatórias indisponíveis
+suspendem a conclusão. Mudanças nas fontes e na data civil sinalizam
+desatualização sem substituir prestador ou preço. A segurança e o
+isolamento são demonstrativos e LocalStorage não fornece transação
+global entre coleções.
+
+Os testes isolados cobriram referência estável do prestador, revisão
+tarifária equivalente, aumento, redução, nova mudança antes do aceite
+e sessão ausente. Catálogos controlados cobriram distância alterada
+com e sem impacto monetário e percurso ausente. O catálogo de produção
+permaneceu intacto. A regressão isolada da pesquisa de 16.1–16.3
+passou nesta etapa. Evidências anteriores de tarifa, preparação e
+pares foram reaproveitadas.
+
+| Jornada Chromium | Evidência atual |
+|---|---|
+| A — Pessoas | Categorias e prestador explicitamente selecionados, ordenação, retorno preservando os campos e observação atualizada na revisão. |
+| B — Encomendas | Categoria e prestador únicos ainda exigem escolha. Resumo inclui medidas informativas e ressalva de acomodação. |
+| C — Tarifas | Duas abas e alteração pelo serviço do prestador. Aumento, segunda alteração antes do aceite, redução, revisão equivalente, retorno de foco e inativação. |
+| D — Elegibilidade | Um par alternativo mantém a escolha, a perda do último par invalida a seleção e a restauração exige nova ação explícita. |
+| E — Falhas e percurso | Fonte obrigatória inconsistente suspende revisão. Recuperação, troca de categoria e mudança para percurso não contemplado. |
+| F — Contexto e tempo | Abas independentes, recarga, troca de conta e contexto, guarda de motorista vinculado, logout, projeção mínima, virada civil e vencimento. |
+
+Os executores principal e complementar fecharam o Chromium e
+retornaram código zero. O complementar verificou foco visível por
+teclado, invalidação por capacidade e data, continuidade com falha
+alheia e guarda e exclusão comercial de contexto demonstrativo sem
+cadastro de negócio. As capturas abrangeram sete estados nas seis
+resoluções, sem rolagem
+horizontal indevida. Houve inspeção visual amostral de confirmação
+em 320 × 568 e revisão de encomendas em 1440 × 900. As 42 capturas
+ficam em `/workspaces/muv-test-tools/screenshots/etapa-16.4-16.5/`.
+Comparações integrais dos dois armazenamentos confirmaram ausência
+de gravação por pesquisa, comparação, seleção, confirmação e revisão.
+As alterações de cenário foram feitas separadamente. As ressalvas
+históricas de 15.5 e 16.0.5 permanecem preservadas.
+
+Build e lint passaram. O JavaScript inicial permanece em 466,87 kB.
+A pesquisa passou de 15,01 para 26,04 kB com a jornada completa. A
+coleta compartilhada, agora no chunk `providerReadiness`, passou de
+10,83 para 11,39 kB, incluindo reuso das chaves observadas.
+Busca, catálogo municipal e módulos operacionais seguem sob demanda.
+
+RF005 e IN-005 agora abrangem comparação, seleção e revisão
+demonstrativas e aguardam o encerramento integrado em 16.6. IN-017
+mantém cobertura parcial. Envio e sua revalidação pertencem à
+Etapa 17, com decisão de autocontratação pendente.

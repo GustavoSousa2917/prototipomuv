@@ -138,3 +138,10 @@ por pontos fictícios, critérios territoriais, temporais e de
 capacidade e resumo real da pesquisa por categoria. A disponibilidade
 não é verificada. A comparação completa, a seleção e a revisão ficam
 em 16.4–16.5. O envio permanece reservado à Etapa 17.
+
+## Etapas 16.4–16.5 — Comparação e revisão transitória
+
+As quatro categorias são exibidas, e categoria e prestador são
+escolhidos explicitamente. A jornada termina na revisão revalidada,
+com disponibilidade não verificada e distâncias simuladas. O envio
+e os endereços operacionais detalhados permanecem na Etapa 17.

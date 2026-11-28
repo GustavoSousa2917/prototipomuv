@@ -256,3 +256,14 @@ catálogo local. Endereços de coleta e entrega, eventual
 autocontratação, revalidação para envio e envio pertencem à Etapa 17.
 Disponibilidade, agenda, acomodação física e designação seguem
 pendentes. IN-004 e IN-009 conservam sua cobertura vigente.
+
+### Após 16.4–16.5
+
+A busca, comparação, seleção e revisão demonstrativas estão disponíveis.
+RF005 e IN-005 aguardam encerramento da validação integrada em 16.6.
+As guardas de motorista vinculado e contexto demonstrativo e a inspeção
+visual representativa já tiveram cobertura atual em 16.4–16.5.
+IN-017 segue parcial, IN-004 segue aberto e IN-009 mantém sua cobertura.
+Disponibilidade, acomodação, designação e segurança de produção seguem
+fora do recorte. A decisão sobre autocontratação e os endereços
+operacionais permanecem pendentes antes do envio na Etapa 17.

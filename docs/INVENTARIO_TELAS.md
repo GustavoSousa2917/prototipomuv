@@ -195,3 +195,9 @@ T08 recebe resumo demonstrativo de candidatos e estimativas, ainda
 sem a comparação e a seleção completas. T09 permanece referência
 para a revisão futura. `/cliente/prestadores` continua reservado
 para finalidade posterior.
+
+### Etapas 16.4–16.5
+
+T08 e T09 passam a ter cobertura de comparação, seleção e revisão na
+mesma página progressiva de T07. A revisão confirma apenas a seleção
+transitória. A finalidade de `/cliente/prestadores` permanece futura.

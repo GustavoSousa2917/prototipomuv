@@ -17,7 +17,7 @@ import type { ReadinessScope } from './providerFacts'
 import { resolveSimulatedDistance } from './simulatedDistance'
 
 const byName = new Intl.Collator('pt-BR')
-type SearchCandidate = {
+export type SearchCandidate = {
   provider: ProviderReference
   name: string
   type: ProviderReference['kind']
@@ -32,7 +32,26 @@ type SearchCandidate = {
   }
 }
 
-export function searchProviders(expectedUserId: string, draft: NeedDraft, date = new Date()) {
+export type SelectionReference = Pick<SearchCandidate, 'provider' | 'modality' | 'category'>
+
+export function selectionKey(reference: SelectionReference) {
+  return JSON.stringify([providerKey(reference.provider), reference.modality, reference.category])
+}
+
+export function sameQuotedTerms(left: SearchCandidate['estimate'], right: SearchCandidate['estimate']) {
+  return left.meters === right.meters && left.cents === right.cents && left.currency === right.currency
+}
+
+export function sameQuoteReference(left: SearchCandidate['estimate'], right: SearchCandidate['estimate']) {
+  return sameQuotedTerms(left, right)
+    && left.tariffId === right.tariffId && left.tariffRevision === right.tariffRevision
+    && left.minimumFareCents === right.minimumFareCents && left.ratePerKilometerCents === right.ratePerKilometerCents
+    && left.originId === right.originId && left.destinationId === right.destinationId
+    && left.routeId === right.routeId && left.catalogVersion === right.catalogVersion
+    && left.source === right.source && left.rule === right.rule
+}
+
+function evaluateSearch(expectedUserId: string, draft: NeedDraft, date: Date, target?: SelectionReference) {
   try {
     const session = sessionRepository.read()
     if (session?.userId !== expectedUserId) return { kind: 'denied' } as const
@@ -56,13 +75,24 @@ export function searchProviders(expectedUserId: string, draft: NeedDraft, date =
 
     const sources = readProviderFacts()
     const organizations = readFact(() => organizationRepository.read())
-    let incomplete = organizations.kind === 'unavailable' || sources.store.kind === 'unavailable'
+    const enumerationIncomplete = organizations.kind === 'unavailable' || sources.store.kind === 'unavailable'
+    let incomplete = enumerationIncomplete
+    let targetUncertain = target?.provider.kind === 'autonomous'
+      ? sources.store.kind === 'unavailable' : organizations.kind === 'unavailable'
+    let targetEstimateUnavailable = false
+    const uncertainCategories = new Set<VehicleType>()
+    const unavailableCategories = new Set<VehicleType>()
+    const matchesTarget = (provider: ProviderReference) => target && providerKey(provider) === providerKey(target.provider)
+    let unknownRegistration = enumerationIncomplete
     const providers: (ReadinessScope & { name: string })[] = []
     const isCommon = (id: string) => accounts.has(id) && resolveContexts(id, assignments).some(({ kind }) => kind === 'client')
     if (sources.store.kind === 'known') {
       for (const row of sources.store.value.autonomousRegistrations) {
         const name = accounts.get(row.userId)
-        if (!name) incomplete = true
+        if (!name) {
+          incomplete = unknownRegistration = true
+          if (matchesTarget({ kind: 'autonomous', providerId: row.id })) targetUncertain = true
+        }
         else if (isCommon(row.userId)) providers.push({
           provider: { kind: 'autonomous', providerId: row.id }, userId: row.userId,
           intendedModalities: row.intendedModalities, name,
@@ -73,7 +103,10 @@ export function searchProviders(expectedUserId: string, draft: NeedDraft, date =
       const owners = new Map(organizations.value.responsibilities.map((row) => [row.organizationId, row.userId]))
       for (const row of organizations.value.organizations) {
         const userId = owners.get(row.id)
-        if (!userId || !accounts.has(userId)) incomplete = true
+        if (!userId || !accounts.has(userId)) {
+          incomplete = unknownRegistration = true
+          if (matchesTarget({ kind: row.kind, organizationId: row.id })) targetUncertain = true
+        }
         else if (isCommon(userId)) providers.push({
           provider: { kind: row.kind, organizationId: row.id }, userId,
           intendedModalities: row.intendedModalities, name: row.tradeName || row.legalName,
@@ -91,6 +124,8 @@ export function searchProviders(expectedUserId: string, draft: NeedDraft, date =
         if (category.state === 'excluded') continue
         if (category.state === 'inconclusive' || tariffs.kind !== 'known') {
           incomplete = true
+          uncertainCategories.add(category.type)
+          if (target && matchesTarget(provider.provider) && category.type === target.category) targetUncertain = true
           continue
         }
         const tariff = tariffs.value.find((row) => row.status === 'active' && row.modality === need.modality && row.vehicleType === category.type)
@@ -98,6 +133,8 @@ export function searchProviders(expectedUserId: string, draft: NeedDraft, date =
         const price = estimateTariff(tariff, route.meters)
         if (price.kind !== 'estimated') {
           unavailableEstimates += 1
+          unavailableCategories.add(category.type)
+          if (target && matchesTarget(provider.provider) && category.type === target.category) targetEstimateUnavailable = true
           continue
         }
         candidates.push({
@@ -115,8 +152,30 @@ export function searchProviders(expectedUserId: string, draft: NeedDraft, date =
     }
     candidates.sort((a, b) => a.estimate.cents - b.estimate.cents || byName.compare(a.name, b.name)
       || providerKey(a.provider).localeCompare(providerKey(b.provider)))
-    return { kind: 'searched', candidates, incomplete, unavailableEstimates } as const
+    const result = {
+      kind: 'searched', candidates, incomplete, unavailableEstimates, need, route, evaluatedAt: date,
+      unknownRegistration, uncertainCategories, unavailableCategories,
+    } as const
+    return { kind: 'evaluated', result, targetUncertain, targetEstimateUnavailable } as const
   } catch {
     return { kind: 'unavailable' } as const
   }
+}
+
+export function searchProviders(expectedUserId: string, draft: NeedDraft, date = new Date()) {
+  const evaluation = evaluateSearch(expectedUserId, draft, date)
+  return evaluation.kind === 'evaluated' ? evaluation.result : evaluation
+}
+
+export type SearchResult = Extract<ReturnType<typeof searchProviders>, { kind: 'searched' }>
+
+export function revalidateProvider(expectedUserId: string, draft: NeedDraft, target: SelectionReference, date = new Date()) {
+  const evaluation = evaluateSearch(expectedUserId, draft, date, target)
+  if (evaluation.kind !== 'evaluated') return evaluation
+  const { result, targetUncertain, targetEstimateUnavailable } = evaluation
+  const candidate = result.candidates.find((option) => selectionKey(option) === selectionKey(target))
+  if (candidate) return { kind: 'current', candidate, result } as const
+  if (targetUncertain) return { kind: 'inconclusive', result } as const
+  if (targetEstimateUnavailable) return { kind: 'estimateUnavailable', result } as const
+  return { kind: 'ineligible', result } as const
 }
