@@ -1843,3 +1843,75 @@ RF005 e IN-005 agora abrangem comparação, seleção e revisão
 demonstrativas e aguardam o encerramento integrado em 16.6. IN-017
 mantém cobertura parcial. Envio e sua revalidação pertencem à
 Etapa 17, com decisão de autocontratação pendente.
+
+## Etapa 16.6 — Validação integrada da busca comercial
+
+16.4–16.5 foram sincronizadas no commit
+`65072e81613ab5b3f8460f2ac069839437cee92f`. A auditoria confirmou
+os contratos da DEC-052, a coleta somente leitura e sem migração
+automática, o catálogo 2026-11-v1 com cinco pontos IBGE e cinco
+percursos direcionais e a distância simulada em metros inteiros.
+Foram conferidas as fronteiras comerciais e privadas, a composição
+de capacidade e compatibilidade no mesmo par, a vigência inclusiva
+da CNH, a projeção comercial mínima e a limpeza de listeners e timers.
+
+| Jornada | Evidência executada em 16.6 |
+|---|---|
+| A — Pessoas | Jornada completa pela interface, quatro categorias, ordenação, seleção explícita mesmo com opção única, retorno com campos preservados e invalidação após edição. Capacidade superior à do veículo compatível exclui o par, ainda que exista outro veículo com lotação suficiente. |
+| B — Encomendas | Peso e volume no mesmo veículo, igualdade nos limites, exclusão de capacidade repartida, medidas informativas, resumo, estimativa e ressalvas de acomodação, contratação e reserva. |
+| C — Território e distância | Percursos intra, intermunicipal e interestadual, pontos iguais, sentido ausente, alteração das extremidades, mesma distância em todas as estimativas e cobertura por prestador e modalidade. |
+| D — Revalidação comercial | Duas abas, aumento e nova alteração antes do aceite, redução, revisão tarifária equivalente, tarifa inativa, par alternativo e nova seleção após perda e restauração. |
+| E — Acesso | Visitante, administração exclusiva, prestação e motorista vinculado. Trocas de conta e contexto, logout compartilhado, recarga, desmontagem, abas independentes e projeção comercial mínima. |
+| F — Integridade e tempo | Vazio conclusivo, pesquisa incompleta com e sem candidatos confirmados, fonte obrigatória inválida, estimativa indisponível, recuperação, sincronização, atualização explícita, vencimento inclusivo e virada da data civil com relógio controlado no navegador. |
+
+A checagem complementar confirmou a autorização privada da Prontidão,
+isolamento entre organizações da mesma conta, guarda e exclusão
+comercial de atribuição demonstrativa sem cadastro, continuidade de
+candidato confirmado diante de falha alheia e invalidação por capacidade
+e data. A execução também conferiu foco visível por teclado, primeiro erro,
+retorno de foco, estado selecionado e regiões de status.
+Foram reaproveitadas as evidências isoladas já suficientes de conversões
+e entradas inválidas, mudança de distância com e sem mudança de preço
+e percurso removido em catálogos controlados. As regressões de cadastro,
+regiões, autorização, vínculo, verificação, veículos e tarifas foram
+exercitadas na preparação e nos cenários. A simulação tarifária privada
+reaproveita evidência anterior.
+
+Os dois executores fecharam o Chromium 159.0.8154.6 e retornaram código
+zero. Os últimos registros foram “Chromium fechado; jornadas A–F
+concluídas” e “Chromium complementar fechado”. As comparações
+integrais de LocalStorage e SessionStorage cobriram a jornada completa,
+consultas repetidas, confirmação e atualização temporal. As operações
+explícitas de preparação e mudança de fonte foram isoladas dessas
+comparações. As consultas comerciais não produziram gravações.
+As ressalvas históricas de SIGTERM das etapas 15.5 e 16.0.5 permanecem.
+
+As medições automatizadas cobriram dez estados nas seis resoluções,
+sem rolagem horizontal indevida. A inspeção visual direta complementar
+abrangeu 1280 × 720, 1024 × 768, 768 × 1024 e 390 × 844, com formulários,
+categorias, nomes longos, pesquisa incompleta, percurso ausente,
+confirmação, perda e revisão. As inspeções de 320 × 568 e 1440 × 900
+foram reaproveitadas. As 60 capturas ficam em
+`/workspaces/muv-test-tools/screenshots/etapa-16.6/`.
+
+Nenhum defeito funcional reproduzível foi identificado. O diff é
+exclusivamente documental. Build e lint passaram. O JavaScript inicial
+ficou em 466,87 kB, a pesquisa em 26,04 kB e a coleta compartilhada em
+11,39 kB. O carregamento sob demanda permanece. A produção segue sem
+provisionamento privilegiado.
+
+A Etapa 16 está validada no escopo demonstrativo aprovado. RF005,
+IN-005 e US-002 abrangem a busca demonstrativa. US-003 cobre a
+caracterização sem envio. IN-017 permanece parcial pelo critério
+conservador das duas extremidades, sem avaliar municípios intermediários.
+RN012 e US-011 mantêm cobertura parcial de pares. As distâncias são
+fictícias, restritas ao catálogo e sem geocodificação, roteirização
+real ou APIs externas. Dados profissionais e veiculares são declarados.
+A seleção não comprova aptidão legal, disponibilidade, acomodação ou
+aceitação e não gera reserva, designação ou envio. O estado comercial é
+transitório, a segurança é demonstrativa e LocalStorage não oferece
+transação global. Versões antigas permanecem incompatíveis com
+registros veiculares estendidos.
+
+Próxima atividade prevista: diagnóstico da Etapa 17, Solicitações
+direcionadas, com decisões pendentes registradas em PENDENCIAS.md.

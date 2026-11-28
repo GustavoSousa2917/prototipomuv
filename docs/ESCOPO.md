@@ -145,3 +145,13 @@ As quatro categorias são exibidas, e categoria e prestador são
 escolhidos explicitamente. A jornada termina na revisão revalidada,
 com disponibilidade não verificada e distâncias simuladas. O envio
 e os endereços operacionais detalhados permanecem na Etapa 17.
+
+
+## Etapa 16.6 — Encerramento demonstrativo da busca comercial
+
+A Etapa 16 abrange a caracterização da necessidade, a pesquisa,
+comparação, seleção explícita e revisão revalidada. O estado comercial
+é transitório. As distâncias são fictícias e limitadas ao catálogo
+local de percursos. A avaliação territorial cobre as duas extremidades
+municipais sem avaliar os municípios intermediários. A disponibilidade
+e a acomodação física permanecem sem verificação.

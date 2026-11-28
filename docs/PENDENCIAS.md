@@ -267,3 +267,20 @@ IN-017 segue parcial, IN-004 segue aberto e IN-009 mantém sua cobertura.
 Disponibilidade, acomodação, designação e segurança de produção seguem
 fora do recorte. A decisão sobre autocontratação e os endereços
 operacionais permanecem pendentes antes do envio na Etapa 17.
+
+
+### Após o encerramento da Etapa 16
+
+RF005 e IN-005 têm cobertura da busca demonstrativa conforme a DEC-052.
+IN-017 permanece parcial. IN-004 segue aberto e IN-009 preserva suas
+decisões vigentes. Disponibilidade, aceitação pelo prestador, reserva,
+designação, envio e segurança de produção seguem fora da cobertura.
+
+Próxima atividade prevista: diagnóstico da Etapa 17, Solicitações
+direcionadas. Antes da implementação, decidir regra de autocontratação,
+identificação da necessidade para evitar negociações concorrentes,
+complementação dos pontos operacionais e contrato de envio. Avaliar
+revalidação final, referência histórica da necessidade e estimativa,
+persistência da solicitação, estados iniciais e transições autorizadas.
+Definir consulta pelo cliente, recebimento exclusivo pelo destinatário,
+privacidade operacional, concorrência e falhas de gravação.

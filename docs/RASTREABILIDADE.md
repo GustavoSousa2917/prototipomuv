@@ -10,7 +10,7 @@ As rotas abaixo são referências de planejamento. A linha de RF001, RU001 e US-
 | RF002, US-016, RN004, RU008, RU012, DEC-044 | Prestador/admin | Solicitação, pré-requisitos, análise com ciência de diferenças, decisão, histórico e reenvio. | T06,T39 | /prestador/{autonomo,empresa,cooperativa}/autorizacoes, /admin/autorizacoes e /admin/autorizacoes/:id | Jornadas 1–6 de 11.6 e evidências de concorrência de 11.1–11.5. Independência, escopo, retrato imutável, confirmação, intenção protegida e decisão única. |
 | RF003,RU009,US-010,RN005,RN012,DEC-045,DEC-046,DEC-047 | Gestor/motorista | RF003 parcial. Perfil compartilhado, convites, vínculos, verificação e encerramento demonstrativos entregues. Validação integrada concluída em 12.7. Critérios operacionais pendentes. | T28,T29,A21 | /conta/motorista, /conta/motorista/convites, /prestador/{empresa,cooperativa}/motoristas/:linkId e /conta/motorista/vinculos | Titularidade, aceite atômico, isolamento, verificação, histórico e encerramento. |
 | RF004,RU009,US-009,DEC-019,DEC-048 | Prestador | Gerenciamento cadastral demonstrativo, com capacidades, correção de placa, histórico, inativação e reativação. Validação integrada em 13.5. | T19,T20,T23,T24,A26 | /prestador/{autonomo,empresa,cooperativa}/veiculos | Jornadas A–F de 13.5. Disponibilidade, compatibilidade e designação pendentes. |
-| RF005,RU002,US-002 | Cliente | Cobertura demonstrativa de formulário, elegibilidade, comparação, seleção e revisão em 16.1–16.5. Encerramento da validação em 16.6. | T08,T09,A01,A02 | /cliente/solicitar-frete | Compatibilidade por modalidade, região e condições; apenas elegíveis, filtros e estado vazio |
+| RF005,RU002,US-002 | Cliente | Cobertura demonstrativa de formulário, elegibilidade, comparação, seleção e revisão em 16.1–16.5. Validação integrada em 16.6 no recorte aprovado. | T08,T09,A01,A02 | /cliente/solicitar-frete | Compatibilidade por modalidade, região e condições; apenas elegíveis, filtros e estado vazio |
 | US-003,RN001,RN006–008,DEC-038 (RF a formalizar) | Cliente | Criar e encerrar solicitação direcionada | T07,A03,A05 | /cliente/solicitar-frete, /cliente/solicitacoes/:id | Prestador único antes do envio, encerramento após recusa, nova solicitação com histórico preservado, bloqueio de simultaneidade e ausência de reenvio automático |
 | RF006,RU010,US-006 | Prestador | Consultar solicitações direcionadas | T25,T26,A06 | /prestador/solicitacoes | Somente solicitações destinadas ao prestador; incluir as que aguardam resposta |
 | RF007,RN009,US-007,RU010 | Prestador | Propostas | T25,T27,A07,A08 | /prestador/solicitacoes/:id | Autorização, resposta exclusiva do prestador escolhido, concordância, contraproposta justificada ou recusa |
@@ -200,3 +200,16 @@ A revalidação antes do envio e a solicitação direcionada da DEC-038
 permanecem na Etapa 17. IN-017 é parcial. RN012 e US-011 permanecem
 dependentes das condições contratadas, disponibilidade e designação.
 RF006–RF009 e RNF003 seguem pendentes.
+
+
+#### Encerramento demonstrativo em 16.6
+
+DEC-052, RF005, IN-005 e US-002 cobrem a jornada validada de pesquisa,
+comparação, seleção e revisão, no escopo demonstrativo. US-003 cobre
+a caracterização da necessidade sem envio. As referências visuais
+T07–T09 foram reaproveitadas. IN-017 permanece parcial pela cobertura
+das duas extremidades. RN012 e US-011 contam com avaliação geral e
+específica de pares e permanecem parciais nas condições contratadas,
+disponibilidade e designação. RF002 e RF003 seguem parciais. RF004
+preserva a cobertura cadastral demonstrativa. RF006–RF009 e RNF003
+seguem pendentes. IN-004 segue aberto e IN-009 preserva o recorte vigente.
