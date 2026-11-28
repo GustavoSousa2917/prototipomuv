@@ -1049,3 +1049,23 @@ somente leitura e reutiliza sincronização, foco, visibilidade e a
 mudança da data civil. Mantêm-se os limites transacionais entre
 chaves. Uma futura designação deverá registrar fatos, revisões, data
 e política conforme a decisão do fluxo de frete.
+
+## Pesquisa demonstrativa de prestadores
+
+A rota do cliente carrega formulário, pesquisa e catálogo sob demanda.
+O catálogo fictício versionado referencia o catálogo IBGE local por
+código municipal. A resolução valida pontos, percursos, pares ordenados
+e distância. Nenhuma consulta geográfica externa é realizada.
+
+O serviço verifica a sessão e o contexto Cliente selecionado e enumera
+cadastros de negócio, sem usar a autorização privada do prestador.
+A coleta compartilhada agrupa fatos por ProviderReference. A DEC-050
+preserva a avaliação padrão. A avaliação específica limita os pares à
+modalidade, à capacidade do mesmo veículo e à CNH do mesmo motorista
+vigente no dia pretendido. A DEC-051 continua formulando a política do
+par e a DEC-049 fornece a estimativa. A projeção entrega o mínimo
+comercial e a referência transitória de preço.
+
+A consulta não grava dados. LocalStorage não oferece transação global
+entre fontes e o serviço distingue fontes indisponíveis. A jornada fica
+em memória e o resumo é invalidado ao editar os campos.

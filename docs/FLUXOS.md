@@ -90,7 +90,7 @@ Contestações: uma por frete concluído, cliente abre, prestador responde uma v
 
 ## Rotas propostas (não implementadas)
 Público: /, /login, /cadastro, /recuperar-senha, /redefinir-senha. Compartilhadas: /conta, /notificacoes.
-Cliente: /cliente/solicitar, /cliente/prestadores/:id (e listagem), /cliente/solicitacoes/:id (e listagem), /cliente/solicitacoes/:id/propostas, /cliente/fretes/:id (e listagem), /cliente/historico.
+Cliente: /cliente/solicitar-frete, /cliente/prestadores/:id (e listagem), /cliente/solicitacoes/:id (e listagem), /cliente/solicitacoes/:id/propostas, /cliente/fretes/:id (e listagem), /cliente/historico.
 Prestador: /prestador, /prestador/solicitacoes/:id, /prestador/propostas, /prestador/fretes/:id, /prestador/veiculos/:id, /prestador/motoristas/:id (gestor), /prestador/perfil, /prestador/{autonomo,empresa,cooperativa}/tarifas, /prestador/autorizacoes, /prestador/achados-perdidos, /prestador/contestacoes, /prestador/historico; respectivas listagens.
 Motorista: /motorista, /motorista/fretes/:id (e listagem), /motorista/achados-perdidos, /motorista/historico, vínculos em conta.
 Admin: /admin, /admin/prestadores, /admin/autorizacoes/:id e /admin/contestacoes/:id, respectivas listagens.
@@ -217,3 +217,13 @@ histórico. Em Prontidão, a compatibilidade por categoria é apresentada
 junto às condições cadastrais, com motivos e links para os cadastros.
 Somente um par suficiente no mesmo grupo de modalidade e categoria
 permite a conclusão conjunta, sujeito às condições cadastrais.
+
+### Pesquisa demonstrativa em 16.1–16.3
+
+No contexto Cliente, abra Solicitar frete, informe a modalidade,
+escolha UF, município e ponto fictício em cada extremidade e preencha
+a necessidade. O percurso fornece a distância simulada. A pesquisa
+exibe um resumo de candidatos confirmados por categoria e estimativa.
+Percurso ausente, pesquisa incompleta e ausência conclusiva são estados
+distintos. Alterar o formulário descarta o resumo. O fluxo atual
+termina no resumo da pesquisa.

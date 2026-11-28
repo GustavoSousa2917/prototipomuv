@@ -1719,3 +1719,65 @@ código, decisões e formatos persistidos.
 A Etapa 16.0 está funcionalmente encerrada no escopo demonstrativo.
 A próxima atividade é o diagnóstico da busca e seleção de
 prestadores, com preparação da futura DEC-052.
+
+## Etapas 16.1–16.3 — Necessidade, distância e pesquisa
+
+O encerramento da Etapa 16.0 foi versionado e sincronizado em
+`50a353df40f34b189fba541da0a21c5052729508`. A DEC-052 registra
+P16-01 a P16-19. A cobertura atual é parcial para P16-15, P16-18
+e P16-19, com comparação completa, seleção e revisão reservadas
+a 16.4–16.5. O envio permanece na Etapa 17.
+
+O formulário funcional usa `/cliente/solicitar-frete` no contexto
+Cliente. O catálogo versionado contém cinco pontos fictícios, três
+em Fortaleza e um em cada um dos municípios de Caucaia e Natal.
+Há cinco percursos direcionais com distâncias simuladas, incluindo
+dois sentidos entre pontos de Fortaleza com distâncias distintas.
+A fonte resolve a distância automaticamente e a interface exibe
+o valor sem edição. As regiões dos prestadores seguem usando
+o catálogo municipal nacional existente.
+
+A coleta somente leitura parte de registros de negócio e agrupa
+dados por prestador. A pesquisa filtra as duas extremidades, exige
+a capacidade específica no mesmo veículo, o par da DEC-051 e a
+vigência da CNH na data informada. A projeção mínima reúne a
+identidade comercial e a referência transitória da estimativa da
+DEC-049. A consulta não confirma disponibilidade. Alterar o
+formulário invalida a pesquisa anterior.
+
+### Validação
+
+Os testes isolados de catálogo, validações e conversões, território,
+capacidade, pares, vigência, incerteza e estimativas passaram. A
+regressão dos testes isolados da DEC-050 e da DEC-051 também passou.
+
+| Jornada | Resultado |
+|---|---|
+| A — Pessoas | Validação, associação de mensagem, foco inicial, distância automática, três tipos de prestador e nenhuma gravação por consultas repetidas. |
+| B — Encomendas | Declaração obrigatória, trio de medidas completo, igualdade de capacidade e preço invariável após alteração informativa. |
+| C — Percursos | Dois deslocamentos intramunicipais, intermunicipal, interestadual, pontos iguais, sentido ausente e invalidação ao editar. |
+| D — Elegibilidade | Cobertura das duas extremidades, isolamento e capacidade no mesmo par. |
+| E — Vigência e estimativas | Data de vencimento inclusiva, exclusão posterior, tarifa mínima, preço por km, arredondamento e referência transitória. |
+| F — Acesso e falhas | Guardas, troca de conta e contexto, logout, recarga, coleção inválida e projeção mínima. |
+
+Os dados fictícios foram preparados pelos serviços existentes, em
+armazenamento isolado. As consultas preservaram LocalStorage e
+SessionStorage. A execução complementar verificou tarifa inativa,
+tarifa de outra categoria, falha de leitura e candidato confirmado
+coexistindo com fonte indisponível. O Chromium da bateria principal
+e os complementares foram fechados e retornaram código zero. A
+checagem de teclado confirmou Enter, Tab, foco visível, foco no primeiro
+erro e região de anúncio. As ressalvas históricas de 15.5 e 16.0.5 seguem
+registradas. As guardas de motorista vinculado e contexto demonstrativo
+foram conferidas estaticamente, com jornadas dedicadas previstas em 16.6.
+Houve medição de largura em seis resoluções e inspeção visual direta
+amostral em 320 × 568. A inspeção direta complementar fica para 16.6.
+As 30 capturas externas ao Git ficam em
+`/workspaces/muv-test-tools/screenshots/etapa-16.1-16.3/`.
+
+Build e lint passaram. O JavaScript inicial passou de 466,63 para
+466,87 kB. O formulário e a pesquisa ficaram em 15,01 kB sob
+demanda, com 10,83 kB no chunk de fatos compartilhados. Prontidão,
+Veículos, Tarifas e catálogo municipal permanecem sob demanda.
+A inspeção confirmou ausência de ciclos pertinentes e ausência de
+provisionamento privilegiado na produção.

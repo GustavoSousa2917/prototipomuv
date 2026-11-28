@@ -512,3 +512,62 @@ PBT e lotação têm significado técnico próprio. A EAR é anotação
 da atividade remunerada na habilitação e o protótipo utiliza a
 declaração. Cursos, exames, regularidade oficial, requisitos de
 serviço, PBTC, CMT e exceções legais permanecem fora da avaliação.
+
+## DEC-052 — Busca e seleção demonstrativa de prestadores
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P16-01 | Caracterizar necessidade, pesquisar, sugerir categorias, comparar, selecionar um prestador e revisar. Envio reservado à Etapa 17. |
+| P16-02 | Necessidade individual por modalidade, com origem, destino e data obrigatórios. Horário e observações opcionais. Distância automática. Um deslocamento simples e um veículo. |
+| P16-03 | Passageiros inteiros positivos, excluído o condutor. Bagagem textual informativa. |
+| P16-04 | Descrição, quantidade de volumes, peso total, volume total e declaração de serviço comum obrigatórios em Encomendas. |
+| P16-05 | Dimensões opcionais de um volume identificado, com trio completo de medidas e finalidade informativa. |
+| P16-06 | Pontos fictícios associados aos municípios do catálogo IBGE. Endereços operacionais detalhados ficam para o contrato de envio. |
+| P16-07 | Exigir cobertura das duas extremidades pelo mesmo prestador e modalidade. IN-017 parcialmente endereçada. |
+| P16-08 | Resolver distância automaticamente em catálogo estático e versionado por par direcional, em metros inteiros positivos e seguros, sem edição. |
+| P16-09 | Usar data civil pretendida, horário informativo e vigência declarada da CNH na referência atual e no dia pretendido, inclusive no vencimento. |
+| P16-10 | Apresentar candidatos demonstrativos com disponibilidade não verificada. Agenda, conflitos, serviço imediato e reservas adiados. |
+| P16-11 | Enumerar cadastros de negócio efetivamente existentes e compartilhar coleta somente leitura abaixo da autorização privada. |
+| P16-12 | Exigir compatibilidade e capacidade no mesmo par, com território e tarifa correspondentes. |
+| P16-13 | Distinguir insuficiência, incerteza, pesquisa incompleta, estimativa indisponível, percurso não contemplado e fonte de distância indisponível. |
+| P16-14 | Preservar a busca sem bloqueio novo de autocontratação. Decidir o tema antes do envio. |
+| P16-15 | Sugerir categorias com candidatos comparáveis. Exigir escolha explícita de categoria e prestador, sem pré-seleção. |
+| P16-16 | Estimar pela DEC-049 com distância simulada única por necessidade. Referenciar percurso, catálogo e tarifa. Ordenar por valor, nome em pt-BR e referência estável. |
+| P16-17 | Exigir sessão de conta comum em contexto Cliente e projetar só os dados comerciais necessários. Exibir nome cadastral do autônomo e nome fantasia da organização com razão social como fallback. |
+| P16-18 | Manter estado em memória, por conta, contexto e aba, numa página progressiva até a revisão. |
+| P16-19 | Invalidar após alteração dos pontos ou necessidade. Revalidar na seleção, revisão e envio. Confirmar explicitamente alteração de distância ou preço. |
+
+O catálogo contém pontos sem coordenadas ou endereços reais. Município
+e UF derivam do catálogo municipal. A identidade e direção do percurso
+dependem dos pontos. Origem e destino iguais são inválidos. Ausência
+de percurso não produz zero nem pesquisa de candidatos. A distância
+simulada deve estar identificada e é somente leitura. Todos os
+candidatos usam a mesma distância.
+
+Peso em kg e volume em m³ aceitam até três casas decimais e dimensões
+em cm até uma casa. Persistência comercial não faz parte deste
+incremento. A representação normalizada usa gramas, litros, milímetros,
+metros e centavos inteiros seguros. A comparação de capacidade aceita
+igualdade e usa apenas a modalidade declarada. Acomodação física,
+bagagem e características informativas ficam sujeitas a confirmação.
+
+Condições cadastrais da DEC-050 são independentes da avaliação
+específica. A DEC-051 é aplicada ao mesmo motorista e veículo. Tarifas
+e regiões são verificadas no prestador e na modalidade pertinentes.
+Impedimento confirmado prevalece quando suficiente para exclusão. Um
+par comprovado prevalece sobre a incerteza de outros pares. Fontes
+inválidas não equivalem a coleções vazias e impedem afirmar completude
+quando podem mudar o resultado.
+
+A referência transitória usa prestador, modalidade, categoria, ID e
+revisão de tarifa, mínimo, taxa por km, moeda, pontos, percurso,
+versão, fonte, metros, centavos, regra e data de avaliação. A projeção
+comercial omite dados e históricos privados. A busca não prova
+disponibilidade temporal, aptidão legal ou acomodação. Não há reserva
+ou envio nesta etapa.
+
+A aprovação da decisão é integral. A entrega 16.1–16.3 cobre formulário,
+resolução de distância, políticas e consulta comercial resumida.
+P16-15, P16-18 e P16-19 têm cobertura parcial. Apresentação completa,
+escolha, revisão e suas revalidações ficam em 16.4–16.5, com envio e
+revalidação final na Etapa 17.

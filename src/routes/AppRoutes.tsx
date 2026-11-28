@@ -48,6 +48,7 @@ const DriverProfessionalPage = lazy(() => import('../pages/auth/DriverProfession
 const ProviderAuthorizationsPage = lazy(() => import('../pages/operational/ProviderAuthorizationsPage'))
 const AdminAuthorizationsPage = lazy(() => import('../pages/operational/AdminAuthorizationsPage'))
 const AdminAuthorizationDetailPage = lazy(() => import('../pages/operational/AdminAuthorizationDetailPage'))
+const ProviderSearchPage = lazy(() => import('../pages/client/ProviderSearchPage'))
 const ProviderReadinessPage = lazy(() => import('../pages/operational/ProviderReadinessPage'))
 const TariffsPage = lazy(() => import('../pages/operational/TariffsPage'))
 const VehiclesPage = lazy(() => import('../pages/operational/VehiclesPage'))
@@ -181,10 +182,7 @@ export default function AppRoutes() {
         <Route
           path="solicitar-frete"
           element={
-            <ClientPlaceholderPage
-              title="Solicitar frete"
-              description="Solicite serviços de transporte de pessoas ou encomendas."
-            />
+            <Suspense fallback={<Loading />}><ProviderSearchPage /></Suspense>
           }
         />
 

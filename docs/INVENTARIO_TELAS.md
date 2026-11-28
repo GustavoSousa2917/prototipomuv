@@ -187,3 +187,11 @@ cadastro e edição. Prontidão apresenta uma dimensão adicional de
 compatibilidade, com motivos por modalidade e categoria. T23–T24 e
 T28–T31 permanecem referências de frota, profissionais, designação
 e substituição nos respectivos escopos.
+
+### Etapas 16.1–16.3
+
+T07 passa a ter formulário funcional em `/cliente/solicitar-frete`.
+T08 recebe resumo demonstrativo de candidatos e estimativas, ainda
+sem a comparação e a seleção completas. T09 permanece referência
+para a revisão futura. `/cliente/prestadores` continua reservado
+para finalidade posterior.

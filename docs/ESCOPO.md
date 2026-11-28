@@ -130,3 +130,11 @@ Busca, elegibilidade específica, disponibilidade e designação
 continuam pendentes. A 16.0.5 valida e encerra o recorte demonstrativo
 da Etapa 16.0. A próxima atividade é o diagnóstico da busca e seleção
 de prestadores, com preparação da futura DEC-052.
+
+## Etapas 16.1–16.3 — Necessidade e pesquisa demonstrativa
+
+Formulário de Pessoas e Encomendas, distância simulada automática
+por pontos fictícios, critérios territoriais, temporais e de
+capacidade e resumo real da pesquisa por categoria. A disponibilidade
+não é verificada. A comparação completa, a seleção e a revisão ficam
+em 16.4–16.5. O envio permanece reservado à Etapa 17.

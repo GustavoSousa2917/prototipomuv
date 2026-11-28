@@ -245,3 +245,14 @@ Permanecem em aberto dados da necessidade, origem e destino,
 compatibilidade territorial, distância, capacidade específica,
 categorias sugeridas, disponibilidade, estimativas, comparação,
 revalidação e projeção comercial com privacidade.
+
+### Após 16.1–16.3
+
+RF005 e IN-005 seguem parciais até a comparação, escolha e revisão de
+16.4–16.5. IN-017 tem cobertura demonstrativa das extremidades,
+sem municípios intermediários. `/cliente/prestadores` segue com
+finalidade futura. Os percursos abrangem apenas pontos fictícios no
+catálogo local. Endereços de coleta e entrega, eventual
+autocontratação, revalidação para envio e envio pertencem à Etapa 17.
+Disponibilidade, agenda, acomodação física e designação seguem
+pendentes. IN-004 e IN-009 conservam sua cobertura vigente.

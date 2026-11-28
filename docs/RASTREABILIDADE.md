@@ -10,8 +10,8 @@ As rotas abaixo são referências de planejamento. A linha de RF001, RU001 e US-
 | RF002, US-016, RN004, RU008, RU012, DEC-044 | Prestador/admin | Solicitação, pré-requisitos, análise com ciência de diferenças, decisão, histórico e reenvio. | T06,T39 | /prestador/{autonomo,empresa,cooperativa}/autorizacoes, /admin/autorizacoes e /admin/autorizacoes/:id | Jornadas 1–6 de 11.6 e evidências de concorrência de 11.1–11.5. Independência, escopo, retrato imutável, confirmação, intenção protegida e decisão única. |
 | RF003,RU009,US-010,RN005,RN012,DEC-045,DEC-046,DEC-047 | Gestor/motorista | RF003 parcial. Perfil compartilhado, convites, vínculos, verificação e encerramento demonstrativos entregues. Validação integrada concluída em 12.7. Critérios operacionais pendentes. | T28,T29,A21 | /conta/motorista, /conta/motorista/convites, /prestador/{empresa,cooperativa}/motoristas/:linkId e /conta/motorista/vinculos | Titularidade, aceite atômico, isolamento, verificação, histórico e encerramento. |
 | RF004,RU009,US-009,DEC-019,DEC-048 | Prestador | Gerenciamento cadastral demonstrativo, com capacidades, correção de placa, histórico, inativação e reativação. Validação integrada em 13.5. | T19,T20,T23,T24,A26 | /prestador/{autonomo,empresa,cooperativa}/veiculos | Jornadas A–F de 13.5. Disponibilidade, compatibilidade e designação pendentes. |
-| RF005,RU002,US-002 | Cliente | Pesquisa pendente. A DEC-043 define a unidade territorial. A Etapa 11 prepara cobertura e situação administrativa. Compatibilidade segue em IN-017. | T08,T09,A01,A02 | /cliente/prestadores | Compatibilidade por modalidade, região e condições; apenas elegíveis, filtros e estado vazio |
-| US-003,RN001,RN006–008,DEC-038 (RF a formalizar) | Cliente | Criar e encerrar solicitação direcionada | T07,A03,A05 | /cliente/solicitar, /cliente/solicitacoes/:id | Prestador único antes do envio, encerramento após recusa, nova solicitação com histórico preservado, bloqueio de simultaneidade e ausência de reenvio automático |
+| RF005,RU002,US-002 | Cliente | Cobertura parcial em 16.1–16.3. Formulário, elegibilidade e resumo demonstrativo entregues. Comparação e seleção ainda pendentes. | T08,T09,A01,A02 | /cliente/solicitar-frete | Compatibilidade por modalidade, região e condições; apenas elegíveis, filtros e estado vazio |
+| US-003,RN001,RN006–008,DEC-038 (RF a formalizar) | Cliente | Criar e encerrar solicitação direcionada | T07,A03,A05 | /cliente/solicitar-frete, /cliente/solicitacoes/:id | Prestador único antes do envio, encerramento após recusa, nova solicitação com histórico preservado, bloqueio de simultaneidade e ausência de reenvio automático |
 | RF006,RU010,US-006 | Prestador | Consultar solicitações direcionadas | T25,T26,A06 | /prestador/solicitacoes | Somente solicitações destinadas ao prestador; incluir as que aguardam resposta |
 | RF007,RN009,US-007,RU010 | Prestador | Propostas | T25,T27,A07,A08 | /prestador/solicitacoes/:id | Autorização, resposta exclusiva do prestador escolhido, concordância, contraproposta justificada ou recusa |
 | DEC-003.2, DEC-003.6, DEC-003.9, DEC-003.14, DEC-003.15, DEC-038.3, DEC-049 | Prestador | Tarifas próprias e simulação manual entregues em 14.1–14.4. Seleção comercial pendente. | A25,T19,T20,T08 | /prestador/{autonomo,empresa,cooperativa}/tarifas | Jornadas A–F de 14.5 e evidências isoladas e concorrentes de 14.1–14.4. RF a formalizar em IN-004. |
@@ -180,3 +180,13 @@ acrescenta critérios de produto sem criar um RF específico.
 As referências visuais T23–T24 e T28–T31 e as fontes normativas
 registradas na DEC-051 foram reaproveitadas. Não se atribui novo RF
 à política demonstrativa.
+
+#### DEC-052 e pesquisa demonstrativa
+
+US-002, US-003, RU002, RF005, T07–T09 e IN-005 têm cobertura parcial
+pelo formulário e pela busca demonstrativa. IN-017 é parcialmente
+endereçada pela cobertura municipal das duas extremidades, sem
+comprovação de rota. IN-004 continua aberto e IN-009 mantém seus
+limites anteriores. RF006–RF009 e RNF003 seguem pendentes. RN012 e
+US-011 continuam dependentes das condições contratadas,
+disponibilidade e designação.

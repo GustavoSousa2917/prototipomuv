@@ -107,3 +107,7 @@ export const userRepository: UserRepository = {
 export function registeredUserIds(): ReadonlySet<string> {
   return new Set(readUsers().map(({ id }) => id))
 }
+
+export function readAccountNames() {
+  return new Map(readUsers().map(({ id, fullName }) => [id, fullName]))
+}

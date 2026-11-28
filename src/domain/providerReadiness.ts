@@ -161,15 +161,21 @@ const authorizationReasons = {
   NOT_REQUESTED: 'authorizationNotRequested', PENDING: 'authorizationPending', REJECTED: 'authorizationRejected',
 } as const
 
-export function evaluateReadiness(facts: ReadinessFacts, date: Date, fleet: Fact<Vehicle[]> = unavailable) {
+type SpecificReadiness = {
+  modality: FreightModality
+  vehicleFits: (vehicle: Vehicle) => boolean
+  driverFits: (driver: CompatibilityDriver) => boolean
+}
+
+export function evaluateReadiness(facts: ReadinessFacts, date: Date, fleet: Fact<Vehicle[]> = unavailable, specific?: SpecificReadiness) {
   const scopedFleet = fleet.kind === 'unavailable' ? unavailable
     : known(fleet.value.filter((row) => providerKey(row.provider) === providerKey(facts.provider)))
   const registration = check(facts.registration, 'registrationMissing', 'registrationUnavailable')
   const candidates = professionalCandidates(facts.professional, date)
   const professional = professionalCondition(facts.professional, candidates.map(({ condition }) => condition))
   const drivers = facts.professional.kind === 'organization' && facts.professional.candidates.kind === 'unavailable'
-    ? unavailable : known(candidates.map(({ condition, details }) => ({ state: condition.state, details })))
-  const modalities = (Object.keys(freightModalities) as FreightModality[]).map((modality) => {
+    ? unavailable : known(candidates.map(({ condition, details }) => ({ state: condition.state, details })).filter((driver) => !specific || specific.driverFits(driver)))
+  const modalities = (specific ? [specific.modality] : Object.keys(freightModalities) as FreightModality[]).map((modality) => {
     const input = facts.modalities[modality]
     const authorization: Condition = input.authorization.kind === 'unavailable'
       ? { state: 'unavailable', reasons: ['authorizationUnavailable'] }
@@ -183,10 +189,12 @@ export function evaluateReadiness(facts: ReadinessFacts, date: Date, fleet: Fact
       const tariff = check(input.categories[type].tariff, 'tariffMissing', 'tariffsUnavailable')
       const correspondence = all([vehicle, tariff])
       const currentVehicles = scopedFleet.kind === 'known'
-        ? known(scopedFleet.value.filter((row) => row.type === type && row.status === 'active' && row.modalities.includes(modality)))
+        ? known(scopedFleet.value.filter((row) => row.type === type && row.status === 'active' && row.modalities.includes(modality) && (!specific || specific.vehicleFits(row))))
         : unavailable
-      const compatibility = categoryCompatibility(drivers, currentVehicles, tariff, modality, date)
       const state = stateFor(input.intended, all([common, correspondence]))
+      const compatibility: CompatibilityAssessment = specific && (state === 'notIntended' || state === 'conditionsPending')
+        ? { state: 'notMet', reasons: [] }
+        : categoryCompatibility(drivers, currentVehicles, tariff, modality, date)
       return { type, vehicle, tariff, correspondence: correspondence.state, state, compatibility,
         combinedMet: state === 'conditionsMet' && compatibility.state === 'met' }
     })
