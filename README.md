@@ -65,3 +65,16 @@ contraste e movimento reduzido. Confira a prévia e aplique as preferências.
 Os ajustes são guardados neste navegador e preservados ao mudar de atuação.
 Na Central, use a pesquisa e o filtro de módulo para navegar entre prévias,
 ampliar a área de visualização e voltar ao catálogo.
+
+
+## Consolidação da Etapa 24
+
+O Design System aprovado na DEC-060 está integrado às interfaces
+funcionais. A auditoria visual percorreu as 151 entradas da Central em
+390 e 1440 px. Em contextos isolados, as jornadas de Pessoas e Encomendas
+passaram da necessidade à conclusão e à avaliação. A cobertura funcional
+e de acessibilidade é amostral fora dessas jornadas, com verificações em
+320, 390, 768, 1024 e 1440 px em cenários selecionados. A
+[matriz de cobertura](docs/evidencias/design-system/etapa-24-8/MATRIZ.csv)
+e o [relatório](docs/evidencias/design-system/etapa-24-8/RELATORIO.md)
+registram as evidências e as pendências para o protótipo acadêmico.

@@ -2756,21 +2756,46 @@ e a correção de título na Central estão descritas no
 [relatório da Etapa 24.7](evidencias/design-system/etapa-24-7/RELATORIO.md),
 com cobertura, verificações e pendências.
 
-## Etapa 24.8 · Auditoria parcialmente concluída
+## Etapa 24.8 · Revisão visual e jornadas principais verificadas
 
-A auditoria refinou o cadastro, a troca de contexto em Minha conta, a
-ação principal do painel do cliente e a descrição dos candidatos na
-escolha de categoria. O complemento adotou o percurso compartilhado no
-exemplo institucional, agrupou dados nos cards de frete e aplicou o estado
-vazio a contestações e avaliações. O [relatório](evidencias/design-system/etapa-24-8/RELATORIO.md)
-e a [matriz de cobertura](evidencias/design-system/etapa-24-8/MATRIZ.csv)
-registram as inspeções, verificações automatizadas e pendências da revisão.
-A inspeção em desktop e mobile cobriu a primeira dobra das 151 entradas.
-Ainda faltam a revisão do conteúdo completo e das interações em todas as
-variantes, os testes integrais das jornadas de frete e a validação ampliada
-de acessibilidade. A matriz identifica o alcance de cada verificação.
+As 151 prévias foram percorridas e inspecionadas em 390 e 1440 px,
+incluindo o conteúdo abaixo da primeira dobra. A matriz registra 45
+entradas satisfatórias, 18 com melhoria demonstrada no acumulado da
+etapa e 88 com pendência de teste. As pendências identificam ações
+alternativas e cenários ainda sem evidência, por entrada.
 
-## Próximas etapas
+O detalhe e a lista do motorista usam o percurso compartilhado sem
+repetição no resumo. A ficha do cliente usa o componente de nota
+individual aprovado. O painel de pós-serviço restaura o foco ao cancelar
+um formulário acionado, e a comparação inclui a ação visível no nome
+acessível do botão de seleção.
 
-A Etapa 24.9 ainda não foi iniciada. A Etapa 25 está suspensa. Os
-refinamentos aguardam a publicação manual da branch de integração.
+As duas jornadas contínuas chegaram à conclusão e à avaliação no mesmo
+frete de cada modalidade. A de Encomendas incluiu declaração de entrega
+pelo motorista vinculado e consulta pelo cliente. Foram confirmados
+separadamente a restrição por ocupação, os cadastros de empresa e
+cooperativa e a edição persistida de veículo e tarifa. O
+[relatório](evidencias/design-system/etapa-24-8/RELATORIO.md)
+e a [matriz](evidencias/design-system/etapa-24-8/MATRIZ.csv) registram
+a validação e os limites. A branch remota corresponde ao commit-base
+`2dee7dd`. A entrega está disponível na porta privada 5173.
+
+## Etapa 24.9 · Consolidação para publicação
+
+O responsável considerou suficiente a revisão da Etapa 24.8 para o
+escopo acadêmico. A consolidação reúne o Design System aprovado na
+DEC-060, a integração funcional e as evidências das 151 prévias e
+das duas jornadas completas. A revisão do diff e das evidências
+consolidadas não revelou defeito crítico ou regressão comprovada
+que impedisse a entrega. A matriz preserva os limites de cobertura
+por entrada e o relatório da Etapa 24.8 permanece como registro
+dos ensaios em Chromium.
+
+Na consolidação, `npm run build`, `npm run lint` e `git diff --check`
+passaram. `git fsck --full` terminou com código zero e listou seis
+árvores sem referência. O arquivo de evidências passou no teste de
+integridade, e sua matriz coincide com a versão do repositório.
+O `package-lock.json` local preexistente foi preservado fora do commit.
+
+A publicação da branch é manual. O merge na `main` depende de
+autorização específica. A Etapa 25 permanece suspensa.

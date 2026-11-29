@@ -421,11 +421,12 @@ alcance das verificações disponíveis.
 
 ### Após a integração do Design System
 
-A Etapa 24.8 está parcialmente concluída. Restam a revisão das interfaces
-abaixo da primeira dobra, a validação das variantes e interações em todas
-as larguras e os testes de acessibilidade fora dos cenários amostrados.
-As jornadas integrais de frete, os cadastros de empresa e cooperativa e a
-edição de frota e tarifas ainda têm pendências funcionais. A
-[matriz da auditoria](evidencias/design-system/etapa-24-8/MATRIZ.csv)
-registra a cobertura por entrada. A Etapa 24.9 ainda não começou e a
-Etapa 25 está suspensa.
+A Etapa 24.8 verificou a composição das 151 prévias, as duas jornadas
+contínuas de frete, os cadastros de empresa e cooperativa e a edição
+de veículo e tarifa. A [matriz da auditoria](evidencias/design-system/etapa-24-8/MATRIZ.csv)
+identifica ações e variantes sem teste registrado. Acessibilidade em
+dispositivos físicos, leitores de tela externos e contraste de todas
+as variantes permanece pendente. Na Etapa 24.9, essas limitações foram
+mantidas como pendências de verificação aceitas para a entrega acadêmica.
+A publicação da branch é manual e o merge na `main` depende de autorização
+específica. A Etapa 25 está suspensa.

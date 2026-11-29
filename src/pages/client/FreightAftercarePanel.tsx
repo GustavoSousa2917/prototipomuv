@@ -1,3 +1,4 @@
+import { CardRating } from '../../components/common/CardContent'
 import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
@@ -46,7 +47,10 @@ export function AftercareCase({ audience, item, refresh }: { audience: Audience;
   const status = useRef<HTMLParagraphElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
-  function open(next: Draft) {
+  const opener = useRef<HTMLButtonElement>(null)
+
+  function open(next: Draft, trigger: HTMLButtonElement) {
+    opener.current = trigger
     setText('')
     setMessage('')
     setDraft(next)
@@ -85,7 +89,7 @@ export function AftercareCase({ audience, item, refresh }: { audience: Audience;
   } else if (item.pending) {
     agreementControls = <Button disabled={busy} variant="outline" onClick={() => void save({ kind: 'withdraw', proposalId: item.pending!.id })}>Retirar proposta</Button>
   } else if (item.canPropose) {
-    agreementControls = <Button disabled={busy} variant="outline" onClick={() => open('propose')}>Propor alteração</Button>
+    agreementControls = <Button disabled={busy} variant="outline" onClick={(event) => open('propose', event.currentTarget)}>Propor alteração</Button>
   }
 
   return <div className="space-y-3 [overflow-wrap:anywhere]">
@@ -113,16 +117,20 @@ export function AftercareCase({ audience, item, refresh }: { audience: Audience;
           {item.dispute.closureReason && <> {item.dispute.closureReason}</>}</p>}
       </>}
       <div className="flex flex-wrap gap-2">
-        {item.canOpen && <Button disabled={busy} variant="outline" onClick={() => open('open')}>Abrir contestação</Button>}
-        {item.canRespond && <Button disabled={busy} variant="outline" onClick={() => open('respond')}>Responder contestação</Button>}
-        {item.canClose && <Button disabled={busy} variant="outline" onClick={() => open('close')}>Encerrar contestação</Button>}
+        {item.canOpen && <Button disabled={busy} variant="outline" onClick={(event) => open('open', event.currentTarget)}>Abrir contestação</Button>}
+        {item.canRespond && <Button disabled={busy} variant="outline" onClick={(event) => open('respond', event.currentTarget)}>Responder contestação</Button>}
+        {item.canClose && <Button disabled={busy} variant="outline" onClick={(event) => open('close', event.currentTarget)}>Encerrar contestação</Button>}
       </div>
     </Card>}
     {(item.terms && (item.rating || item.canReview || item.review)) && <Card className="space-y-2">
       <h2 className="font-semibold">Avaliação do prestador</h2>
       <p>{item.rating ? `${item.rating.average.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} de 5 · ${item.rating.count} avaliação(ões)` : 'Ainda sem avaliações'}</p>
-      {item.review && <p>Nota deste frete: {item.review.score} de 5. {item.review.comment}</p>}
-      {item.canReview && <Button disabled={busy} variant="outline" onClick={() => open('review')}>Avaliar prestador</Button>}
+      {item.review && <div className="space-y-1">
+        <p className="text-muv-small text-muted">Nota deste frete</p>
+        <CardRating score={item.review.score} />
+        {item.review.comment && <p className="whitespace-pre-wrap">{item.review.comment}</p>}
+      </div>}
+      {item.canReview && <Button disabled={busy} variant="outline" onClick={(event) => open('review', event.currentTarget)}>Avaliar prestador</Button>}
     </Card>}
     {draft && <Card>
       <form ref={formRef} key={draft} onSubmit={send} className="space-y-3" aria-label={formLabel[draft]}>
@@ -143,7 +151,7 @@ export function AftercareCase({ audience, item, refresh }: { audience: Audience;
           required={draft !== 'review' && (draft !== 'close' || audience === 'admin')} value={text} onChange={(event) => setText(event.target.value)} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" loading={busy}>{formLabel[draft]}</Button>
-          <Button disabled={busy} variant="outline" onClick={() => { setDraft(undefined); status.current?.focus() }}>Voltar</Button>
+          <Button disabled={busy} variant="outline" onClick={() => { setDraft(undefined); (opener.current ?? status.current)?.focus() }}>Voltar</Button>
         </div>
       </form>
     </Card>}

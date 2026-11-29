@@ -73,7 +73,7 @@ export function ProviderCard({ candidate, selected, stale, disabled, select }: {
     </dl>
     <p>{stale ? 'Critérios demonstrativos aguardam atualização.' : 'Critérios demonstrativos atendidos.'} Disponibilidade não verificada.</p>
     {select && <Button variant={selected ? 'secondary' : 'primary'} aria-pressed={selected ?? false}
-      disabled={disabled} onClick={select} aria-label={`${selected ? 'Selecionado' : 'Selecionar'}: ${candidate.name}`}>
+      disabled={disabled} onClick={select} aria-label={`${selected ? 'Selecionado' : 'Selecionar prestador'}: ${candidate.name}`}>
       {selected ? 'Selecionado' : 'Selecionar prestador'}
     </Button>}
   </Card>

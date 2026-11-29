@@ -454,10 +454,16 @@ Os títulos da Central acompanham mudanças de rota em uma prévia. O título
 da entrada ainda identifica a origem da navegação. O modo de largura
 mobile limita o quadro a 390 px, respeitando a janela disponível.
 
-## Etapa 24.8 · Auditoria parcial das interfaces
+## Etapa 24.8 · Refinamentos da auditoria
 
 O percurso do exemplo institucional, o estado vazio de avaliações e
 contestações e o agrupamento de valores em fretes e na comparação usam os
 padrões aprovados. A [matriz](evidencias/design-system/etapa-24-8/MATRIZ.csv)
 e o [relatório](evidencias/design-system/etapa-24-8/RELATORIO.md) registram o
 alcance da inspeção visual, as variantes pendentes e os testes funcionais.
+
+A ficha de frete do motorista apresenta o percurso com `CardRoute` no
+primeiro card e concentra as medidas no resumo da necessidade. A ficha
+do cliente reutiliza `CardRating` para a nota individual, com valor
+textual e comentário separado. Os formulários de pós-serviço retornam
+o foco ao acionador ao cancelar uma ação iniciada pelo usuário.

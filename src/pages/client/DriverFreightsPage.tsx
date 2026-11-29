@@ -44,9 +44,9 @@ export default function DriverFreightsPage() {
         const labels = item.need.modality === 'PESSOA' ? ['Embarque', 'Desembarque'] : ['Coleta', 'Entrega']
         return <article key={item.id} className="space-y-3">
           <Card className="space-y-2">
-            <CardHeading icon={Truck} title={`${item.origin.label} → ${item.destination.label}`}
+            <CardHeading icon={Truck} title={item.need.modality === 'PESSOA' ? 'Frete de pessoas' : 'Frete de encomendas'}
               meta={vehicleTypes[item.category]} status={<FreightStatusBadge status={item.status} />} />
-            {!freteId && <CardRoute origin={endpoints.origin} destination={endpoints.destination} />}
+            <CardRoute origin={endpoints.origin} destination={endpoints.destination} />
             {freteId && <details className="text-muv-small text-muted">
               <summary>Identificador do frete</summary><p>{item.id}</p>
             </details>}
@@ -60,7 +60,7 @@ export default function DriverFreightsPage() {
             {!freteId && <Link className={linkStyle} to={driverFreightRoute + '/' + item.id}>Ver detalhe do frete</Link>}
           </Card>
           {item.timeline && <FreightTimeline events={item.timeline} />}
-          <FreightNeedSummary need={item.need} meters={item.meters} endpoints={endpoints} />
+          <FreightNeedSummary need={item.need} meters={item.meters} endpoints={endpoints} showRoute={false} />
           <p>A acomodação física depende de confirmação.</p>
           {freteId && (['origin', 'destination'] as const).map((key, index) => {
             const { reference, instructions } = item.operational[key]

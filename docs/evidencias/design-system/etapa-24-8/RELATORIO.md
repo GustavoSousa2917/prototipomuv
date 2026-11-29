@@ -122,3 +122,36 @@ em cenários preexistentes.
 ## Parecer
 
 O cadastro aproveita melhor a largura útil, o painel separa a ação principal dos indicadores e a comparação descreve com mais precisão o resultado da busca. As capturas mostram uma linguagem visual consistente nas áreas observadas. Ainda há formulários e listas longas em que a inspeção da primeira dobra não cobre todas as ações. A cobertura registrada permite avaliar os refinamentos, com pendências de revisão integral. A entrega segue para avaliação do responsável na branch de integração.
+
+
+## Rodada de revisão final
+
+Na branch `work/etapa-24-7-design-system`, sobre `2dee7dd`, foram
+percorridas e inspecionadas as 151 prévias completas em 390 e 1440 px.
+A matriz registra 45 entradas satisfatórias, 18 melhoradas no acumulado
+e 88 com pendência de teste. A evidência funcional por entrada distingue
+prévia e rota real.
+
+A comparação passou a incluir “Selecionar prestador” no nome acessível
+do botão. O motorista passou a consultar um único percurso no primeiro
+card. O cliente passou a ver a nota do frete pelo componente compartilhado
+de avaliação, com a nota textual e o comentário em linhas próprias. No
+pós-serviço, Voltar retorna o foco ao acionador quando há um formulário
+aberto pelo usuário.
+
+As jornadas de Pessoas e Encomendas passaram desde a necessidade até
+conclusão e avaliação, em contextos e registros separados. O motorista
+vinculado declarou a entrega de Encomendas e o cliente verificou o
+recebedor. A reserva por ocupação foi verificada em cenário independente.
+O cadastro de empresa e cooperativa e a edição de veículo e tarifa
+foram conferidos após persistência. A Central confirmou busca, filtro,
+navegação, endereço direto, largura, tela cheia, retorno e isolamento.
+
+Houve verificação amostral nas cinco larguras com texto a 125% e 150%,
+alto contraste, movimento reduzido, teclado, foco e nomes acessíveis.
+A verificação em dispositivos físicos, com leitores de tela externos e
+de todas as combinações e ações registradas na matriz permanece pendente.
+
+Build, lint e verificações do Git passaram. A evidência detalhada foi
+empacotada em `backups/MUV-Etapa-24-8-Final.zip`, ignorado pelo Git.
+A entrega aguarda avaliação do responsável na porta privada 5173.
