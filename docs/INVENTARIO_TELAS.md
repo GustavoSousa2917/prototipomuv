@@ -268,3 +268,11 @@ A rota de origem de cada etapa transitória inicia o fluxo normal. Notificaçõe
 `/dev/showcase-preview` é a entrada técnica do quadro da Central. As páginas acadêmicas públicas são `/termos-de-uso` e `/privacidade`. As quatro rotas administrativas provisórias foram removidas.
 
 O catálogo final tem 151 entradas e 14 módulos, incluindo exemplos para os seis estados das solicitações, sete estados operacionais e detalhes de achados e perdidos nas quatro atuações autorizadas. As referências T/A continuam apontando às capturas originais e às adaptações aprovadas. A Central é a página que contém o catálogo, e a entrada do quadro é documentada como rota técnica.
+
+## Atualização da Etapa 24
+
+A Central preserva as 151 entradas em 14 módulos e as referências T/A.
+O catálogo combina pesquisa com seleção de módulo. As prévias apresentam
+perfil, navegação anterior e próxima, tela cheia e retorno ao catálogo com
+filtros preservados. O Design System inclui a prévia de acessibilidade e
+as duas etapas do cadastro. O histórico usa a tabela responsiva em desktop.

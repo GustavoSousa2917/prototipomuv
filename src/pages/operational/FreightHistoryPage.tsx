@@ -1,3 +1,6 @@
+import DataTable from '../../components/ui/DataTable'
+import { History } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { useReducer, useState } from 'react'
 import { Link } from 'react-router'
 import Card from '../../components/ui/Card'
@@ -55,10 +58,23 @@ export default function FreightHistoryPage({ audience }: { audience: RequestAudi
         </fieldset>
       </Card>
       <p role="status">{visible.length ? `${visible.length} registro(s)` : 'Nenhum registro para os filtros selecionados.'}</p>
-      <ul className="space-y-3">
+      {visible.length > 0 && <Card className="hidden lg:block">
+        <DataTable caption="Registros de atividade" columns={['Atividade', 'Percurso e contraparte', 'Datas', 'Condições', 'Consulta']}
+          rows={visible.map((row) => ({
+            id: row.id,
+            cells: [
+              <>{row.title}<span className="block font-normal text-muted">{row.status} · {row.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</span></>,
+              <>{row.route}<span className="block text-muted">{row.counterpart}</span></>,
+              <><time dateTime={row.at}>{new Date(row.at).toLocaleString('pt-BR')}</time><span className="block text-muted">Serviço {dateLabel(row.date)}</span></>,
+              <>{row.time && <span className="block">Horário {row.time}</span>}{row.cents !== null && <strong>{money(row.cents)}</strong>}{!row.time && row.cents === null && '—'}</>,
+              <Link className="text-primary underline" to={row.to}>Ver detalhes<span className="sr-only"> de {row.title}</span></Link>,
+            ],
+          }))} />
+      </Card>}
+      <ul className="space-y-3 lg:hidden">
         {visible.map((row) => <li key={row.id}>
           <Card className="space-y-2">
-            <h2 className="font-semibold">{row.title}</h2>
+            <CardHeading title={row.title} icon={History} />
             <p>{row.status} · {row.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</p>
             <p>{row.route} · {row.counterpart}</p>
             <p>Registro em <time dateTime={row.at}>{new Date(row.at).toLocaleString('pt-BR')}</time></p>

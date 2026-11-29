@@ -1,3 +1,5 @@
+import { Star } from 'lucide-react'
+import Card from '../../components/ui/Card'
 import { useReducer } from 'react'
 import { Link } from 'react-router'
 import { contractedFreightRoutes } from '../../constants/environmentRoutes'
@@ -17,8 +19,16 @@ export default function ProviderRatingsPage({ audience }: { audience: Exclude<Re
       : !rating ? <p>Ainda sem avaliações.</p> : <>
         <p>{rating.average.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} de 5 · {rating.count} avaliação(ões)</p>
         <ul className="space-y-2">{reviews.map((item) => <li key={item.id}>
-          <p>{item.review?.score} de 5. {item.review?.comment}</p>
-          <Link className="text-primary underline" to={contractedFreightRoutes[audience] + '/' + item.id}>Ver frete {item.id}</Link>
+          <Card className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex gap-1 text-warning" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) => <Star key={index} size={17} fill={index < (item.review?.score ?? 0) ? 'currentColor' : 'none'} />)}
+            </span>
+            <strong>{item.review?.score} de 5</strong>
+          </div>
+          {item.review?.comment && <p>{item.review.comment}</p>}
+          <Link className="text-primary underline" to={contractedFreightRoutes[audience] + '/' + item.id}>Ver frete avaliado</Link>
+          </Card>
         </li>)}</ul>
       </>}
   </section>

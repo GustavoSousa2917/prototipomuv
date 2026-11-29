@@ -64,7 +64,7 @@ export default function PublicHeader() {
   return (
     <header
       className="
-        sticky top-0 z-40
+        relative z-40
         border-b border-border
         bg-surface
       "

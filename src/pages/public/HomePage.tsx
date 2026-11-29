@@ -72,7 +72,7 @@ const questions = [
 ]
 
 const container = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
-const sectionSpacing = 'py-12 sm:py-16 lg:py-20'
+const sectionSpacing = 'py-9 sm:py-12 lg:py-14'
 const heading = 'text-muv-h1 font-bold tracking-tight text-primary-dark'
 const action = 'inline-flex min-h-[var(--muv-button-height)] items-center justify-center rounded-muv-button border px-5 py-2.5 text-center font-semibold transition-colors'
 const primaryAction = `${action} border-transparent bg-primary text-white hover:bg-primary-dark`
@@ -106,8 +106,8 @@ export default function HomePage() {
   return (
     <>
       <div className={`${container} py-5 sm:py-8`}>
-        <section className="grid overflow-hidden rounded-muv-panel bg-primary-light lg:grid-cols-2">
-          <div className="min-w-0 px-5 py-9 sm:p-10 lg:px-12 lg:py-14">
+        <section className="grid overflow-hidden rounded-muv-panel bg-primary-light lg:grid-cols-[1.2fr_1fr]">
+          <div className="min-w-0 px-4 py-7 sm:p-8 lg:px-10 lg:py-12">
             <p className="text-muv-label font-bold tracking-wider text-primary">
               CONECTANDO PESSOAS E CAMINHOS
             </p>
@@ -123,7 +123,7 @@ export default function HomePage() {
           </div>
           <div
             aria-hidden="true"
-            className="relative grid min-h-60 place-items-center overflow-hidden bg-primary-dark text-white lg:min-h-full"
+            className="relative grid min-h-44 place-items-center overflow-hidden bg-primary-dark text-white lg:min-h-full"
           >
             <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(var(--color-primary-soft)_1px,transparent_1px)] [background-size:22px_22px]" />
             <div className="absolute size-72 rounded-full border border-primary-soft/30 sm:size-96" />
@@ -141,7 +141,19 @@ export default function HomePage() {
         </section>
       </div>
 
-      <section className={`${container} pb-12 pt-5 sm:pb-16`}>
+      <section className={`${container} py-7`}>
+        <h2 className={heading}>Escolha o tipo de frete</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {[
+            { Icon: UsersRound, title: 'Pessoas', text: 'Informe o percurso, a data e a quantidade de passageiros.' },
+            { Icon: Package, title: 'Encomendas', text: 'Informe coleta, destino e as características dos volumes.' },
+          ].map(({ Icon, title, text }) => <Card key={title} className="flex items-start gap-3">
+            <Icon size={23} aria-hidden="true" className="mt-1 shrink-0 text-primary" />
+            <div><h3 className="text-muv-h3 font-semibold">{title}</h3><p className="text-muted">{text}</p></div>
+          </Card>)}
+        </div>
+      </section>
+      <section className={`${container} pb-9 pt-5 sm:pb-12`}>
         <h2 className={heading}>Para quem é o MUV</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <Card>

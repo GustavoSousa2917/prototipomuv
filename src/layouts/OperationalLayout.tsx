@@ -4,12 +4,13 @@ import {
   useRef,
 } from 'react'
 
-import { Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { X } from 'lucide-react'
 
 import Logo from '../components/common/Logo'
 
 import OperationalHeader from '../components/navigation/OperationalHeader'
+import BottomNavigation from '../components/navigation/BottomNavigation'
 import Sidebar from '../components/navigation/Sidebar'
 
 import type {
@@ -18,6 +19,7 @@ import type {
 
 type OperationalLayoutProps = {
   authenticated?: boolean
+  bottomItems?: readonly SidebarNavigationItem[]
   areaLabel: string
   userName: string
   profileLabel: string
@@ -29,6 +31,7 @@ type OperationalLayoutProps = {
 
 export default function OperationalLayout({
   authenticated = false,
+  bottomItems,
   areaLabel,
   userName,
   profileLabel,
@@ -86,7 +89,7 @@ export default function OperationalLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
 
       {/* Atalho de acessibilidade */}
 
@@ -119,7 +122,7 @@ export default function OperationalLayout({
 
       <div
         className="
-          mx-auto flex w-full
+          mx-auto flex w-full flex-1
           max-w-[var(--muv-container-width)]
           min-h-[calc(100dvh-var(--muv-header-height))]
           items-start
@@ -152,9 +155,17 @@ export default function OperationalLayout({
             focus:outline-none
           "
         >
+          {authenticated && location.pathname !== homeTo && <nav aria-label="Localização" className="mb-4 flex flex-wrap items-center gap-2 text-muv-small">
+            <Link to={homeTo} className="font-semibold text-primary underline">{areaLabel}</Link>
+            {items.filter(({ to }) => to !== homeTo && location.pathname.startsWith(to + '/')).slice(0, 1).map(({ to, label }) => (
+              <span key={to}> / <Link to={to} className="font-semibold text-primary underline">{label}</Link></span>
+            ))}
+          </nav>}
           <Outlet />
         </main>
       </div>
+
+      {bottomItems && <BottomNavigation items={bottomItems} className="lg:hidden" />}
 
       {/* Barra lateral mobile */}
 

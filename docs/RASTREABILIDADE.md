@@ -362,3 +362,15 @@ RN013 e RF013 ainda dependem de comunicação proativa em IN-014.
 | RNF001 e RNF002 | Cobertura parcial por verificações no navegador. Acessibilidade, desempenho e carga precisam de avaliação mais ampla. |
 | RNF003 e RNF004 | Sessão, guardas e disponibilidade local têm cobertura demonstrativa. As garantias de produção estão fora do escopo. |
 | DEC-059 | Termos acadêmicos, resolução das rotas provisórias, catálogo de telas e componentes, cenários fictícios e validação. |
+
+## Etapa 24 — DEC-060
+
+| Incremento | Aplicação |
+|---|---|
+| 24.1 | Tokens, painéis de preferências, escala de texto, contraste, movimento e verificação amostral WCAG 2.2 AA. |
+| 24.2 | Institucional e autenticação, navegação inferior do cliente e motorista, menu operacional agrupado e indicação de localização. |
+| 24.3 | Quinze famílias de cards abrangidas por ajustes de superfície, hierarquia ou componentes específicos. O histórico usa tabela em desktop. |
+| 24.4 | 151 entradas preservadas e 29 componentes e padrões no catálogo visual, com filtros, navegação de prévias e tela cheia. |
+
+As referências comerciais, os contextos e as transições documentadas na
+Etapa 23 permanecem vigentes. RF016 e RF017 conservam a classificação provisória.

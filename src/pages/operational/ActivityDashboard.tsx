@@ -1,3 +1,6 @@
+import { ClipboardList, Gauge, ShieldCheck, Truck } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
+import PageHeader from '../../components/common/PageHeader'
 import { useReducer } from 'react'
 import { Link } from 'react-router'
 import Card from '../../components/ui/Card'
@@ -57,13 +60,13 @@ export default function ActivityDashboard({ audience }: { audience: Audience }) 
   const [, refresh] = useReducer((count: number) => count + 1, 0)
   useFreightRefresh(refresh)
   return <section className="space-y-4 [overflow-wrap:anywhere]">
-    <h1 className="text-muv-h1 font-bold">Visão geral</h1>
+    <PageHeader title="Visão geral" description="Acompanhe os registros do seu contexto e acesse as ações disponíveis." />
     {audience === 'client' && <Link className="text-primary underline" to="/cliente/solicitar-frete">Solicitar frete</Link>}
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {metrics(audience).map(({ label, count, to, link }) => <li key={label}>
+      {metrics(audience).map(({ label, count, to, link }, index) => <li key={label}>
         <Card className="h-full space-y-2">
-          <h2 className="font-semibold">{label}</h2>
-          <p className="text-xl">{count ?? 'Indisponível'}</p>
+          <CardHeading title={label} icon={audience === 'admin' ? ShieldCheck : [ClipboardList, Truck, Gauge][index]} />
+          <p className="text-muv-h1 font-semibold tabular-nums text-primary">{count ?? 'Indisponível'}</p>
           <Link className="text-primary underline" to={to}>{link}</Link>
         </Card>
       </li>)}

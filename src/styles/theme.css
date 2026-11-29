@@ -6,12 +6,12 @@
   --color-primary-soft: #CAE1D8;
 
   /* Superfícies e textos */
-  --color-background: #F5F7F8;
+  --color-background: var(--muv-standard-background);
   --color-surface: #FFFFFF;
-  --color-foreground: #233135;
-  --color-muted: #637378;
-  --color-border: #DEE6E7;
-  --color-input: #F5F7F8;
+  --color-foreground: var(--muv-standard-foreground);
+  --color-muted: var(--muv-standard-muted);
+  --color-border: var(--muv-standard-border);
+  --color-input: #F3F6F5;
   --color-disabled: #B0B8BB;
 
   /* Sucesso */
@@ -52,16 +52,16 @@
   --text-muv-h4: 1rem;
   --text-muv-h4--line-height: 1.5;
 
-  --text-muv-body: 0.875rem;
+  --text-muv-body: 1rem;
   --text-muv-body--line-height: 1.6;
 
-  --text-muv-label: 0.8125rem;
+  --text-muv-label: 0.875rem;
   --text-muv-label--line-height: 1.5;
 
-  --text-muv-small: 0.75rem;
+  --text-muv-small: 0.8125rem;
   --text-muv-small--line-height: 1.5;
 
-  --text-muv-caption: 0.6875rem;
+  --text-muv-caption: 0.75rem;
   --text-muv-caption--line-height: 1.5;
 
   /* Unidade de espaçamento */
@@ -84,6 +84,11 @@
 
 /* Dimensões estruturais */
 :root {
+  --muv-standard-background: #F3F6F5;
+  --muv-standard-foreground: #233135;
+  --muv-standard-muted: #53636A;
+  --muv-standard-border: #DEE6E7;
+
   --muv-header-height: 80px;
   --muv-sidebar-width: 232px;
   --muv-container-width: 1440px;

@@ -26,12 +26,12 @@ A identidade visual existente deverá ser preservada, adaptando os conteúdos à
 
 | Token | Hexadecimal |
 |---|---|
-| background | #F5F7F8 |
+| background | #F3F6F5 |
 | surface | #FFFFFF |
 | foreground | #233135 |
-| muted | #637378 |
+| muted | #53636A |
 | border | #DEE6E7 |
-| input | #F5F7F8 |
+| input | #F3F6F5 |
 | disabled | #B0B8BB |
 
 ## 5. Cores semânticas
@@ -59,10 +59,10 @@ Fonte alternativa: Arial, sans-serif.
 | H2 | 24 px | 600 |
 | H3 | 20 px | 600 |
 | H4 | 16 px | 600 |
-| Body | 14 px | 400 |
-| Label | 13 px | 500 |
-| Small | 12 px | 400 |
-| Caption | 11 px | 500 |
+| Body | 16 px | 400 |
+| Label | 14 px | 500 |
+| Small | 13 px | 400 |
+| Caption | 12 px | 500 |
 
 A família tipográfica exata do Figma não pôde ser confirmada. Inter foi aprovada como referência para o protótipo.
 
@@ -371,3 +371,25 @@ SharedComponentsDemo, disponível na rota
 Em `/dev/design-system`, os exemplos de logotipo, botões, cartões, indicadores, campos, seletores, alertas, modais e estados podem ser abertos pela navegação de seções. A seção de navegação e dados aponta para exemplos reais de cabeçalhos, menus, listas, tabelas, contexto e notificações. O favicon reutiliza o símbolo de percurso e a cor primária do MUV.
 
 O catálogo cobre 25 elementos ou padrões observáveis. São 12 componentes de identidade, dados e entrada (logotipo, botão, link, cartão, indicador, avatar, campo de texto, área de texto, seletor, caixa de seleção, grupo de opções e cabeçalho de página), seis de formulário e feedback (formulário com validação, alerta, modal, confirmação, carregamento e estado vazio) e sete de navegação e exibição (cabeçalho de navegação, menu móvel, menu lateral, seletor de atuação, notificações, lista e tabela semântica). Cores, tipografia, ícones, espaçamento, raios e sombras estão nos fundamentos.
+
+## 25. Refinamento da Etapa 24
+
+O texto principal passou a 1 rem. Rótulos, texto auxiliar e legendas usam
+0,875, 0,8125 e 0,75 rem. Os cartões voltaram à borda de 12 px e ganharam
+preenchimento responsivo e elevação opcional. Os painéis mantêm 16 px. O
+foco de alto contraste usa um contorno azul com separação clara.
+
+A composição de cards usa `CardHeading` para título, ícone, metadados e
+situação textual. As famílias revisadas foram indicadores, solicitações,
+fretes, prestadores, veículos, motoristas, tarifas, autorizações,
+notificações, histórico, avaliações, contestações, achados e perdidos,
+perfis de atuação e catálogo. Algumas receberam cabeçalho ou resumo específico.
+As demais usam a revisão da superfície compartilhada e preservam suas
+projeções autorizadas.
+
+A `DataTable` é usada no histórico em desktop e no Design System. O histórico
+usa cards no celular. `StepIndicator` indica as duas etapas do cadastro.
+`BottomNavigation` reúne atalhos no fim da página nas áreas mobile do
+cliente e do motorista. `AccessibilityPanel` oferece escala de texto,
+contraste, movimento reduzido e prévia. O Design System cobre 29 componentes
+e padrões, contando a tabela como evolução do padrão semântico existente.

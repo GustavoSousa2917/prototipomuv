@@ -410,3 +410,11 @@ demonstrativos e a validação final ficam para a Etapa 23.
 ### Após a implementação da DEC-059
 
 Termos, privacidade, favicon, remoção das rotas provisórias e catálogo foram tratados na Etapa 23. IN-014 possui cobertura demonstrativa para leitura e encaminhamento interno. A atualização dos artefatos originais e a formalização de RF016 e RF017 permanecem pendentes. O diagnóstico transversal está em [ACESSIBILIDADE.md](ACESSIBILIDADE.md). A apresentação de informações de acessibilidade dos veículos e as novas preferências dependem de decisão específica.
+
+### Etapa 24
+
+As preferências de texto, contraste e movimento têm persistência por
+navegador. Permanecem pendentes a auditoria com leitores de tela externos,
+a validação integral de contraste e semântica, os avisos sonoros e as
+informações de acessibilidade dos veículos. O diagnóstico registra o
+alcance das verificações disponíveis.

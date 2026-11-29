@@ -2670,3 +2670,44 @@ foram verificados. Evidências em
 Build, lint, revisão de whitespace e integridade do Git passaram.
 A Etapa 23 está concluída para a apresentação acadêmica. O versionamento
 final aguarda autorização.
+
+### Etapa 24 — Refinamento visual, UX e acessibilidade digital
+
+A branch de trabalho partiu da árvore limpa em
+`1b9933ef5dd48529b0f7291e8d2cc7c7b11413a1`, confirmada no HEAD remoto.
+A DEC-060 registra o planejamento atualizado. A avaliação visual partiu
+das capturas originais do ZIP e da referência de Figma já capturada.
+A redação histórica de P24-01 a P24-08 não está disponível na base.
+Seus identificadores foram preservados.
+
+A etapa refinou tokens, hierarquia e superfícies de cards, institucional,
+autenticação, menus e painéis. Operações receberam navegação agrupada,
+identificação de localização e atalhos inferiores específicos. Os cards
+de frete e solicitação priorizam percurso e situação, com identificadores
+nos detalhes. As consultas e os estados seguem as decisões vigentes.
+
+A Central mantém as 151 entradas e a separação entre sessão funcional e
+prévia. Foram adicionados filtro por módulo, navegação de prévias e tela
+cheia com modo expandido de contingência. O catálogo visual reúne 29
+componentes e padrões. O painel de preferências permite escala de texto
+até 150%, alto contraste e movimento reduzido, com prévia, restauração e
+persistência local.
+
+A regressão em Chromium percorreu pesquisa, comparação, envio e
+contratação de Pessoas, designação em Encomendas, ocorrência em execução,
+consulta de entrega, avaliação, aprovação, leitura de notificações e
+preservação da coleção funcional. Login, troca de atuação, bloqueio
+administrativo e logout foram exercitados com preferências persistentes.
+
+A verificação visual cobriu cinco amostras nas larguras de 320, 390, 768,
+1024 e 1440 px e 14 recortes complementares aos 390 px. O Chromium
+também verificou tecla Escape, nomes na árvore AX, persistência entre abas
+e reflow com 150% e alto contraste nos seis painéis e no histórico.
+O ensaio de 200% usou largura CSS efetiva equivalente, sem automação do
+comando de zoom do navegador. O ajuste de reflow corrigiu a quebra
+dos cabeçalhos e a largura mínima dos campos em telas estreitas.
+A cobertura com leitores de tela externos permanece pendente.
+
+Capturas comparativas e logs em
+`/workspaces/muv-test-tools/screenshots/etapa-24/`.
+O versionamento aguarda autorização.

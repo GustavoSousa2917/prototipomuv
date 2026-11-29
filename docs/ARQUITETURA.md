@@ -1190,3 +1190,12 @@ Abas antigas precisam ser recarregadas antes de operar com novos estados.
 ## Etapa 23 — Ambiente de demonstração
 
 A Central usa metadados das rotas, dos perfis operacionais e dos identificadores do cenário. Os links funcionais passam por `AppRoutes` e pelas guardas existentes. As prévias carregam o mesmo aplicativo num quadro com roteador em memória e objetos `Storage` exclusivos do quadro. A identidade fictícia é escolhida pelo cenário e a sessão é aberta pelos serviços vigentes dentro do quadro. O provisionamento funcional é disparado pela Central, detecta coleções preexistentes e marca a inicialização concluída.
+
+## Etapa 24 — Preferências de apresentação
+
+O painel de acessibilidade usa uma chave de LocalStorage separada do
+armazenamento comercial e da sessão. Um evento local atualiza o tema na
+aba e o evento nativo de armazenamento sincroniza abas na mesma origem.
+O quadro da Central usa o mesmo painel com o armazenamento em memória
+reservado à prévia. Guardas, consultas e publicações de negócio mantêm as
+responsabilidades anteriores.

@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -110,6 +111,7 @@ export default function LoginPage() {
             variant="ghost"
             size="sm"
             disabled={processing}
+            leftIcon={showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             aria-controls="login-password"
             onClick={() => setShowPassword((previous) => !previous)}
           >

@@ -78,7 +78,7 @@ export default function ClientHeader() {
   return (
     <header
       className="
-        sticky top-0 z-40
+        relative z-40
         border-b border-border bg-surface
       "
       onKeyDown={(event) => {
@@ -95,9 +95,9 @@ export default function ClientHeader() {
     >
       <div
         className="
-          relative mx-auto flex min-h-18
+          relative mx-auto flex min-h-18 flex-wrap
           max-w-7xl items-center justify-between
-          gap-3 px-4 sm:px-6 lg:px-8
+          gap-x-3 gap-y-1 px-3 py-1 sm:px-6 lg:px-8
         "
       >
         {/* Identidade visual */}
@@ -143,7 +143,7 @@ export default function ClientHeader() {
 
         {/* Ações do cliente */}
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-1 sm:gap-2">
 
           <Link
             to="/prestador"

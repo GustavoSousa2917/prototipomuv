@@ -46,9 +46,9 @@ export default function AuthLayout() {
       <header className="border-b border-border bg-surface">
         <div
           className="
-            mx-auto flex min-h-18 max-w-7xl
+            mx-auto flex min-h-18 max-w-7xl flex-wrap
             items-center justify-between
-            gap-4 px-4 sm:px-6 lg:px-8
+            gap-x-2 gap-y-1 px-4 py-2 sm:gap-x-4 sm:px-6 lg:px-8
           "
         >
           <Link
@@ -64,7 +64,7 @@ export default function AuthLayout() {
             aria-label="Voltar ao site"
             className="
               inline-flex min-h-11 items-center gap-2
-              rounded-muv-button px-3 py-2
+              rounded-muv-button px-1 py-2 sm:px-3
               font-medium text-primary
               hover:bg-primary-light
             "
@@ -89,7 +89,7 @@ export default function AuthLayout() {
         tabIndex={-1}
         className="
           mx-auto grid w-full max-w-7xl
-          min-w-0 flex-1 items-center
+          min-w-0 flex-1 items-start
           gap-8 px-4 py-8
           sm:px-6 sm:py-12
           lg:grid-cols-2 lg:gap-12 lg:px-8
@@ -101,7 +101,7 @@ export default function AuthLayout() {
 
         <div
           className="
-            mx-auto w-full min-w-0 max-w-md
+            mx-auto w-full min-w-0 max-w-lg
             lg:col-start-2 lg:row-start-1
           "
         >
@@ -115,8 +115,8 @@ export default function AuthLayout() {
           className="
             hidden min-w-0 flex-col justify-center
             rounded-muv-panel bg-primary-light
-            p-10 lg:col-start-1 lg:row-start-1
-            lg:flex lg:min-h-[30rem] xl:p-14
+            p-8 lg:col-start-1 lg:row-start-1
+            lg:flex lg:min-h-[25rem] xl:p-10
           "
         >
           <Logo size="lg" />

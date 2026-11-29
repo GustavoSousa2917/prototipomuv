@@ -50,7 +50,7 @@ export function FreightTimeline({ events }: {
   return <Card className="space-y-3">
     <h2 className="font-semibold">Linha do tempo operacional</h2>
     <ol className="space-y-3">
-      {events.map((event) => <li key={event.id} className="border-s-2 border-primary/30 ps-3">
+      {events.map((event) => <li key={event.id} className="relative border-s-2 border-border ps-4 pb-2 before:absolute before:-start-[0.33rem] before:top-2 before:size-2 before:rounded-full before:bg-primary">
         <p className="font-semibold">{event.label}</p>
         <time dateTime={event.at}>{new Date(event.at).toLocaleString('pt-BR')}</time>
         {event.resources && <p>{event.resources}</p>}

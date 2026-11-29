@@ -50,7 +50,7 @@ export default function PublicFooter() {
 
         <div
           className="
-            grid gap-10 py-12
+            grid gap-x-7 gap-y-6 py-8
             sm:grid-cols-2
             lg:grid-cols-[2fr_1fr_1fr_1fr]
           "
@@ -84,7 +84,7 @@ export default function PublicFooter() {
                 {group.title}
               </h2>
 
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-2 space-y-2">
 
                 {group.links.map((item) => (
                   <li key={item.to}>
@@ -111,9 +111,9 @@ export default function PublicFooter() {
 
         <div
           className="
-            flex flex-col gap-4
+            flex flex-col gap-2
             border-t border-border
-            py-6 text-muv-small text-muted
+            py-4 text-muv-small text-muted
             sm:flex-row sm:items-center
             sm:justify-between
           "

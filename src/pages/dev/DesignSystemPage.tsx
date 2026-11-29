@@ -1,3 +1,6 @@
+import AccessibilityPanel from '../../components/accessibility/AccessibilityPanel'
+import StepIndicator from '../../components/common/StepIndicator'
+import CardHeading from '../../components/common/CardHeading'
 import { ArrowLeft, Palette } from 'lucide-react'
 import { Link } from 'react-router'
 import CoreComponentsDemo from './CoreComponentsDemo'
@@ -33,7 +36,7 @@ const brandColors = [
 const neutralColors = [
   {
     name: 'Background',
-    hex: '#F5F7F8',
+    hex: '#F3F6F5',
     className: 'bg-background',
   },
   {
@@ -48,7 +51,7 @@ const neutralColors = [
   },
   {
     name: 'Muted',
-    hex: '#637378',
+    hex: '#53636A',
     className: 'bg-muted',
   },
   {
@@ -58,7 +61,7 @@ const neutralColors = [
   },
   {
     name: 'Input',
-    hex: '#F5F7F8',
+    hex: '#F3F6F5',
     className: 'bg-input',
   },
   {
@@ -113,19 +116,19 @@ const typography = [
     className: 'text-muv-h4 font-semibold',
   },
   {
-    name: 'Body — 14 px',
+    name: 'Body — 16 px',
     className: 'text-muv-body',
   },
   {
-    name: 'Label — 13 px',
+    name: 'Label — 14 px',
     className: 'text-muv-label font-medium',
   },
   {
-    name: 'Small — 12 px',
+    name: 'Small — 13 px',
     className: 'text-muv-small',
   },
   {
-    name: 'Caption — 11 px',
+    name: 'Caption — 12 px',
     className: 'text-muv-caption font-medium',
   },
 ]
@@ -402,6 +405,7 @@ export default function DesignSystemPage() {
           <a href="#selecao">Seletores</a>
           <a href="#feedback">Alertas e diálogos</a>
           <a href="#estados">Estados e componentes compartilhados</a>
+          <a href="#acessibilidade">Preferências de acessibilidade</a>
           <a href="#navegacao">Navegação e dados</a>
         </nav>
         <div id="elementos"><CoreComponentsDemo /></div>
@@ -409,6 +413,11 @@ export default function DesignSystemPage() {
         <div id="selecao"><SelectionComponentsDemo /></div>
         <div id="feedback"><FeedbackComponentsDemo /></div>
         <div id="estados"><SharedComponentsDemo /></div>
+        <section id="acessibilidade" className="space-y-3 rounded-muv-card border border-border bg-surface p-4">
+          <CardHeading title="Acessibilidade e progresso" icon={Palette} />
+          <StepIndicator current={2} labels={['Seus dados', 'Finalidade da conta']} />
+          <AccessibilityPanel sample />
+        </section>
         <div id="navegacao"><NavigationComponentsDemo /></div>
 
         <footer className="border-t border-border py-6 text-center text-muv-small text-muted">

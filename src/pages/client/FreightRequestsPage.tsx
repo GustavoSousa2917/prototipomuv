@@ -1,3 +1,6 @@
+import { ClipboardList, Truck } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
+import Badge from '../../components/ui/Badge'
 import { pendingFreightExecution } from '../../services/freightExecution'
 import { canAssignFreight, isTerminalFreight } from '../../domain/freightRequest'
 import FreightExecutionPanel, { FreightExecutionSummary, FreightTimeline } from './FreightExecutionPanel'
@@ -54,8 +57,10 @@ function RequestDetail({ item, freightOnly }: { item: FreightRequestDetail; frei
     : { origin: 'Coleta', destination: 'Entrega' }
   return <>
     <Card className="space-y-3">
-      <p className="font-semibold">{item.freight ? 'Frete contratado · ' + freightOperationalStatusLabels[item.freight.status] + '.' : freightRequestStatusLabels[item.status] + '.'}</p>
-      <RequestFacts item={item} />
+      <CardHeading icon={item.freight ? Truck : ClipboardList}
+        title={`${item.origin.label} → ${item.destination.label}`}
+        status={<Badge variant="info">{item.freight ? 'Frete contratado · ' + freightOperationalStatusLabels[item.freight.status] + '.' : freightRequestStatusLabels[item.status] + '.'}</Badge>} />
+      <RequestFacts item={item} showNeed />
       <dl className="grid gap-3 sm:grid-cols-2">
         {item.clientName && <Detail label="Cliente">{item.clientName}</Detail>}
         <Detail label="Valor mínimo histórico">{currency(item.estimate.minimumFareCents)}</Detail>
@@ -164,8 +169,10 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
         <ul className="space-y-3">
           {result.data.map((item) => <li key={item.id}>
             <Card className="space-y-3">
-              <h2 className="font-semibold">{freightOnly ? 'Frete ' + item.freight?.id : 'Solicitação ' + item.id}</h2>
-              <p>{freightOnly && item.freight ? freightOperationalStatusLabels[item.freight.status] : freightRequestStatusLabels[item.status]}.</p>
+              <CardHeading icon={freightOnly ? Truck : ClipboardList}
+                title={`${item.origin.label} → ${item.destination.label}`}
+                meta={<time dateTime={item.requestedDate}>{civilDate(item.requestedDate)}</time>}
+                status={<Badge variant="info">{freightOnly && item.freight ? freightOperationalStatusLabels[item.freight.status] : freightRequestStatusLabels[item.status]}</Badge>} />
               <RequestFacts item={item} showNeed />
               {freightOnly && item.freight && <dl className="grid gap-3 sm:grid-cols-2">
                 <Detail label="Contraparte">{item.counterpart}</Detail>
@@ -181,7 +188,10 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
           </li>)}
         </ul>
       </> : <>
-        <p role="status">{freightOnly ? 'Frete ' + result.data.freight?.id : 'Solicitação ' + result.data.id}</p>
+        <details className="text-muv-small text-muted">
+          <summary>Identificador do registro</summary>
+          <p>{freightOnly ? result.data.freight?.id : result.data.id}</p>
+        </details>
         <RequestDetail item={result.data} freightOnly={freightOnly} />
         {freightOnly && result.data.freight && <FreightAftercarePanel audience={audience} id={result.data.freight.id} refresh={refresh} />}
         {freightOnly && result.data.freight && result.data.operationalResult && <Card className="space-y-2">

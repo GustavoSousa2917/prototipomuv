@@ -29,7 +29,7 @@ Foram calculadas razões sRGB para pares de tokens em texto comum. O verde prim�
 | Nomear estados em texto e verificar distinção dos estados selecionado, desabilitado, lido e pendente | Alto | Baixo | Alta | 1.4.1 |
 | Medir alvos pequenos e espaçamento entre ações concorrentes nas listas e menus | Alto | Médio | Alta | 2.5.8 |
 
-## Funcionalidades que dependem de aprovação
+## Propostas avaliadas antes da Etapa 24
 
 | Proposta | Impacto | Esforço | Prioridade | Observação |
 |---|---|---|---|---|
@@ -39,8 +39,26 @@ Foram calculadas razões sRGB para pares de tokens em texto comum. O verde prim�
 | Preferências persistentes de contraste, fonte, movimento e avisos | Médio | Médio | Média | Definir alcance por dispositivo ou conta antes da implantação. |
 | Informações verificáveis de acessibilidade do veículo para pessoas com mobilidade reduzida | Alto | Alto | Alta | Aprovar dados, declaração, validação e apresentação antes de alterar cadastro ou busca. |
 
-O suporte a teclado, leitores de tela, contraste, reflow e mensagens faz parte da qualidade básica da interface. As funcionalidades da última tabela permanecem como propostas.
+O suporte a teclado, leitores de tela, contraste, reflow e mensagens faz parte da qualidade básica da interface. A situação atual das propostas está registrada na seção da Etapa 24.
 
 ### Evidências de teclado e responsividade
 
 O Chromium verificou abertura do menu público por teclado, indicação de expansão, atalho para o conteúdo, foco visível, entrada no diálogo pelo teclado e retorno após Escape. A tabela do catálogo expôs dois cabeçalhos de coluna. A preferência de movimento reduzido foi acionada no navegador. Foram medidas seis amostras a 320, 390, 768, 1024 e 1440 px. A inspeção amostral abrangeu a página institucional, login, termos, Central, Design System e detalhe de frete na prévia.
+
+## Etapa 24 — Preferências e validação
+
+O painel de preferências está disponível nas áreas públicas e autenticadas.
+Oferece texto em 100%, 125% e 150%, alto contraste, redução adicional de
+movimentos, prévia e restauração. A aplicação respeita o zoom nativo e
+`prefers-reduced-motion`. A chave `muv.accessibility.v1` é do navegador,
+independe da sessão e sincroniza abas via evento de armazenamento. Alterações
+feitas dentro da prévia isolada ficam na memória do quadro.
+
+A avaliação usa WCAG 2.2 AA como referência. O Chromium forneceu a árvore
+AX via DevTools e os ensaios por teclado. O teste de ampliação usou tanto
+a opção de texto a 150% quanto reflow equivalente a 200% com emulação de
+métricas de tela. Leitores de tela externos e outras tecnologias assistivas
+seguem pendentes, assim como a cobertura integral em todos os navegadores.
+
+Feedback sonoro, preferências vinculadas a conta e acessibilidade dos
+veículos permanecem fora deste incremento.

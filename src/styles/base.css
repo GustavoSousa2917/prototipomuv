@@ -45,7 +45,55 @@
     *::after {
       scroll-behavior: auto !important;
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
+}
+:root[data-muv-text="125"] { font-size: 125%; }
+:root[data-muv-text="150"] { font-size: 150%; }
+
+[data-muv-contrast="true"] {
+  --color-background: #fff;
+  --color-surface: #fff;
+  --color-foreground: #101312;
+  --color-muted: #26302c;
+  --color-border: #48554f;
+  --color-input: #fff;
+  --color-disabled: #464f4b;
+  --color-primary: #104339;
+  --color-primary-dark: #092c24;
+  --color-primary-light: #e5f6e9;
+  --color-primary-soft: #c3e2ce;
+  --color-success: #124f2e;
+  --color-warning: #623900;
+  --color-danger: #812025;
+  --color-info: #183d70;
+  --color-neutral: #253631;
+}
+[data-muv-preview][data-muv-contrast="false"] {
+  --color-background: var(--muv-standard-background);
+  --color-foreground: var(--muv-standard-foreground);
+  --color-muted: var(--muv-standard-muted);
+  --color-border: var(--muv-standard-border);
+}
+:root[data-muv-contrast="true"] :focus-visible {
+  outline: 3px solid #2047ad;
+  box-shadow: 0 0 0 2px white;
+}
+
+[data-muv-motion="true"] *,
+[data-muv-motion="true"] *::before,
+[data-muv-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@layer base {
+  main { overflow-wrap: anywhere; }
+  :where(fieldset) { min-inline-size: 0; }
+  :where(button, input, select, textarea) { max-inline-size: 100%; }
+  :where(a, button, input, select, textarea, [tabindex]) { scroll-margin-block: 1rem; }
 }

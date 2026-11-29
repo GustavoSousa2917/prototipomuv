@@ -1,3 +1,5 @@
+import { Car } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { impactMessage } from './impactMessage'
 import { readVehicleImpact } from '../../services/vehicles'
 import type { DesignationImpact } from '../../services/designationImpact'
@@ -102,7 +104,7 @@ function Fleet({ scope, vehicles, base }: { scope: ActiveProvider; vehicles: Veh
     </Card>}
     {filtered.length ? <ul className="grid gap-4 lg:grid-cols-2">{filtered.map((vehicle) => <li key={vehicle.id} className="min-w-0">
       <Card className="h-full space-y-3">
-        <h2 className="text-muv-h2 font-semibold">{vehicle.brand} {vehicle.model}</h2>
+        <CardHeading title={`${vehicle.brand} ${vehicle.model}`} icon={Car} meta={vehicle.plate} />
         <p>{vehicle.plate} · {vehicleTypes[vehicle.type]} · {vehicle.year} · {statuses[vehicle.status]}</p>
         <p>Dados técnicos {vehicle.technical ? (Object.keys(vehicle.technical).length === 4 ? 'completos' : 'incompletos') : 'não informados'}</p>
         <p>{vehicle.modalities.map((mode) => modalityLabel[mode]).join(' e ')}</p>

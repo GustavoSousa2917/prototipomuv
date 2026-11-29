@@ -1,3 +1,4 @@
+import Badge from '../../components/ui/Badge'
 import { useReducer, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -96,7 +97,14 @@ export default function LostPropertyPage({ audience }: { audience: LostAudience 
       </Card>}
     </> : <p role="status">Objeto indisponível neste contexto.</p> : <>
       {result.data.length ? <ul className="space-y-2">{result.data.map((entry) => <li key={entry.id}>
-        <Link className="text-primary underline" to={base + '/' + entry.id}>{entry.description} · {entry.returned ? 'Devolvido' : 'Em guarda'} · {dateLabel(entry.date)}</Link>
+        <Card padding="sm" className="flex flex-wrap items-center gap-3">
+          <img src={entry.photo} alt="" className="size-16 shrink-0 rounded-muv-input border border-border object-cover" />
+          <div className="min-w-0 flex-1">
+            <Link className="font-semibold text-primary underline" to={base + '/' + entry.id}>{entry.description}</Link>
+            <p className="text-muv-small text-muted">Encontrado em {dateLabel(entry.date)}</p>
+          </div>
+          <Badge variant={entry.returned ? 'success' : 'warning'}>{entry.returned ? 'Devolvido' : 'Em guarda'}</Badge>
+        </Card>
       </li>)}</ul> : <p>Nenhum objeto registrado.</p>}
       {vehicles?.length ? <Card>
         <form className="space-y-3" onSubmit={(event) => void submit(event)} aria-label="Registrar objeto">

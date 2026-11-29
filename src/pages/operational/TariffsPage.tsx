@@ -1,3 +1,5 @@
+import { Coins } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -87,7 +89,7 @@ function TariffList({ scope, tariffs, fleet, base }: {
     </Card>}
     {visible.length ? <ul className="grid gap-4 lg:grid-cols-2">{visible.map((tariff) => <li className="min-w-0" key={tariff.id}>
       <Card className="h-full space-y-3">
-        <h2 className="text-muv-h2 font-semibold">{combinationLabel(tariff)}</h2>
+        <CardHeading title={combinationLabel(tariff)} icon={Coins} />
         <Amounts amounts={tariff} />
         <p>Situação cadastral: {statusLabels[tariff.status]}</p>
         <Indicators tariff={tariff} scope={scope} fleet={fleet} />

@@ -904,3 +904,21 @@ fontes locais e o estado separado de leitura.
 | P23-04 | Validar Pessoas com autônomo e Encomendas com organização, verificações transversais, responsividade e acessibilidade. Registrar evidências em Chromium. |
 | P23-05 | Consolidar README e rastreabilidade para a entrega acadêmica. RF016 e RF017 permanecem provisórios. Diagnosticar acessibilidade com referência à WCAG 2.2 AA e submeter novas funcionalidades à aprovação. |
 | P23-06 | Disponibilizar a Central de Demonstração com catálogo pesquisável, links funcionais sujeitos à autorização e prévias isoladas com componentes reais. Ampliar o catálogo visual existente. |
+
+## DEC-060 — Refinamento visual, UX e acessibilidade digital
+
+O planejamento atualizado da Etapa 24 rege os quatro incrementos. Permanecem
+reservados os identificadores P24-01 a P24-08. A redação das propostas
+anteriores não consta na base acadêmica versionada.
+
+| Incremento | Escopo aprovado no planejamento atualizado |
+|---|---|
+| 24.1 | Revisar tokens e componentes. Oferecer escala de texto, alto contraste, movimento reduzido, prévia e restauração com persistência local independente da sessão. |
+| 24.2 | Refinar institucional e autenticação. Organizar a navegação de acordo com os destinos existentes e adicionar atalhos inferiores para cliente e motorista. |
+| 24.3 | Revisar as famílias de cards, priorizar percurso, estado, valores e ações autorizadas e conservar o histórico cronológico. |
+| 24.4 | Ampliar a navegação da Central e a demonstração do Design System, preservar as entradas anteriores e validar no Chromium. |
+
+A identidade da DEC-037, as regras, os estados operacionais, o controle
+de acesso e a separação das prévias da DEC-059 continuam vigentes.
+Acessibilidade digital usa WCAG 2.2 AA como referência. Acessibilidade
+dos veículos, pagamentos, GPS e backend ficam fora deste incremento.

@@ -1,7 +1,15 @@
+import { ClipboardList, Search, Truck } from 'lucide-react'
+import BottomNavigation from '../components/navigation/BottomNavigation'
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 
 import ClientHeader from '../components/navigation/ClientHeader'
+
+const shortcuts = [
+  { label: 'Buscar', to: '/cliente/solicitar-frete', icon: Search },
+  { label: 'Solicitações', to: '/cliente/solicitacoes', icon: ClipboardList },
+  { label: 'Fretes', to: '/cliente/fretes', icon: Truck },
+]
 
 export default function ClientLayout() {
   const location = useLocation()
@@ -46,6 +54,8 @@ export default function ClientLayout() {
       >
         <Outlet />
       </main>
+
+      <BottomNavigation items={shortcuts} className="xl:hidden" />
 
     </div>
   )

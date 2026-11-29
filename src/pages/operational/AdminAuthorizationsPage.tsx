@@ -1,3 +1,5 @@
+import { ShieldCheck } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AuthorizationBadge } from '../../components/authorizations/AuthorizationDetails'
@@ -55,7 +57,7 @@ export default function AdminAuthorizationsPage() {
         {attempts.length ? <ul className="space-y-3">
           {attempts.map((row) => <li key={row.id}><Card className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-muv-h3 font-semibold">{row.name}</h2><AuthorizationBadge status={row.status} />
+              <CardHeading title={row.name} icon={ShieldCheck} /><AuthorizationBadge status={row.status} />
             </div>
             <p>{providerTypes[row.providerType]} · {freightModalities[row.modality]}</p>
             <p className="text-muted">Enviada em {authorizationDate(row.requestedAt)}</p>

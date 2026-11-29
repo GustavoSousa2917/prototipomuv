@@ -38,17 +38,17 @@ export default function OperationalHeader({
   return (
     <header
       className="
-        sticky top-0 z-40
-        h-[var(--muv-header-height)]
+        relative z-40
+        min-h-[var(--muv-header-height)]
         border-b border-border bg-surface
       "
     >
       <div
         className="
-          mx-auto flex h-full w-full
+          mx-auto flex min-h-[var(--muv-header-height)] w-full flex-wrap
           max-w-[var(--muv-container-width)]
           items-center justify-between
-          gap-3 px-4 sm:px-6
+          gap-x-3 gap-y-1 px-3 py-1 sm:px-6
         "
       >
         {/* Identidade visual */}
@@ -80,7 +80,7 @@ export default function OperationalHeader({
 
         {/* Ações do cabeçalho */}
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-1 sm:gap-2">
 
           {authenticated ? <Suspense fallback={null}>
             <NotificationBell to={notificationsTo} />

@@ -56,3 +56,12 @@ A senha inicial é `MuvDemo2026`. Cada identificador abaixo usa o sufixo `@demo.
 Distâncias, preços, documentos, operações e credenciais são demonstrativos. Use somente dados fictícios. A disponibilidade de recursos segue a simulação e as regras aprovadas. Há limites locais de armazenamento e de coordenação entre abas. A recuperação de senha gera um link demonstrativo. Backend, PostgreSQL, pagamentos, GPS real e infraestrutura de produção estão fora desta entrega. RF016 e RF017 seguem como identificadores provisórios.
 
 Consulte [decisões vigentes](docs/DECISOES.md#dec-059--encerramento-acadêmico), [inventário](docs/INVENTARIO_TELAS.md), [rastreabilidade](docs/RASTREABILIDADE.md) e [diagnóstico de acessibilidade](docs/ACESSIBILIDADE.md).
+
+## Preferências de acessibilidade
+
+O botão **Preferências de acessibilidade** está disponível no início das
+telas públicas e autenticadas. Escolha texto em 100%, 125% ou 150%, alto
+contraste e movimento reduzido. Confira a prévia e aplique as preferências.
+Os ajustes são guardados neste navegador e preservados ao mudar de atuação.
+Na Central, use a pesquisa e o filtro de módulo para navegar entre prévias,
+ampliar a área de visualização e voltar ao catálogo.

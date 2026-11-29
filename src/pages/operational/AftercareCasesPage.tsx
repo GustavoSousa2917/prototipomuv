@@ -1,3 +1,7 @@
+import { MessageSquare } from 'lucide-react'
+import Card from '../../components/ui/Card'
+import Badge from '../../components/ui/Badge'
+import CardHeading from '../../components/common/CardHeading'
 import { useReducer } from 'react'
 import { Link, useParams } from 'react-router'
 import { AftercareCase } from '../client/FreightAftercarePanel'
@@ -21,10 +25,13 @@ export default function AftercareCasesPage({ audience = 'admin' }: { audience?: 
     {result.kind !== 'ready' ? <p role="status">Consulta indisponível neste contexto.</p>
       : cases.length === 0 ? <p role="status">{freteId ? 'Contestação indisponível.' : 'Nenhuma contestação registrada.'}</p>
         : freteId ? <AftercareCase key={freteId} audience="admin" item={cases[0]} refresh={refresh} />
-          : <ul className="space-y-2">{cases.map((item) => <li key={item.id} className="break-all">
+          : <ul className="space-y-2">{cases.map((item) => <li key={item.id} className="min-w-0">
+            <Card className="space-y-2">
+            <CardHeading title={item.client + ' · ' + item.provider} icon={MessageSquare} status={<Badge>{item.dispute?.status}</Badge>} />
             <Link className="text-primary underline" to={(audience === 'admin' ? base : contractedFreightRoutes[audience]) + '/' + item.id}>
-              {item.dispute?.status} · {item.client} · {item.provider} · Frete {item.id}
+              Ver contestação
             </Link>
+            </Card>
           </li>)}</ul>}
   </section>
 }

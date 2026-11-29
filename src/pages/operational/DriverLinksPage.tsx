@@ -1,3 +1,6 @@
+import { UserRound } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
+import Badge from '../../components/ui/Badge'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -126,8 +129,8 @@ function OrganizationDrivers({ userId, organization }: { userId: string; organiz
           <ul className="divide-y">{rows.map((row) => {
             const detail = reviews.kind === 'ready' && reviews.links.find(({ id }) => id === row.id)
             return <li key={row.id} className="space-y-1 py-3">
-              <strong>{row.name ?? 'Identidade profissional indisponível'}</strong>
-              <p>{linkLabels[row.status]} · Aceite em {date(row.acceptedAt)}</p>
+              <CardHeading title={row.name ?? 'Identidade profissional indisponível'} icon={UserRound} level={3}
+                meta={`Aceite em ${date(row.acceptedAt)}`} status={<Badge variant={row.status === 'active' ? 'success' : 'neutral'}>{linkLabels[row.status]}</Badge>} />
               {detail && <VerificationSummary detail={detail} />}
               <Link className={linkStyle} to={row.id}>Consultar vínculo de {row.name ?? 'motorista'}</Link>
             </li>

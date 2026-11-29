@@ -10,8 +10,8 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
 const paddings: Record<CardPadding, string> = {
   none: '',
   sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  md: 'p-4 sm:p-5',
+  lg: 'p-5 sm:p-7',
 }
 
 export default function Card({
@@ -25,11 +25,11 @@ export default function Card({
     <div
       {...props}
       className={`
-        rounded-muv-panel
+        min-w-0 rounded-muv-card
         border border-border
         bg-surface
 
-        ${elevated ? 'shadow-muv-md' : 'shadow-muv-sm'}
+        ${elevated ? 'shadow-muv-md' : ''}
         ${paddings[padding]}
         ${className}
       `}

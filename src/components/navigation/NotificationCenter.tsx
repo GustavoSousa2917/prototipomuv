@@ -1,3 +1,4 @@
+import Badge from '../ui/Badge'
 import { useReducer, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bell } from 'lucide-react'
@@ -45,9 +46,9 @@ function Feed({ audience, inbox, compact, close }: {
       <ul className="space-y-2">
         {visible.map((item) => <li key={item.id} className={`space-y-1 rounded-muv-card border border-border p-3 ${item.read ? 'bg-surface' : 'bg-primary-light'}`}>
           <p className="font-semibold"><Link className={linkStyle} to={item.to} onClick={close}>{item.title}</Link></p>
-          <p className="text-muv-small">
+          <p className="flex flex-wrap items-center gap-2 text-muv-small">
             <time dateTime={item.at}>{new Date(item.at).toLocaleString('pt-BR')}</time>
-            {' · '}{item.read ? 'Lida' : 'Não lida'}
+            <Badge variant={item.read ? 'neutral' : 'info'}>{item.read ? '· Lida' : '· Não lida'}</Badge>
           </p>
           {!item.read && <Button variant="outline" disabled={busy} onClick={() => void mark(item.id)}>Marcar como lida</Button>}
         </li>)}

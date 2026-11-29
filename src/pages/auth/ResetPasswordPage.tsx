@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
@@ -128,7 +129,8 @@ function ResetPasswordForm({ token }: { token: string }) {
               variant="ghost"
               size="sm"
               disabled={processing}
-              aria-controls="reset-password reset-confirmation"
+              leftIcon={showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            aria-controls="reset-password reset-confirmation"
               onClick={() => setShowPassword((previous) => !previous)}
             >
               {showPassword ? 'Ocultar senhas' : 'Mostrar senhas'}

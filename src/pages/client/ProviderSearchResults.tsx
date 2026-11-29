@@ -1,3 +1,6 @@
+import { Building2, Car } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
+import Badge from '../../components/ui/Badge'
 import { useEffect, useRef } from 'react'
 import { Detail, FreightNeedSummary } from './FreightNeedSummary'
 import Button from '../../components/ui/Button'
@@ -37,7 +40,7 @@ export function SearchCategories({ result, disabled, choose }: {
       const uncertain = result.unknownRegistration || result.uncertainCategories.has(category)
       const priceUnavailable = result.unavailableCategories.has(category)
       return <li key={category}><Card className="h-full space-y-2">
-        <h3 className="font-semibold">{name}</h3>
+        <CardHeading title={name} icon={Car} level={3} />
         <p>{count ? `${count} ${count === 1 ? 'candidato confirmado' : 'candidatos confirmados'}`
           : uncertain || priceUnavailable ? 'Sem candidatos comparáveis confirmados nesta avaliação.'
             : 'Nenhum candidato atende aos critérios demonstrativos.'}</p>
@@ -54,12 +57,13 @@ const providerNames = { autonomous: 'Prestador autônomo', company: 'Empresa', c
 export function ProviderCard({ candidate, selected, stale, disabled, select }: {
   candidate: SearchCandidate; selected?: boolean; stale?: boolean; disabled?: boolean; select?: () => void
 }) {
-  return <Card className="space-y-3">
-    <h3 className="font-semibold">{candidate.name}</h3>
+  return <Card className={`space-y-3 ${selected ? 'border-primary bg-primary-light' : ''}`}>
+    <CardHeading title={candidate.name} icon={Building2} level={3}
+      meta={providerNames[candidate.type] + ' · ' + vehicleTypes[candidate.category]}
+      status={selected && <Badge variant="success">Selecionado</Badge>} />
     {candidate.rating && <p>{candidate.rating.average.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} de 5 · {candidate.rating.count} avaliação(ões)</p>}
-    <p>{providerNames[candidate.type]} · {vehicleTypes[candidate.category]}</p>
     <dl className="grid gap-3 sm:grid-cols-3">
-      <Detail label="Estimativa">{money(candidate.estimate.cents)}</Detail>
+      <Detail label="Estimativa"><strong className="text-muv-h3 text-primary">{money(candidate.estimate.cents)}</strong></Detail>
       <Detail label="Valor mínimo">{money(candidate.estimate.minimumFareCents)}</Detail>
       <Detail label="Valor por km">{money(candidate.estimate.ratePerKilometerCents)}</Detail>
     </dl>

@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Layers, Maximize2, Minimize2 } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
+import Badge from '../../components/ui/Badge'
+import Select from '../../components/ui/Select'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import PageHeader from '../../components/common/PageHeader'
 import Alert from '../../components/feedback/Alert'
@@ -22,14 +26,43 @@ const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}
 
 export default function ShowcasePage() {
   const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState('')
+  const query = params.get('busca') ?? ''
+  const activeModule = params.get('modulo') ?? ''
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<keyof typeof statusLabels>()
   const [prepared, setPrepared] = useState(showcasePrepared)
   const pending = useRef(false)
+  const previewArea = useRef<HTMLElement>(null)
+  const search = useRef<HTMLDivElement>(null)
+  const visitedPreview = useRef(false)
+  const nativeFullscreen = useRef(false)
   const selected = showcaseCatalog.find(({ id }) => id === params.get('previa'))
   const filtered = showcaseCatalog.filter((item) =>
-    normalize([item.title, item.module, item.description, item.path, item.reference].join(' ')).includes(normalize(query.trim())))
+    (!activeModule || item.module === activeModule) && normalize([item.title, item.module, item.description, item.path, item.reference].join(' ')).includes(normalize(query.trim())))
+
+  useEffect(() => {
+    if (selected) {
+      visitedPreview.current = true
+      previewArea.current?.focus({ preventScroll: true })
+    } else if (visitedPreview.current) {
+      search.current?.querySelector('input')?.focus()
+    }
+  }, [selected])
+
+  useEffect(() => {
+    function synchronizeFullscreen() {
+      if (document.fullscreenElement === previewArea.current && previewArea.current) {
+        nativeFullscreen.current = true
+      } else if (nativeFullscreen.current) {
+        nativeFullscreen.current = false
+        const next = new URLSearchParams(params)
+        next.delete('tela')
+        setParams(next, { replace: true })
+      }
+    }
+    document.addEventListener('fullscreenchange', synchronizeFullscreen)
+    return () => document.removeEventListener('fullscreenchange', synchronizeFullscreen)
+  }, [params, setParams])
 
   async function prepare(mode: Parameters<typeof prepareShowcase>[0]) {
     if (pending.current) return
@@ -45,18 +78,60 @@ export default function ShowcasePage() {
     }
   }
 
-  if (selected) return <main className="space-y-3 p-2 sm:p-4">
-    <Link to="/dev/showcase" className={link}>Voltar ao catálogo</Link>
-    <PageHeader title={selected.title} description="Prévia isolada. As alterações são descartadas ao sair desta visualização." />
-    {selected.role && <p className="text-muted">Atuação fictícia neste quadro · {showcaseRoleLabels[selected.role]}</p>}
-    <iframe
-      key={selected.id}
-      title={'Prévia de ' + selected.title}
-      src={'/dev/showcase-preview?' + new URLSearchParams({ interface: selected.id })}
-      sandbox="allow-scripts allow-same-origin allow-forms"
-      className="block h-[80dvh] min-h-96 w-full rounded-muv-card border border-border bg-surface"
-    />
-  </main>
+  function update(name: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    setParams(next, { replace: name === 'busca' })
+  }
+
+  if (selected) {
+    const sequence = filtered.includes(selected) ? filtered : showcaseCatalog
+    const index = sequence.indexOf(selected)
+    const previous = sequence[index - 1]
+    const next = sequence[index + 1]
+    const expanded = params.get('tela') === 'cheia'
+    function toggleScreen() {
+      if (expanded && document.fullscreenElement === previewArea.current) {
+        void document.exitFullscreen().catch(() => update('tela', ''))
+        return
+      }
+      if (!expanded) void previewArea.current?.requestFullscreen?.().catch(() => {})
+      update('tela', expanded ? '' : 'cheia')
+    }
+    function closePreview() {
+      if (document.fullscreenElement === previewArea.current && previewArea.current) {
+        nativeFullscreen.current = false
+        void document.exitFullscreen().catch(() => {})
+      }
+      const destination = new URLSearchParams(params)
+      destination.delete('previa')
+      destination.delete('tela')
+      setParams(destination)
+    }
+    return <main ref={previewArea} tabIndex={-1} aria-label={selected.title}
+      className="mx-auto flex w-full flex-col gap-3 bg-background p-2 focus:outline-none sm:p-4 fullscreen:h-dvh fullscreen:overflow-y-auto">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="ghost" size="sm" leftIcon={<ArrowLeft size={16} />} onClick={closePreview}>Voltar ao catálogo</Button>
+        <Button variant="outline" size="sm" disabled={!previous} leftIcon={<ArrowLeft size={16} />}
+          onClick={() => update('previa', previous.id)}>Anterior</Button>
+        <Button variant="outline" size="sm" disabled={!next} rightIcon={<ArrowRight size={16} />}
+          onClick={() => update('previa', next.id)}>Próxima</Button>
+        <Button variant="outline" size="sm" leftIcon={expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          onClick={toggleScreen}>{expanded ? 'Sair da tela cheia' : 'Tela cheia'}</Button>
+      </div>
+      <PageHeader title={selected.title}
+        description={expanded ? undefined : 'Prévia isolada. As alterações são descartadas ao navegar para outra prévia ou voltar ao catálogo.'} />
+      {!expanded && selected.role && <Badge variant="info">{showcaseRoleLabels[selected.role]}</Badge>}
+      <iframe
+        key={selected.id}
+        title={'Prévia de ' + selected.title}
+        src={'/dev/showcase-preview?' + new URLSearchParams({ interface: selected.id })}
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        className={`block min-h-96 w-full rounded-muv-card border border-border bg-surface ${expanded ? 'h-dvh flex-1' : 'h-[72dvh]'}`}
+      />
+    </main>
+  }
 
   return <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
     <Link to="/dev/environment" className={link}>Ambiente demonstrativo</Link>
@@ -75,9 +150,18 @@ export default function ShowcasePage() {
           ? 'Cadastros para novas jornadas preparados neste navegador.'
           : 'Cenários preparados neste navegador.'}</p>}
     </Card>
-    <Input type="search" label="Pesquisar interfaces" value={query} onChange={(event) => setQuery(event.target.value)}
-      placeholder="Nome, módulo, rota ou referência" />
+    <div ref={search}>
+      <Card className="grid gap-3 md:grid-cols-[2fr_1fr]">
+        <Input type="search" label="Pesquisar interfaces" value={query} onChange={(event) => update('busca', event.target.value)}
+          placeholder="Nome, rota ou referência" />
+        <Select label="Filtrar por módulo" value={activeModule} onChange={(event) => update('modulo', event.target.value)}>
+          <option value="">Todos os módulos</option>
+          {modules.map((module) => <option key={module}>{module}</option>)}
+        </Select>
+      </Card>
+    </div>
     <p className="text-muted" role="status">{filtered.length} de {showcaseCatalog.length} interfaces</p>
+    {filtered.length === 0 && <p>Nenhuma interface corresponde aos filtros.</p>}
     {modules.map((module) => {
       const items = filtered.filter((item) => item.module === module)
       if (!items.length) return null
@@ -86,15 +170,16 @@ export default function ShowcasePage() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => <li key={item.id}>
             <Card className="h-full space-y-3 [overflow-wrap:anywhere]">
-              <h3 className="text-muv-h4 font-semibold">{item.title}</h3>
+              <CardHeading title={item.title} level={3} icon={Layers} />
               <p>{item.description}</p>
               <p className="text-muv-small text-muted"><code>{item.path}</code>
-                {item.role && <> · {showcaseRoleLabels[item.role]}</>}
+
                 {item.reference && <> · Inventário {item.reference}</>}
               </p>
-              <div className="flex flex-wrap gap-x-4">
+              {item.role && <Badge variant="info">{showcaseRoleLabels[item.role]}</Badge>}
+              <div className="flex flex-wrap items-center gap-2">
                 <Button variant="outline" size="sm" aria-label={'Abrir prévia de ' + item.title}
-                  onClick={() => { setParams({ previa: item.id }); window.scrollTo(0, 0) }}>Abrir prévia</Button>
+                  onClick={() => { update('previa', item.id); window.scrollTo(0, 0) }}>Abrir prévia</Button>
                 <Link to={item.path} className={link} aria-label={(item.variant ? 'Rota de origem de ' : 'Interface funcional de ') + item.title}>
                   {item.variant ? 'Rota de origem' : 'Interface funcional'}
                 </Link>

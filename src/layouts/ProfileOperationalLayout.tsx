@@ -42,6 +42,9 @@ export default function ProfileOperationalLayout({
       accountTo={accountRoute}
       notificationsTo={`${config.basePath}/notificacoes`}
       items={items}
+      bottomItems={config.profile === 'driver' ? items.slice(0, 3).map((item, index) => ({
+        ...item, label: ['Início', 'Fretes', 'Achados'][index],
+      })) : undefined}
     />
   )
 }

@@ -1,3 +1,6 @@
+import { Truck } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
+import Badge from '../../components/ui/Badge'
 import FreightExecutionPanel, { FreightExecutionSummary, FreightTimeline } from './FreightExecutionPanel'
 import { useAuth } from '../../contexts/authContext'
 import { contextKey } from '../../domain/accountAccess'
@@ -41,8 +44,11 @@ export default function DriverFreightsPage() {
         const labels = item.need.modality === 'PESSOA' ? ['Embarque', 'Desembarque'] : ['Coleta', 'Entrega']
         return <article key={item.id} className="space-y-3">
           <Card className="space-y-2">
-            <h2 className="font-semibold">Frete {item.id}</h2>
-            <p>{freightOperationalStatusLabels[item.status]} · {vehicleTypes[item.category]}</p>
+            <CardHeading icon={Truck} title={`${item.origin.label} → ${item.destination.label}`}
+              meta={vehicleTypes[item.category]} status={<Badge variant="info">{freightOperationalStatusLabels[item.status]}</Badge>} />
+            {freteId && <details className="text-muv-small text-muted">
+              <summary>Identificador do frete</summary><p>{item.id}</p>
+            </details>}
             <p>{vehicle ? 'Veículo atual: ' : 'Identificação histórica do veículo, dados atuais não confirmados: '}
               {[vehicle ?? historicalVehicle].map(({ vehicleName, color, plate }) => [vehicleName, color, plate].join(' · '))}</p>
             <p>Disponibilidade declarada pelo responsável em <time dateTime={item.availabilityAt}>{new Date(item.availabilityAt).toLocaleString('pt-BR')}</time>.</p>

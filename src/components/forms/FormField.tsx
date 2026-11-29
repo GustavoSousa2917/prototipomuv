@@ -51,7 +51,7 @@ export default function FormField({
   const controlClassName = `
     w-full min-w-0
     rounded-muv-input border
-    bg-input px-3 py-2
+    bg-input px-2 py-2 sm:px-3
     text-muv-body text-foreground
     transition-colors
     placeholder:text-muted
@@ -66,7 +66,7 @@ export default function FormField({
   `
 
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-2">
 
       <label
         htmlFor={fieldId}

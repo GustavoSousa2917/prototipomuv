@@ -71,25 +71,17 @@ export default function Sidebar({
 					lg:overscroll-contain
 				"
       >
-        <p
-          className="
-            mb-3 px-3 text-muv-caption
-            font-semibold uppercase
-            tracking-wide text-muted
-          "
-        >
-          Menu principal
-        </p>
-
-        <div className="space-y-1">
-          {items.map((item) => (
-            <SidebarItem
-              key={item.to}
-              item={item}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </div>
+        {([
+          ['Operação', ['', 'solicitacoes', 'fretes', 'notificacoes']],
+          ['Recursos e perfil', ['perfil', 'motoristas', 'veiculos', 'vinculos', 'tarifas', 'prontidao', 'autorizacoes']],
+          ['Acompanhamento', ['historico', 'contestacoes', 'avaliacoes', 'achados-e-perdidos']],
+        ] as const).map(([title, targets]) => {
+          const group = items.filter((item) => targets.some((target) => target === (item.end ? '' : item.to.split('/').at(-1) ?? '')))
+          return group.length > 0 && <div key={String(title)} className="mb-4 space-y-1">
+            <p className="px-3 text-muv-caption font-semibold uppercase tracking-wide text-muted">{title}</p>
+            {group.map((item) => <SidebarItem key={item.to} item={item} onNavigate={onNavigate} />)}
+          </div>
+        })}
       </nav>
 
       {/* Navegação secundária */}

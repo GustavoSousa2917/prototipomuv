@@ -1,3 +1,5 @@
+import StepIndicator from '../../components/common/StepIndicator'
+import { Eye, EyeOff } from 'lucide-react'
 import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -169,7 +171,8 @@ export default function RegisterPage() {
       ) : (
         <>
           <Card>
-            <p aria-current="step" className="text-muv-label font-semibold text-primary">Etapa {step} de 2</p>
+            <p className="text-muv-label font-semibold text-primary">Etapa {step} de 2</p>
+            <StepIndicator current={step} labels={['Seus dados', 'Finalidade da conta']} />
             <h2 ref={headingRef} tabIndex={-1} className="mt-1 text-muv-h2 font-semibold">
               {step === 1 ? 'Seus dados' : 'Como você deseja utilizar o MUV?'}
             </h2>
@@ -205,7 +208,8 @@ export default function RegisterPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-controls="register-password register-passwordConfirmation"
+                      leftIcon={showPasswords ? <EyeOff size={17} /> : <Eye size={17} />}
+            aria-controls="register-password register-passwordConfirmation"
                       onClick={() => setShowPasswords((previous) => !previous)}
                     >
                       {showPasswords ? 'Ocultar senhas' : 'Mostrar senhas'}
