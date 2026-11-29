@@ -19,6 +19,7 @@ const messages = {
   state: 'A ação não é permitida no estado atual do frete.',
   ineligible: 'O par vigente não atende às condições de início.',
   inconclusive: 'A avaliação do par ficou inconclusiva.',
+  agreement: 'Há uma alteração de acordo pendente. Resolva a proposta antes de iniciar ou retomar.',
   clock: 'O relógio local está anterior ao último registro do frete. Confira data e horário.',
   date: 'O frete só pode iniciar na data civil contratada.',
   occupied: 'Um recurso está ocupado em outro frete iniciado.',

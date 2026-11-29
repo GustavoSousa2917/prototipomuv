@@ -318,3 +318,19 @@ RF011 cobre cancelamento pré-início. RF012 mantém
 a conclusão declarada por modalidade. RN011, RN012, RN014–RN016, RU005,
 RU011, US-005 e US-011–US-013 têm cobertura no recorte da DEC-056.
 RN013 e RF013 ainda dependem de comunicação proativa em IN-014.
+
+#### Etapa 21 — Acordos e pós-serviço
+
+- DEC-024, DEC-055–057 e A15–A16. Proposta única, aceite ou recusa,
+  retirada, condições vigentes distintas do original e bloqueio de
+  início e retomada enquanto pendente. A nova data exige revalidação
+  quando há designação.
+- US-015, RU012, DEC-033 e A17–A19. Contestação demonstrativa com
+  resposta única e encerramento pelo cliente ou administrador. IN-012
+  conserva a revisão formal do PDF. RF017 permanece provisório.
+- DEC-035 e A27. Nota por frete concluído, média e contagem por
+  prestador, comentário restrito e independência da contestação.
+  IN-013 conserva a formalização documental.
+- RF015, DEC-034, T37–T38 e A22. Guarda e devolução de objetos com foto
+  local, veículo, autoria, data e vínculo facultativo com frete.
+- RF013 e IN-014 permanecem para a Etapa 22.

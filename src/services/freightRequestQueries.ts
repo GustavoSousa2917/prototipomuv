@@ -1,3 +1,5 @@
+import { lostPropertyStorageKey } from '../repositories/lostPropertyRepository'
+import { currentTerms } from '../domain/freightAftercare'
 import { freightTimeline, operationalFreightProjection } from './operationalFreightQueries'
 import { driverLinkStorageKey } from '../repositories/driverLinkRepository'
 import { driverVerificationStorageKey } from '../repositories/driverVerificationRepository'
@@ -19,7 +21,7 @@ import { sessionRepository, sessionStorageKey } from '../repositories/sessionRep
 import { readAccountNames, userStorageKey } from '../repositories/userRepository'
 
 export const requestQueryStorageKeys: ReadonlySet<string> = new Set([
-  freightRequestStorageKey, legacyFreightRequestStorageKey, sessionStorageKey, userStorageKey, accessAssignmentStorageKey,
+  lostPropertyStorageKey, freightRequestStorageKey, legacyFreightRequestStorageKey, sessionStorageKey, userStorageKey, accessAssignmentStorageKey,
   organizationStorageKey, autonomousProviderStorageKey, driverProfessionalStorageKey,
   driverLinkStorageKey, driverVerificationStorageKey, providerAuthorizationStorageKey, serviceRegionStorageKey, vehicleStorageKey,
 ])
@@ -61,29 +63,32 @@ function point({ label, municipality, uf }: RequestPoint) {
   return { label, municipality, uf }
 }
 
-function summarize(row: FreightRequest, scope: Scope, collection?: FreightRequest[]) {
+function summarize(row: FreightRequest, scope: Scope, collection?: FreightRequest[], freightOnly = false) {
+  const terms = freightOnly ? currentTerms(row) : null
   const resource = collection && operationalFreightProjection(row, collection)
   return {
     resource: resource && { ...resource, assessment: scope.kind === 'client' ? { kind: resource.assessment.kind } : resource.assessment },
     id: row.id, modality: row.modality, category: row.category, status: row.status,
     origin: point(row.origin), destination: point(row.destination),
-    requestedDate: row.need.date, sentAt: row.createdAt, cents: row.estimate.cents,
-    freight: row.freight && { id: row.freight.id, cents: row.freight.cents, at: row.freight.event.at, status: row.freight.status, execution: freightExecutionSummary(row.freight) },
+    requestedDate: terms?.date ?? row.need.date, sentAt: row.createdAt, cents: row.estimate.cents,
+    freight: row.freight && { id: row.freight.id, cents: terms?.cents ?? row.freight.cents, at: row.freight.event.at, status: row.freight.status, execution: freightExecutionSummary(row.freight) },
     counterpart: scope.kind === 'client' ? row.recipientName : row.freight ? row.clientName : undefined,
     recipient: scope.kind === 'client' ? { name: row.recipientName, kind: row.recipient.kind } : undefined,
   }
 }
 
 function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], collection?: FreightRequest[]) {
-  const { date, time, notes } = row.need
+  const terms = collection ? currentTerms(row) : null
+  const { date, time } = terms ?? row.need
+  const { notes } = row.need
   const operationalEvent = row.freight?.operational?.events?.at(-1)
   const need = row.need.modality === 'PESSOA'
     ? { modality: row.need.modality, date, time, notes, passengers: row.need.passengers, luggage: row.need.luggage }
     : { modality: row.need.modality, date, time, notes, description: row.need.description, packages: row.need.packages,
         grams: row.need.grams, liters: row.need.liters, commonService: row.need.commonService, dimensions: row.need.dimensions }
   return {
-    ...summarize(row, scope, collection), need, operational: row.operational, revision: row.revision,
-    freight: row.freight && { id: row.freight.id, cents: row.freight.cents, at: row.freight.event.at, status: row.freight.status, execution: freightExecutionSummary(row.freight),
+    ...summarize(row, scope, collection, Boolean(collection)), need, operational: row.operational, revision: row.revision,
+    freight: row.freight && { id: row.freight.id, cents: terms?.cents ?? row.freight.cents, at: row.freight.event.at, status: row.freight.status, execution: freightExecutionSummary(row.freight),
       ...(scope.kind === 'provider' ? { operationalRevision: row.freight.operational?.revision ?? 0,
         assignments: row.freight.operational?.assignments.map(({ id, professionalId, vehicleId, linkId, reason, date, snapshot, event }) => ({
           id, professionalId, vehicleId, linkId, reason, date, at: event.at,
@@ -132,7 +137,7 @@ function list(audience: RequestAudience, freightOnly = false) {
     .sort((a, b) => (freightOnly
       ? b.freight!.event.at.localeCompare(a.freight!.event.at) || a.freight!.id.localeCompare(b.freight!.id)
       : b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)))
-    .map((row) => summarize(row, scope, freightOnly && scope.kind === 'client' ? collection : undefined)))
+    .map((row) => summarize(row, scope, freightOnly && scope.kind === 'client' ? collection : undefined, freightOnly)))
 }
 
 function detail(audience: RequestAudience, id: string, freightOnly = false) {

@@ -2555,3 +2555,28 @@ Foram medidas três situações nas seis resoluções do projeto, com 18
 capturas. O teste conferiu largura, primeiro erro e retorno de foco com
 Escape. As evidências de 20.1–20.4 complementam as verificações de início,
 saídas terminais e compatibilidade com v1. Build e lint aprovados.
+
+### Etapa 21 — Acordos e pós-serviço
+
+Incremento baseado na Etapa 20 sincronizada em
+`be9bbb9a989dafe61308518a890fc7198a48f5e7`. A DEC-057 reúne os quatro
+fluxos. O acordo estende v2, conserva os retratos e deriva as condições
+vigentes dos aceites. A avaliação e a contestação ficam no frete.
+Achados e perdidos têm coleção própria, com foto local sujeita à quota
+do navegador. As autorizações e as mutações reutilizam o lock existente.
+
+As quatro jornadas dirigidas e o complemento encerraram o Chromium com
+código 0. As jornadas combinaram interface e serviços com sessões
+alternadas e relógio controlado. Cobriram conflito na nova data,
+condições originais e vigentes após recarga, bloqueios de início e
+retomada, encerramento de contestação por cliente e administração,
+média na pesquisa, foto inválida, guarda e devolução. O complemento
+cobriu cancelamento com proposta pendente e atribuição de achados no
+vínculo do motorista de Encomendas. O roteiro mediu largura em 1440 × 900
+e 320 × 568 e verificou foco no formulário de acordo e no campo da foto.
+Há oito capturas e dois logs externos ao Git. Os ensaios preliminares
+ajustaram o seletor do campo de resposta.
+
+Build e lint aprovados. A Etapa 21 está encerrada no escopo
+demonstrativo. Evidências em
+`/workspaces/muv-test-tools/screenshots/etapa-21/`.

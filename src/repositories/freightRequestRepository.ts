@@ -1,3 +1,5 @@
+import { currentTerms } from '../domain/freightAftercare'
+import type { FreightAftercare } from '../domain/freightAftercare'
 import { isCommercialFreightRequest, isFreightRequest, legacySnapshot, requestContent, upgradeFreightRequest } from '../domain/freightRequest'
 import { assignmentAtConflict, canAssignFreight, isTerminalFreight, occupiesResources, retryableStatuses } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
@@ -17,7 +19,10 @@ export function requestIdentities(row: FreightRequest) {
     ...(row.decision ? [row.decision.operationId, row.decision.event.id] : []),
     ...(row.freight ? [row.freight.id, row.freight.event.id] : []),
     ...(row.freight?.operational?.assignments.flatMap((item) => [item.id, item.operationId, item.event.id]) ?? []),
-    ...(row.freight?.operational?.events?.flatMap((event) => [event.id, event.operationId]) ?? [])]
+    ...(row.freight?.operational?.events?.flatMap((event) => [event.id, event.operationId]) ?? []),
+    ...(row.freight?.aftercare?.agreements.flatMap(({ id, decision }) => decision ? [id, decision.id] : [id]) ?? []),
+    ...[row.freight?.aftercare?.dispute, row.freight?.aftercare?.dispute?.response, row.freight?.aftercare?.dispute?.closure,
+      row.freight?.aftercare?.review].flatMap((item) => item ? [item.id] : [])]
 }
 
 function validChains(rows: FreightRequest[]) {
@@ -58,8 +63,8 @@ function uniqueCurrentAssignments(rows: FreightRequest[]) {
     if (!row.freight || isTerminalFreight(row.freight.status)) continue
     const item = row.freight.operational?.assignments.at(-1)
     if (!item) continue
-    const driver = JSON.stringify([item.date, item.professionalId])
-    const vehicle = JSON.stringify([item.date, item.vehicleId])
+    const driver = JSON.stringify([currentTerms(row).date, item.professionalId])
+    const vehicle = JSON.stringify([currentTerms(row).date, item.vehicleId])
     if (drivers.has(driver) || vehicles.has(vehicle)) return false
     drivers.add(driver)
     vehicles.add(vehicle)
@@ -74,15 +79,17 @@ function uniqueCurrentAssignments(rows: FreightRequest[]) {
 
 export function hasFreightConflict(rows: readonly FreightRequest[], freightId: string, date: string,
   pair: Pick<FreightAssignment, 'professionalId' | 'vehicleId'>) {
-  return rows.some(({ freight }) => {
+  return rows.some((row) => {
+    const { freight } = row
     const current = freight?.operational?.assignments.at(-1)
-    return freight && !isTerminalFreight(freight.status) && freight.id !== freightId && current && assignmentAtConflict({ ...pair, date }, current)
+    return freight && !isTerminalFreight(freight.status) && freight.id !== freightId && current && assignmentAtConflict({ ...pair, date }, { ...current, date: currentTerms(row).date })
   })
 }
 
 export function hasActiveFreightConflict(rows: readonly FreightRequest[], freightId: string,
   pair: Pick<FreightAssignment, 'professionalId' | 'vehicleId'>) {
-  return rows.some(({ freight }) => {
+  return rows.some((row) => {
+    const { freight } = row
     const current = freight?.operational?.assignments.at(-1)
     return freight && freight.id !== freightId && occupiesResources(freight.status) && current
       && (current.professionalId === pair.professionalId || current.vehicleId === pair.vehicleId)
@@ -173,6 +180,17 @@ export const freightRequestRepository = {
     const next = { ...original, freight: { ...original.freight, status: event.to, operational: {
       revision: event.revision, assignments: history?.assignments ?? [], events: [...(history?.events ?? []), event],
     } } }
+    const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
+    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
+  },
+  publishAftercare(previous: readonly FreightRequest[], freightId: string, aftercare: FreightAftercare) {
+    const current = readCollection()
+    const original = current.rows.find(({ freight }) => freight?.id === freightId)
+    if (!original?.freight || requestContent(current.rows) !== requestContent(previous)
+      || aftercare.revision !== (original.freight.aftercare?.revision ?? 0) + 1) {
+      throw new InvalidFreightRequests('O frete mudou durante a operação.')
+    }
+    const next = { ...original, freight: { ...original.freight, aftercare } }
     const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
   },

@@ -1,3 +1,5 @@
+import { allowsAgreement, preStart, termsAt, validAftercare } from './freightAftercare'
+import type { FreightAftercare } from './freightAftercare'
 import { isCalendarDate } from './driverProfessional'
 import { initialNeedDraft, validateFreightNeed } from './freightNeed'
 import type { FreightNeed, NeedDraft } from './freightNeed'
@@ -196,6 +198,7 @@ export type ClientDecision = {
 }
 
 export type ContractedFreight = {
+  aftercare?: FreightAftercare
   id: string; requestId: string; needId: string; responseId: string; clientId: string
   recipient: ProviderReference; modality: FreightNeed['modality']; category: VehicleType
   cents: number; currency: 'BRL'; status: keyof typeof freightOperationalStatusLabels; operational?: FreightOperationHistory; autonomousResponsibleId: string | null
@@ -361,8 +364,15 @@ function validExecutionEvents(events: unknown[], freight: Record<string, unknown
     if (event.action === 'occurrence' && !isOccurrenceCategory(event.occurrenceCategory)) return false
     if (Boolean(event.reason) !== (event.action === 'cancel' || event.action === 'interrupt' || event.action === 'close' || event.action === 'resume' || event.action === 'occurrence')
       || (event.notes && event.action !== 'close' && event.action !== 'finish')) return false
+    if (event.action === 'start' || event.action === 'resume') {
+      const agreements = (freight.aftercare as FreightAftercare | undefined)?.agreements ?? []
+      if (agreements.some((item) => item.revision < (event.revision as number)
+        && (!item.decision || item.decision.revision >= (event.revision as number)))) return false
+    }
     if (event.action === 'start') {
-      if (!assignment || event.civilDate !== need.date || event.contractedDate !== need.date) return false
+      const date = termsAt({ date: need.date, time: need.time, cents: freight.cents as number },
+        (freight.aftercare as FreightAftercare | undefined)?.agreements ?? [], event.revision as number).date
+      if (!assignment || event.civilDate !== date || event.contractedDate !== date) return false
       startedAt = event.at
     } else if (event.civilDate !== null || event.contractedDate !== null) return false
     if (event.action === 'interrupt') interruptionId = event.id as string
@@ -395,7 +405,9 @@ export function assignmentAtConflict(left: Pick<FreightAssignment, 'date' | 'pro
 }
 
 function validFreightOperations(freight: Record<string, unknown>, need: FreightNeed, recipient: ProviderReference, createdAt: string) {
-  if (freight.status === 'AGUARDANDO_DESIGNACAO') return !Object.hasOwn(freight, 'operational')
+  if (freight.status === 'AGUARDANDO_DESIGNACAO') {
+    return !Object.hasOwn(freight, 'operational') && validAgreementHistory(freight, need, [], [], createdAt)
+  }
   const operations = freight.operational
   if (!record(operations) || !shape(operations, ['revision', 'assignments', ...(Object.hasOwn(operations, 'events') ? ['events'] : [])])
     || !Array.isArray(operations.assignments)) return false
@@ -408,7 +420,7 @@ function validFreightOperations(freight: Record<string, unknown>, need: FreightN
       'professionalId', 'vehicleId', 'linkId', 'snapshot', 'event'])
       || !isRequestIdentity(row.id) || !isRequestIdentity(row.operationId) || row.freightId !== freight.id
       || !isProviderReference(row.recipient) || providerKey(row.recipient) !== providerKey(recipient)
-      || !label(row.professionalId) || !label(row.vehicleId) || row.date !== need.date || row.available !== true
+      || !label(row.professionalId) || !label(row.vehicleId) || row.available !== true
       || row.previousId !== (previous?.id ?? null)
       || (recipient.kind === 'autonomous'
         ? row.linkId !== null || (!!previous && previous.professionalId !== row.professionalId)
@@ -421,6 +433,9 @@ function validFreightOperations(freight: Record<string, unknown>, need: FreightN
       || (recipient.kind === 'autonomous' && event.actorId !== freight.autonomousResponsibleId)
       || !isoInstant(event.at) || event.at < (previous?.event.at ?? createdAt)
       || typeof event.sequence !== 'number' || !Number.isSafeInteger(event.sequence) || event.sequence <= (previous?.event.sequence ?? 4)) return false
+    const date = termsAt({ date: need.date, time: need.time, cents: freight.cents as number },
+      (freight.aftercare as FreightAftercare | undefined)?.agreements ?? [], event.sequence - 4).date
+    if (row.date !== date) return false
     const snap = row.snapshot
     if (!shape(snap, ['driverName', 'plate', 'vehicleName', 'color', 'modality', 'category', 'capacity', 'verificationId'])
       || !label(snap.driverName) || !label(snap.plate) || !label(snap.vehicleName) || !label(snap.color)
@@ -433,7 +448,37 @@ function validFreightOperations(freight: Record<string, unknown>, need: FreightN
         || capacity.grams < need.grams || capacity.liters < need.liters) return false
     previous = row as unknown as FreightAssignment
   }
-  return validExecutionEvents(events, freight, need, recipient, operations.assignments as FreightAssignment[], createdAt)
+  const assignments = operations.assignments as FreightAssignment[]
+  return validExecutionEvents(events, freight, need, recipient, assignments, createdAt)
+    && validAgreementHistory(freight, need, assignments, events as FreightExecutionEvent[], createdAt)
+}
+
+function validAgreementHistory(freight: Record<string, unknown>, need: FreightNeed,
+  assignments: FreightAssignment[], events: FreightExecutionEvent[], createdAt: string) {
+  const aftercare = freight.aftercare as FreightAftercare | undefined
+  if (!aftercare) return true
+  const stateAt = (revision: number) => events.findLast((item) => item.revision <= revision)?.to
+    ?? (assignments[0] && assignments[0].event.sequence - 4 <= revision ? 'PRONTO_INICIO' : 'AGUARDANDO_DESIGNACAO')
+  let terms = { date: need.date, time: need.time, cents: freight.cents as number }
+  for (const item of aftercare.agreements) {
+    const owner = freight.autonomousResponsibleId
+    if (!allowsAgreement(stateAt(item.revision)) || item.at < createdAt || (owner && item.actorId !== owner)) return false
+    const changedDate = item.terms.date !== terms.date || item.terms.time !== terms.time
+    if ((changedDate && !preStart(stateAt(item.revision))) || requestContent(terms) === requestContent(item.terms)) return false
+    if (!item.decision) continue
+    if (!allowsAgreement(stateAt(item.decision.revision))
+      || (owner && item.decision.kind === 'withdrawn' && item.decision.actorId !== owner)) return false
+    if (item.decision.kind === 'accepted') {
+      if (changedDate && !preStart(stateAt(item.decision.revision))) return false
+      terms = item.terms
+    }
+  }
+  if (aftercare.review || aftercare.dispute) {
+    const finish = events.findLast(({ action }) => action === 'finish')
+    if (!finish || (aftercare.review && aftercare.review.at < finish.at)
+      || (aftercare.dispute && aftercare.dispute.at < finish.at)) return false
+  }
+  return true
 }
 
 export const retryableStatuses = new Set<FreightRequest['status']>(['declinedByProvider', 'declinedByClient', 'closedByClient'])
@@ -509,12 +554,16 @@ export function isCommercialFreightRequest(value: unknown): value is FreightRequ
     || decision.reason !== '' || decision.cents !== prior.response.cents
     || !shape(freight, ['id', 'requestId', 'needId', 'responseId', 'clientId', 'recipient', 'modality', 'category',
       'cents', 'currency', 'status', 'event', 'autonomousResponsibleId',
-      ...(record(freight) && Object.hasOwn(freight, 'operational') ? ['operational'] : [])])
+      ...(record(freight) && Object.hasOwn(freight, 'operational') ? ['operational'] : []),
+      ...(record(freight) && Object.hasOwn(freight, 'aftercare') ? ['aftercare'] : [])])
     || !isRequestIdentity(freight.id) || freight.requestId !== prior.id || freight.needId !== prior.needId
     || freight.responseId !== prior.response.id || freight.clientId !== prior.clientId
     || !isProviderReference(freight.recipient) || providerKey(freight.recipient) !== providerKey(prior.recipient)
     || freight.modality !== prior.modality || freight.category !== prior.category || freight.cents !== decision.cents
-    || freight.currency !== 'BRL' || !validFreightOperations(freight, prior.need, prior.recipient, event.at)
+    || freight.currency !== 'BRL'
+    || (Object.hasOwn(freight, 'aftercare') && !validAftercare(freight.aftercare, String(freight.status), prior.clientId,
+      Number((freight.operational as FreightOperationHistory | undefined)?.revision ?? 0)))
+    || !validFreightOperations(freight, prior.need, prior.recipient, event.at)
     || (prior.recipient.kind === 'autonomous' ? !label(freight.autonomousResponsibleId)
       || freight.autonomousResponsibleId === prior.clientId : freight.autonomousResponsibleId !== null)) return false
   const created = freight.event

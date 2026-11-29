@@ -56,6 +56,7 @@ export function ProviderCard({ candidate, selected, stale, disabled, select }: {
 }) {
   return <Card className="space-y-3">
     <h3 className="font-semibold">{candidate.name}</h3>
+    {candidate.rating && <p>{candidate.rating.average.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} de 5 · {candidate.rating.count} avaliação(ões)</p>}
     <p>{providerNames[candidate.type]} · {vehicleTypes[candidate.category]}</p>
     <dl className="grid gap-3 sm:grid-cols-3">
       <Detail label="Estimativa">{money(candidate.estimate.cents)}</Detail>

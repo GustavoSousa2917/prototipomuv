@@ -1,3 +1,4 @@
+import { currentTerms } from '../domain/freightAftercare'
 import { evaluateAssignment, resources } from './assignmentEvaluation'
 import { assignmentChanges, canAssignFreight, isRequestIdentity } from '../domain/freightRequest'
 import type { FreightAssignment, ResourcePair } from '../domain/freightRequest'
@@ -114,7 +115,7 @@ export async function confirmFreightAssignment(audience: Audience, operation: As
       const assignment: FreightAssignment = {
         id: crypto.randomUUID(), operationId: input.id, freightId: input.freightId,
         professionalId: input.professionalId, vehicleId: input.vehicleId, linkId: input.linkId, previousId: input.previousId,
-        recipient: current.scope.provider, available: true, reason: input.reason, date: current.row.need.date,
+        recipient: current.scope.provider, available: true, reason: input.reason, date: currentTerms(current.row).date,
         snapshot: evaluation.snapshot,
         event: { id: crypto.randomUUID(), kind: previous ? 'replaced' : 'assigned', actorId: current.scope.userId,
           at: now.toISOString(), sequence: input.revision + 5 },

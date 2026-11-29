@@ -1,3 +1,5 @@
+import { ratingStats } from '../domain/freightAftercare'
+import { freightRequestRepository } from '../repositories/freightRequestRepository'
 import { decideAccess } from '../domain/accessPolicy'
 import { resolveContexts } from '../domain/accountAccess'
 import { evaluateSpecificFreight, validateFreightNeed } from '../domain/freightNeed'
@@ -18,6 +20,7 @@ import { resolveSimulatedDistance } from './simulatedDistance'
 
 const byName = new Intl.Collator('pt-BR')
 export type SearchCandidate = {
+  rating?: { average: number; count: number }
   provider: ProviderReference
   name: string
   type: ProviderReference['kind']
@@ -92,6 +95,7 @@ function evaluateSearch(expectedUserId: string, draft: NeedDraft, date: Date, ta
     const route = resolveSimulatedDistance(need.originId, need.destinationId)
     if (route.kind !== 'resolved') return { kind: 'distanceError', reason: route.kind } as const
 
+    const reviews = readFact(() => ratingStats(freightRequestRepository.read()))
     const sources = readProviderFacts()
     const organizations = readFact(() => organizationRepository.read())
     const enumerationIncomplete = organizations.kind === 'unavailable' || sources.store.kind === 'unavailable'
@@ -159,6 +163,7 @@ function evaluateSearch(expectedUserId: string, draft: NeedDraft, date: Date, ta
         candidates.push({
           provider: provider.provider, name: provider.name, type: provider.provider.kind,
           modality: need.modality, category: category.type, territory: 'bothEndpoints', availability: 'notVerified',
+          rating: reviews.kind === 'known' ? reviews.value.get(providerKey(provider.provider)) : undefined,
           estimate: {
             tariffId: tariff.id, tariffRevision: tariff.revision, minimumFareCents: tariff.minimumFareCents,
             ratePerKilometerCents: tariff.ratePerKilometerCents, currency: tariff.currency,

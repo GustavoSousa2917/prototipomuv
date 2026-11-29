@@ -191,6 +191,12 @@ export const operationalProfiles: readonly OperationalProfileConfig[] = [
         icon: History,
       },
       {
+        path: 'achados-e-perdidos',
+        label: 'Achados e perdidos',
+        description: 'Registre objetos encontrados em veículos da organização.',
+        icon: Package,
+      },
+      {
         path: 'vinculos',
         label: 'Meus vínculos',
         description:

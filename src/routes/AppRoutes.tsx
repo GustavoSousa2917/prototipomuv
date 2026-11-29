@@ -46,6 +46,9 @@ const OwnDriverLinksPage = lazy(() => import('../pages/operational/DriverVerific
 const OrganizationDriverDetailPage = lazy(() => import('../pages/operational/DriverVerificationPage').then((module) => ({ default: module.OrganizationDriverDetailPage })))
 const DriverProfessionalPage = lazy(() => import('../pages/auth/DriverProfessionalPage'))
 const ProviderAuthorizationsPage = lazy(() => import('../pages/operational/ProviderAuthorizationsPage'))
+const AftercareCasesPage = lazy(() => import('../pages/operational/AftercareCasesPage'))
+const ProviderRatingsPage = lazy(() => import('../pages/operational/ProviderRatingsPage'))
+const LostPropertyPage = lazy(() => import('../pages/operational/LostPropertyPage'))
 const AdminAuthorizationsPage = lazy(() => import('../pages/operational/AdminAuthorizationsPage'))
 const AdminAuthorizationDetailPage = lazy(() => import('../pages/operational/AdminAuthorizationDetailPage'))
 const DriverFreightsPage = lazy(() => import('../pages/client/DriverFreightsPage'))
@@ -313,6 +316,13 @@ export default function AppRoutes() {
             <Suspense fallback={<Loading />}><DriverFreightsPage /></Suspense>
           } />}
 
+          {config.profile === 'admin' && <Route path="contestacoes/:freteId" element={
+            <Suspense fallback={<Loading />}><AftercareCasesPage /></Suspense>
+          } />}
+          {config.profile !== 'admin' && <Route path="achados-e-perdidos/:objetoId" element={
+            <Suspense fallback={<Loading />}><LostPropertyPage audience={config.profile === 'driver' ? 'linkedDriver' : config.profile} /></Suspense>
+          } />}
+
           {config.profile === 'admin' && <Route path="autorizacoes/:id" element={
             <Suspense fallback={<Loading message="Carregando tentativa..." />}><AdminAuthorizationDetailPage /></Suspense>
           } />}
@@ -325,6 +335,18 @@ export default function AppRoutes() {
                 areaLabel={config.areaLabel}
               />
             )
+
+            if (page.path === 'achados-e-perdidos' && config.profile !== 'admin') {
+              element = <Suspense fallback={<Loading />}><LostPropertyPage audience={config.profile === 'driver' ? 'linkedDriver' : config.profile} /></Suspense>
+            }
+
+            if (page.path === 'avaliacoes' && config.profile !== 'driver' && config.profile !== 'admin') {
+              element = <Suspense fallback={<Loading />}><ProviderRatingsPage audience={config.profile} /></Suspense>
+            }
+
+            if (page.path === 'contestacoes' && config.profile !== 'driver') {
+              element = <Suspense fallback={<Loading />}><AftercareCasesPage audience={config.profile} /></Suspense>
+            }
 
             if (page.path === 'fretes' && config.capability === 'accessLinkedDriver') {
               element = <Suspense fallback={<Loading />}><DriverFreightsPage /></Suspense>

@@ -1,3 +1,4 @@
+import { currentTerms } from '../domain/freightAftercare'
 import { freightEventLabels, freightExecutionSummary, isRequestIdentity, occurrenceLabels, isTerminalFreight } from '../domain/freightRequest'
 import type { ContractedFreight, FreightRequest } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
@@ -110,7 +111,7 @@ export function queryDriverFreights(id?: string) {
         || (id !== undefined && (!isRequestIdentity(id) || freight.id !== id))) return []
       const resource = operationalFreightProjection(row, rows)!
       const point = ({ label, municipality, uf }: FreightRequest['origin']) => ({ label, municipality, uf })
-      return [{ id: freight.id, status: freight.status, category: row.category, need: row.need,
+      return [{ id: freight.id, status: freight.status, category: row.category, need: { ...row.need, date: currentTerms(row).date, time: currentTerms(row).time },
         origin: point(row.origin), destination: point(row.destination), meters: row.estimate.meters,
         operational: row.operational, vehicle: resource.vehicle, historicalVehicle: {
           vehicleName: resource.historical.vehicleName, plate: resource.historical.plate, color: resource.historical.color },

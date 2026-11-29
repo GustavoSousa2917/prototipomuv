@@ -860,3 +860,19 @@ revisão, autoria, contexto, operação e referência aos retratos existentes.
 A fonte v1 fica intacta. Reautorização e publicação ocorrem no lock
 existente, com recuperação somente leitura. Alteração de acordo e
 comunicação proativa permanecem fora deste incremento.
+
+## DEC-057 — Alterações de acordo e pós-serviço
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P21-01 | O prestador responsável pode propor mudança de data, horário ou valor total antes do início e somente de valor em INTERROMPIDO. Uma única proposta pendente, com justificativa, bloqueia início e retomada até aceite ou recusa pelo cliente titular, retirada pelo prestador ou encerramento do frete. O aceite preserva o contrato original e publica as condições vigentes. Mudança de data com par designado exige revalidação e ausência de conflito na nova data. Modalidade, partes, percurso, categoria e capacidade permanecem fixos. |
+| P21-02 | O cliente titular pode abrir uma contestação motivada por frete concluído. O prestador pode responder formalmente uma vez. Cliente ou administrador podem encerrar inclusive sem resposta, com justificativa obrigatória para a administração. A administração consulta somente os dados do caso. Estados Aberta, Respondida e Encerrada. RF017 continua provisório. |
+| P21-03 | O cliente pode registrar uma avaliação imutável por frete concluído, com nota inteira de 1 a 5 e comentário opcional de até 500 caracteres. Independe de contestação. A nota pertence ao prestador contratado. Média e quantidade podem ser consultadas na pesquisa, cuja ordenação por preço se mantém. Comentários são restritos ao autor e ao prestador avaliado. |
+| P21-04 | Autônomo, gestor ou motorista vinculado autorizado registra objeto com descrição, foto local de até 500 kB, data, veículo, observação opcional e frete opcional compatível. Titular autônomo ou gestor registra devolução com recebedor fictício, data e autoria. Estados Em guarda e Devolvido, com histórico restrito. |
+
+Acordos, contestações e avaliações ficam no agregado de fretes, com autor,
+instante e identidade do registro. As condições vigentes são derivadas
+das propostas aceitas. A chegada a estado terminal encerra a pendência
+pelo próprio evento terminal. Achados e perdidos ficam em coleção local
+própria. Pagamentos, efeitos financeiros de contestações, catálogo público
+de objetos e comunicações da Etapa 22 permanecem fora desta entrega.

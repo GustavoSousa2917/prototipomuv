@@ -64,6 +64,9 @@ export const adminAuthorizationRoute = environmentRoutes.admin + '/autorizacoes'
 
 const protectedPaths = [
   adminAuthorizationRoute + '/:id',
+  environmentRoutes.admin + '/contestacoes/:freteId',
+  ...([environmentRoutes.autonomous, environmentRoutes.company, environmentRoutes.cooperative, environmentRoutes.linkedDriver]
+    .map((base) => base + '/achados-e-perdidos/:objetoId')),
   driverFreightRoute + '/:freteId',
   ...Object.values(serviceRegionRoutes),
   ...Object.values(contractedFreightRoutes).map((base) => base + '/:freteId'),

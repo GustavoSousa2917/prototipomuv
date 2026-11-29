@@ -382,3 +382,13 @@ ou responsável autenticável. Compatibilidade e disponibilidade são
 demonstrativas. O controle por data e ocupação ativa não constitui
 agenda ou reserva. Web Locks coordenam abas cooperantes, com fallback
 restrito à aba e sem transação global. Abas antigas devem ser recarregadas.
+
+### Após a Etapa 21
+
+Alteração de acordo, contestação, avaliação e achados e perdidos têm
+cobertura demonstrativa conforme DEC-057. IN-012 e IN-013 conservam
+a atualização das referências originais. RF017 permanece provisório.
+IN-014, notificações, histórico consolidado e integração de painéis
+seguem para a Etapa 22. Fotos locais estão sujeitas à quota do
+navegador. Web Locks coordenam abas cooperantes, com fallback por aba.
+Permanecem as pendências de segurança e infraestrutura de produção.

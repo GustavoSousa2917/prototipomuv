@@ -1,3 +1,4 @@
+import { currentTerms, pendingAgreement } from '../domain/freightAftercare'
 import { civilDate, isCalendarDate } from '../domain/driverProfessional'
 import { allowsFreightAction, freightActionDestination, freightActions, isDeliveryTime, isFreightAction, isOccurrenceCategory, isRequestIdentity, isTerminalFreight, openFreightInterruption, requestContent } from '../domain/freightRequest'
 import type { FreightAction, FreightExecutionEvent, FreightRequest, OccurrenceCategory } from '../domain/freightRequest'
@@ -84,8 +85,9 @@ type Current = Extract<ReturnType<typeof read>, { kind: 'ready' }>
 function executionAssessment(current: Current, now: Date, continuation = false) {
   const { freight, row, rows, access } = current
   const pair = freight.operational?.assignments.at(-1)
+  if (pendingAgreement(row)) return 'agreement'
   if (!pair?.available) return 'ineligible'
-  if (!continuation && row.need.date !== civilDate(now)) return 'date'
+  if (!continuation && currentTerms(row).date !== civilDate(now)) return 'date'
   let scope: ReadinessScope & { label: string }
   if (access.role === 'autonomous') scope = access.scope
   else if (row.recipient.kind !== 'autonomous') {
@@ -235,7 +237,7 @@ export async function executeFreightAction(audience: ExecutionAudience, operatio
         actorId: actor.userId, context: actor.context, at, assignmentId: input.assignmentId, interruptionId,
         reason: input.reason, notes: input.notes, contingency: input.contingency, declaration: input.declaration, delivery,
         ...(input.occurrenceCategory ? { occurrenceCategory: input.occurrenceCategory } : {}),
-        civilDate: input.action === 'start' ? civilDate(now) : null, contractedDate: input.action === 'start' ? row.need.date : null,
+        civilDate: input.action === 'start' ? civilDate(now) : null, contractedDate: input.action === 'start' ? currentTerms(row).date : null,
       }
       let writeFailed = false
       try {

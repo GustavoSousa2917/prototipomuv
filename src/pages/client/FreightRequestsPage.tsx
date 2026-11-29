@@ -4,6 +4,7 @@ import FreightExecutionPanel, { FreightExecutionSummary, FreightTimeline } from 
 import { useFreightRefresh } from './useFreightRefresh'
 import OperationalResources from './OperationalResources'
 import { vehicleRoutes, serviceRegionRoutes, driverProfessionalRoute, environmentRoutes } from '../../constants/environmentRoutes'
+import FreightAftercarePanel from './FreightAftercarePanel'
 import FreightAssignmentPanel from './FreightAssignmentPanel'
 import type { AssignmentOperation } from '../../services/freightAssignments'
 import { useEffect, useReducer, useRef, useState } from 'react'
@@ -48,7 +49,7 @@ function RequestFacts({ item, showNeed = false }: { item: FreightRequestListItem
   </dl>
 }
 
-function RequestDetail({ item }: { item: FreightRequestDetail }) {
+function RequestDetail({ item, freightOnly }: { item: FreightRequestDetail; freightOnly: boolean }) {
   const places = item.modality === 'PESSOA' ? { origin: 'Embarque', destination: 'Desembarque' }
     : { origin: 'Coleta', destination: 'Entrega' }
   return <>
@@ -61,7 +62,7 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
         <Detail label="Valor por quilômetro histórico">{currency(item.estimate.ratePerKilometerCents)}</Detail>
       </dl>
       {item.freight && <dl className="grid gap-3 sm:grid-cols-2">
-        <Detail label="Valor contratado">{currency(item.freight.cents)}</Detail>
+        <Detail label={freightOnly ? 'Valor vigente' : 'Valor contratado'}>{currency(item.freight.cents)}</Detail>
         <Detail label="Data da contratação"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
       </dl>}
       <p>Disponibilidade não verificada. {item.freight
@@ -169,7 +170,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
               {freightOnly && item.freight && <dl className="grid gap-3 sm:grid-cols-2">
                 <Detail label="Contraparte">{item.counterpart}</Detail>
                 <Detail label="Contratado em"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
-                <Detail label="Valor contratado">{currency(item.freight.cents)}</Detail>
+                <Detail label={freightOnly ? 'Valor vigente' : 'Valor contratado'}>{currency(item.freight.cents)}</Detail>
               </dl>}
               {freightOnly && isClient && item.resource && <OperationalResources resource={item.resource} status={item.freight?.status} />}
               <Link className={linkStyle} to={listPath + '/' + (freightOnly ? item.freight?.id : item.id)}
@@ -181,7 +182,8 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
         </ul>
       </> : <>
         <p role="status">{freightOnly ? 'Frete ' + result.data.freight?.id : 'Solicitação ' + result.data.id}</p>
-        <RequestDetail item={result.data} />
+        <RequestDetail item={result.data} freightOnly={freightOnly} />
+        {freightOnly && result.data.freight && <FreightAftercarePanel audience={audience} id={result.data.freight.id} refresh={refresh} />}
         {freightOnly && result.data.freight && result.data.operationalResult && <Card className="space-y-2">
           <h2 className="font-semibold">Registro operacional</h2>
           <FreightExecutionSummary execution={result.data.freight.execution} />
