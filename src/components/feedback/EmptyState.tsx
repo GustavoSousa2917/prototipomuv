@@ -8,6 +8,7 @@ type EmptyStateProps = {
   icon?: ReactNode
   action?: ReactNode
   className?: string
+  headingLevel?: 2 | 3
 }
 
 export default function EmptyState({
@@ -16,7 +17,9 @@ export default function EmptyState({
   icon,
   action,
   className = '',
+  headingLevel = 3,
 }: EmptyStateProps) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
     <div
       className={`
@@ -39,9 +42,9 @@ export default function EmptyState({
         {icon ?? <Inbox size={30} />}
       </div>
 
-      <h3 className="text-muv-h3 font-semibold text-foreground">
+      <Heading className="text-muv-h3 font-semibold text-foreground">
         {title}
-      </h3>
+      </Heading>
 
       {description && (
         <p className="mt-2 max-w-md text-muv-body text-muted">

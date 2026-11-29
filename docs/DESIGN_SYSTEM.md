@@ -1,7 +1,8 @@
 # Design System — MUV
 
-**Versão:** 0.1.0  
-**Situação:** Fundamentos visuais aprovados, implementação em andamento.
+**Referência:** DEC-037
+
+**Situação:** referência visual das Etapas 24.5 e 24.6 aprovada. Integração da Etapa 24.7 implementada. Auditoria da Etapa 24.8 parcial.
 
 ## 1. Objetivo
 
@@ -170,11 +171,7 @@ com base nas capturas originais do Figma.
 
 ### Demonstração
 
-Os componentes são apresentados na rota
-/dev/design-system, através de CoreComponentsDemo.
-
-A validação visual e funcional será registrada
-após a execução dos testes.
+Os componentes podem ser avaliados em `/dev/design-system`.
 
 ## 19. Componentes de formulário
 
@@ -208,8 +205,7 @@ responsáveis.
 
 ### Demonstração
 
-FormComponentsDemo, disponível na rota
-/dev/design-system.
+Categoria Componentes básicos, em `/dev/design-system`.
 
 ## 20. Componentes de seleção
 
@@ -248,8 +244,7 @@ modalidade e um tipo de direcionamento.
 
 ### Demonstração
 
-SelectionComponentsDemo, disponível na rota
-/dev/design-system.
+Exemplos Checkbox e RadioGroup, em `/dev/design-system`.
 
 ## 21. Componentes de feedback
 
@@ -305,8 +300,7 @@ acidental de informações.
 
 ### Demonstração
 
-FeedbackComponentsDemo, disponível na rota
-/dev/design-system.
+Exemplos Alert, Modal e ConfirmDialog, em `/dev/design-system`.
 
 Os dados e operações da demonstração são
 exclusivamente fictícios.
@@ -364,11 +358,10 @@ não aos componentes visuais.
 
 ### Demonstração
 
-SharedComponentsDemo, disponível na rota
-/dev/design-system.
+Exemplos PageHeader, Avatar, EmptyState e Loading, em `/dev/design-system`.
 ## 24. Catálogo acadêmico
 
-Em `/dev/design-system`, os exemplos de logotipo, botões, cartões, indicadores, campos, seletores, alertas, modais e estados podem ser abertos pela navegação de seções. A seção de navegação e dados aponta para exemplos reais de cabeçalhos, menus, listas, tabelas, contexto e notificações. O favicon reutiliza o símbolo de percurso e a cor primária do MUV.
+Na entrega acadêmica da Etapa 23, em `/dev/design-system`, os exemplos de logotipo, botões, cartões, indicadores, campos, seletores, alertas, modais e estados podem ser abertos pela navegação de seções. A seção de navegação e dados aponta para exemplos reais de cabeçalhos, menus, listas, tabelas, contexto e notificações. O favicon reutiliza o símbolo de percurso e a cor primária do MUV.
 
 O catálogo cobre 25 elementos ou padrões observáveis. São 12 componentes de identidade, dados e entrada (logotipo, botão, link, cartão, indicador, avatar, campo de texto, área de texto, seletor, caixa de seleção, grupo de opções e cabeçalho de página), seis de formulário e feedback (formulário com validação, alerta, modal, confirmação, carregamento e estado vazio) e sete de navegação e exibição (cabeçalho de navegação, menu móvel, menu lateral, seletor de atuação, notificações, lista e tabela semântica). Cores, tipografia, ícones, espaçamento, raios e sombras estão nos fundamentos.
 
@@ -393,3 +386,78 @@ usa cards no celular. `StepIndicator` indica as duas etapas do cadastro.
 cliente e do motorista. `AccessibilityPanel` oferece escala de texto,
 contraste, movimento reduzido e prévia. O Design System cobre 29 componentes
 e padrões, contando a tabela como evolução do padrão semântico existente.
+
+
+## 26. Etapa 24.5 · Catálogo para aprovação
+
+Em `/dev/design-system`, a pesquisa aceita nomes, finalidades, variantes
+e tokens. Cada exemplo tem um endereço por fragmento. A prévia por categoria
+usa um quadro com largura própria de 390 ou 1440 px. A abertura em nova aba
+permite avaliar a categoria na largura real da janela. As escolhas dos
+exemplos ficam em memória durante a demonstração.
+
+O [relatório de inspeção visual](evidencias/design-system/RELATORIO.md)
+reúne as capturas antes e depois em desktop e mobile, as referências
+originais consultadas e as verificações automatizadas. O catálogo
+permanece em avaliação pelo responsável.
+
+| Categoria | Cobertura |
+|---|---|
+| Cards de informações | 20 famílias organizadas por jornada, visão geral, recursos e acompanhamento. |
+| Fundamentos | Paleta de marca e estados, Inter Variable, espaçamentos, bordas, raios, sombras, iconografia, dimensões e reflow. |
+| Componentes básicos | 23 exemplos de ações, formulários, feedback, navegação entre dados e apresentação. |
+| Navegação | 8 exemplos de cabeçalhos, menus, atalhos móveis, breadcrumbs, notificações e preferências de acessibilidade. |
+
+### Inventário e reaproveitamento
+
+| Padrão | Situação no código |
+|---|---|
+| Button, Input, Select, Textarea, Checkbox, RadioGroup, Badge, DataTable e Card | Componentes existentes em `components/ui`, usados no catálogo. |
+| Alert, Modal, ConfirmDialog, EmptyState e Loading | Componentes existentes em `components/feedback`, usados no catálogo. |
+| PageHeader, Avatar, Logo e StepIndicator | Componentes existentes em `components/common`, usados no catálogo. `CardHeading` é a referência operacional para cabeçalhos de cards. |
+| Link e Timeline | Link do React Router e âncora nativa, mais a linha do tempo `FreightTimeline` existente. |
+| PasswordInput, IconButton, Tabs, FilterPanel, Pagination e Breadcrumbs | Composições demonstrativas. A autenticação e o histórico já contêm padrões funcionais de senha e filtro. |
+| Cabeçalhos, menu lateral, navegação inferior, menu de conta e notificações | Padrões existentes nas áreas públicas e autenticadas. As amostras usam navegação fictícia, controles básicos e feedback local para permitir revisão isolada. |
+| Painel de acessibilidade | `AccessibilityPanel` existente em modo de amostra, com texto de 100%, 125% ou 150%, alto contraste, redução de movimento e restauração. |
+
+### Famílias de cards
+
+| Grupo | Famílias apresentadas | Ênfase visual |
+|---|---|---|
+| Jornada | Solicitação, prestador, categoria de veículo, frete, necessidade e monetário | Percurso, modalidade, capacidade, estado, valores destacados e ações contextuais. |
+| Visão geral | Indicador e informativo | Medida dominante, orientação contextual e variantes compactas. |
+| Recursos e atuação | Identificação, motorista, veículo, tarifa, autorização, convite e vínculo, perfil de atuação | Identidade, detalhes agrupados, estado e seleção explícita. |
+| Acompanhamento | Notificação, avaliação, contestação, achados e perdidos e histórico | Registro associado, leitura, nota, última referência e ordem dos eventos. |
+
+O card de frete apresenta versões detalhada e compacta. Prestador, categoria
+de veículo e perfil de atuação têm seleção interativa. As categorias de
+veículo usam ilustrações fictícias de van e caminhão. Os exemplos reutilizam
+os tokens existentes. O CSS do catálogo reúne suas propostas de composição e
+densidade. A aprovação da referência visual consta na DEC-060.
+
+## Etapa 24.6 · Refinamento visual do catálogo
+
+A revisão de 58 exemplos, as decisões de composição e a cobertura de
+validação estão no [relatório da Etapa 24.6](evidencias/design-system/etapa-24-6/RELATORIO.md).
+O responsável aprovou o catálogo como referência visual.
+
+## Etapa 24.7 · Aplicação do Design System aprovado
+
+Os cabeçalhos, fichas, percursos, valores, indicadores e avaliações do
+catálogo e das interfaces revisadas usam componentes compartilhados.
+As ilustrações locais de Van e Caminhão têm legenda quando apresentadas
+junto a registros. Automóvel e Furgão continuam disponíveis com a
+identificação por texto e ícone. O conteúdo dos exemplos permanece no
+catálogo, e as interfaces consultam seus dados pelas projeções existentes.
+
+Os títulos da Central acompanham mudanças de rota em uma prévia. O título
+da entrada ainda identifica a origem da navegação. O modo de largura
+mobile limita o quadro a 390 px, respeitando a janela disponível.
+
+## Etapa 24.8 · Auditoria parcial das interfaces
+
+O percurso do exemplo institucional, o estado vazio de avaliações e
+contestações e o agrupamento de valores em fretes e na comparação usam os
+padrões aprovados. A [matriz](evidencias/design-system/etapa-24-8/MATRIZ.csv)
+e o [relatório](evidencias/design-system/etapa-24-8/RELATORIO.md) registram o
+alcance da inspeção visual, as variantes pendentes e os testes funcionais.

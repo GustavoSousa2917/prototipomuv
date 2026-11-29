@@ -24,7 +24,6 @@ import AcademicPolicyPage from '../pages/public/AcademicPolicyPage'
 
 import EnvironmentPage from '../pages/dev/EnvironmentPage'
 import NavigationTestPage from '../pages/dev/NavigationTestPage'
-import DesignSystemPage from '../pages/dev/DesignSystemPage'
 import ClientLayout from '../layouts/ClientLayout'
 import OperationalLayoutDemo, {
   OperationalPreviewPage,
@@ -36,6 +35,7 @@ import {
   operationalProfiles,
 } from '../constants/operationalNavigation'
 
+const DesignSystemPage = lazy(() => import('../pages/dev/DesignSystemPage'))
 const ShowcasePage = import.meta.env.DEV ? lazy(() => import('../pages/dev/ShowcasePage')) : null
 const DriverInvitationsPage = lazy(() => import('../pages/operational/DriverLinksPage').then((module) => ({ default: module.DriverInvitationsPage })))
 const OrganizationDriversPage = lazy(() => import('../pages/operational/DriverLinksPage').then((module) => ({ default: module.OrganizationDriversPage })))
@@ -122,7 +122,7 @@ export default function AppRoutes() {
 
       <Route
         path="/dev/design-system"
-        element={<DesignSystemPage />}
+        element={<Suspense fallback={<Loading message="Carregando o Design System..." />}><DesignSystemPage /></Suspense>}
       />
 
       {ShowcasePage && <Route path="/dev/showcase" element={<Suspense fallback={<Loading />}><ShowcasePage /></Suspense>} />}

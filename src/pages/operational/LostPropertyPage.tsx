@@ -1,3 +1,5 @@
+import { Search } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import Badge from '../../components/ui/Badge'
 import { useReducer, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -77,9 +79,9 @@ export default function LostPropertyPage({ audience }: { audience: LostAudience 
     <p role="status" tabIndex={-1} ref={feedback}>{notice}</p>
     {result.kind !== 'ready' ? <p role="status">Consulta indisponível neste contexto.</p> : objetoId ? item ? <>
       <Card className="space-y-2">
-        <h2 className="font-semibold">{item.description}</h2>
+        <CardHeading title={item.description} icon={Search} meta={`Encontrado em ${dateLabel(item.date)}`}
+          status={<Badge variant={item.returned ? 'success' : 'warning'}>{item.returned ? 'Devolvido' : 'Em guarda'}</Badge>} />
         <img className="max-h-72 max-w-full object-contain" alt="Foto do objeto encontrado" src={item.photo} />
-        <p>{item.returned ? 'Devolvido' : 'Em guarda'} · Encontrado em {dateLabel(item.date)}</p>
         <p>Veículo: {item.vehicleLabel}</p>
         <p>Registro: {item.registeredBy} · {new Date(item.at).toLocaleString('pt-BR')}</p>
         {item.notes && <p>{item.notes}</p>}

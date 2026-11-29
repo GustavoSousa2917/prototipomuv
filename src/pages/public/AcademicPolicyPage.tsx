@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import TextLink from '../../components/ui/TextLink'
 import Card from '../../components/ui/Card'
 import PageHeader from '../../components/common/PageHeader'
 
@@ -32,7 +32,7 @@ export default function AcademicPolicyPage({ document }: { document: keyof typeo
           </section>
         ))}
       </Card>
-      <Link to="/" className="font-semibold text-primary underline">Voltar ao início</Link>
+      <TextLink to="/">Voltar ao início</TextLink>
     </article>
   )
 }

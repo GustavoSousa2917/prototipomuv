@@ -1,3 +1,4 @@
+import PageHeader from '../../components/common/PageHeader'
 import { Eye, EyeOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -63,11 +64,8 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-muv-label font-semibold uppercase tracking-wide text-primary">Acesso ao MUV</p>
-        <h1 className="mt-2 text-muv-h1 font-bold">Entrar no MUV</h1>
-        <p className="mt-2 text-muted">Ambiente demonstrativo. Utilize somente dados fictícios.</p>
-      </div>
+      <PageHeader title="Entrar no MUV" eyebrow="Acesso ao MUV"
+        description="Ambiente demonstrativo. Utilize somente dados fictícios." />
 
       <Card>
         <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={processing} className="space-y-4">

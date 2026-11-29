@@ -1,4 +1,6 @@
-import { Building2, Car } from 'lucide-react'
+import VehicleCategoryIllustration from '../../components/common/VehicleCategoryIllustration'
+import { CardAmount } from '../../components/common/CardContent'
+import { Building2, Car, UserRound, UsersRound } from 'lucide-react'
 import CardHeading from '../../components/common/CardHeading'
 import Badge from '../../components/ui/Badge'
 import { useEffect, useRef } from 'react'
@@ -41,8 +43,9 @@ export function SearchCategories({ result, disabled, choose }: {
       const priceUnavailable = result.unavailableCategories.has(category)
       return <li key={category}><Card className="h-full space-y-2">
         <CardHeading title={name} icon={Car} level={3} />
-        <p>{count ? `${count} ${count === 1 ? 'candidato confirmado' : 'candidatos confirmados'}`
-          : uncertain || priceUnavailable ? 'Sem candidatos comparáveis confirmados nesta avaliação.'
+        <VehicleCategoryIllustration category={category} />
+        <p>{count ? `${count} ${count === 1 ? 'candidato atende' : 'candidatos atendem'} aos critérios demonstrativos.`
+          : uncertain || priceUnavailable ? 'Sem candidatos comparáveis nesta avaliação.'
             : 'Nenhum candidato atende aos critérios demonstrativos.'}</p>
         {uncertain && <p>Parte da avaliação desta categoria está inconclusiva.</p>}
         {priceUnavailable && <p>Estimativa indisponível para uma ou mais opções.</p>}
@@ -52,23 +55,24 @@ export function SearchCategories({ result, disabled, choose }: {
   </ul>
 }
 
+const providerIcons = { autonomous: UserRound, company: Building2, cooperative: UsersRound }
 const providerNames = { autonomous: 'Prestador autônomo', company: 'Empresa', cooperative: 'Cooperativa' }
 
 export function ProviderCard({ candidate, selected, stale, disabled, select }: {
   candidate: SearchCandidate; selected?: boolean; stale?: boolean; disabled?: boolean; select?: () => void
 }) {
   return <Card className={`space-y-3 ${selected ? 'border-primary bg-primary-light' : ''}`}>
-    <CardHeading title={candidate.name} icon={Building2} level={3}
+    <CardHeading title={candidate.name} icon={providerIcons[candidate.type]} level={3}
       meta={providerNames[candidate.type] + ' · ' + vehicleTypes[candidate.category]}
       status={selected && <Badge variant="success">Selecionado</Badge>} />
     {candidate.rating && <p>{candidate.rating.average.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} de 5 · {candidate.rating.count} avaliação(ões)</p>}
-    <dl className="grid gap-3 sm:grid-cols-3">
-      <Detail label="Estimativa"><strong className="text-muv-h3 text-primary">{money(candidate.estimate.cents)}</strong></Detail>
-      <Detail label="Valor mínimo">{money(candidate.estimate.minimumFareCents)}</Detail>
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3 [&>div:first-child]:col-span-full sm:grid-cols-3 sm:[&>div:first-child]:col-span-1">
+      <Detail label="Valor base estimado"><CardAmount>{money(candidate.estimate.cents)}</CardAmount></Detail>
+      <Detail label="Valor mínimo do frete">{money(candidate.estimate.minimumFareCents)}</Detail>
       <Detail label="Valor por km">{money(candidate.estimate.ratePerKilometerCents)}</Detail>
     </dl>
     <p>{stale ? 'Critérios demonstrativos aguardam atualização.' : 'Critérios demonstrativos atendidos.'} Disponibilidade não verificada.</p>
-    {select && <Button variant={selected ? 'secondary' : 'outline'} aria-pressed={selected ?? false}
+    {select && <Button variant={selected ? 'secondary' : 'primary'} aria-pressed={selected ?? false}
       disabled={disabled} onClick={select} aria-label={`${selected ? 'Selecionado' : 'Selecionar'}: ${candidate.name}`}>
       {selected ? 'Selecionado' : 'Selecionar prestador'}
     </Button>}
@@ -79,14 +83,17 @@ export function ProviderComparison({ result, category, selected, stale, disabled
   result: SearchResult; category: VehicleType; selected?: SearchCandidate
   stale: boolean; disabled: boolean; select: (candidate: SearchCandidate) => void
 }) {
-  return <ul className="space-y-3">
+  return <div className="space-y-3">
+    <VehicleCategoryIllustration category={category} className="max-w-80" />
+    <ul className="space-y-3">
     {result.candidates.filter((candidate) => candidate.category === category).map((candidate) => {
       const key = selectionKey(candidate)
       const isSelected = !!selected && selectionKey(selected) === key
       return <li key={key}><ProviderCard candidate={candidate}
         selected={isSelected} stale={stale} disabled={disabled} select={() => select(candidate)} /></li>
     })}
-  </ul>
+    </ul>
+  </div>
 }
 
 export function QuoteConfirmation({ previous, current, confirm, cancel, cancelLabel = 'Desistir da alteração' }: {

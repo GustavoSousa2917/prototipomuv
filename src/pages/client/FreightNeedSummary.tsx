@@ -1,29 +1,22 @@
-import type { ReactNode } from 'react'
+import { CardFact as Detail, CardRoute } from '../../components/common/CardContent'
+export { CardFact as Detail } from '../../components/common/CardContent'
 import Card from '../../components/ui/Card'
 import type { FreightNeed } from '../../domain/freightNeed'
 import { formatMeasure } from '../../domain/vehicle'
 
 type NeedContent<T> = T extends FreightNeed ? Omit<T, 'originId' | 'destinationId'> : never
 
-export function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="min-w-0">
-    <dt className="font-semibold">{label}</dt>
-    <dd className="whitespace-pre-wrap">{children}</dd>
-  </div>
-}
-
-export function FreightNeedSummary({ need, meters, endpoints, heading: Heading = 'h3' }: {
+export function FreightNeedSummary({ need, meters, endpoints, heading: Heading = 'h3', showRoute = true }: {
   need: NeedContent<FreightNeed>; meters: number
-  endpoints: { origin: string; destination: string }; heading?: 'h2' | 'h3'
+  endpoints: { origin: string; destination: string }; heading?: 'h2' | 'h3'; showRoute?: boolean
 }) {
   const distanceKm = (meters: number) => formatMeasure(meters, 3) + ' km'
   return <Card className="space-y-3">
     <Heading className="font-semibold">Resumo da necessidade</Heading>
-    <dl className="grid gap-3 sm:grid-cols-2">
+    {showRoute && <CardRoute origin={endpoints.origin} destination={endpoints.destination} />}
+    <dl className="grid gap-x-3 gap-y-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,calc((100%_-_1.5rem)/3))),1fr))]">
       <Detail label="Modalidade">{need.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</Detail>
       <Detail label="Distância simulada">{distanceKm(meters)}</Detail>
-      <Detail label="Origem">{endpoints.origin}</Detail>
-      <Detail label="Destino">{endpoints.destination}</Detail>
       <Detail label="Data pretendida">{need.date.split('-').reverse().join('/')}</Detail>
       {need.time && <Detail label="Horário na origem">{need.time}</Detail>}
       {need.modality === 'PESSOA' ? <>

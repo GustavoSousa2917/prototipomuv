@@ -1,6 +1,7 @@
+import { CardRoute } from '../../components/common/CardContent'
 import { Truck } from 'lucide-react'
 import CardHeading from '../../components/common/CardHeading'
-import Badge from '../../components/ui/Badge'
+import { FreightStatusBadge } from '../../components/common/FreightStatusBadge'
 import FreightExecutionPanel, { FreightExecutionSummary, FreightTimeline } from './FreightExecutionPanel'
 import { useAuth } from '../../contexts/authContext'
 import { contextKey } from '../../domain/accountAccess'
@@ -9,7 +10,6 @@ import { Link, useParams } from 'react-router'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import { driverFreightRoute } from '../../constants/environmentRoutes'
-import { freightOperationalStatusLabels } from '../../domain/freightRequest'
 import { vehicleTypes } from '../../domain/vehicle'
 import { queryDriverFreights } from '../../services/operationalFreightQueries'
 import { Detail, FreightNeedSummary } from './FreightNeedSummary'
@@ -45,7 +45,8 @@ export default function DriverFreightsPage() {
         return <article key={item.id} className="space-y-3">
           <Card className="space-y-2">
             <CardHeading icon={Truck} title={`${item.origin.label} → ${item.destination.label}`}
-              meta={vehicleTypes[item.category]} status={<Badge variant="info">{freightOperationalStatusLabels[item.status]}</Badge>} />
+              meta={vehicleTypes[item.category]} status={<FreightStatusBadge status={item.status} />} />
+            {!freteId && <CardRoute origin={endpoints.origin} destination={endpoints.destination} />}
             {freteId && <details className="text-muv-small text-muted">
               <summary>Identificador do frete</summary><p>{item.id}</p>
             </details>}

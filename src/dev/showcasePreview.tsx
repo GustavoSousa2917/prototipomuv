@@ -1,6 +1,7 @@
 import { MemoryRouter } from 'react-router'
 import type { Root } from 'react-dom/client'
 import App from '../App'
+import PreviewLocation from './PreviewLocation'
 import Alert from '../components/feedback/Alert'
 import Loading from '../components/feedback/Loading'
 import { demoAccountEmail, demoPassword } from '../services/demoAccounts'
@@ -60,6 +61,7 @@ export async function mountShowcasePreview(root: Root) {
       hash: url.hash,
       state: { showcaseVariant: entry.variant, receiptId: showcaseManifest.requests.received },
     }]}>
+      <PreviewLocation entryId={entry.id} />
       <App />
     </MemoryRouter>)
   } catch {

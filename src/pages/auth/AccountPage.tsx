@@ -1,3 +1,5 @@
+import { BadgeCheck, ContactRound, Info, UsersRound } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -118,7 +120,7 @@ function AccountDetails({ userId }: { userId: string }) {
         <>
           <div ref={personalSection}>
             <Card className="space-y-4">
-              <h2 className="text-muv-h2 font-bold">Dados pessoais</h2>
+              <CardHeading title="Dados pessoais" icon={ContactRound} />
               {!draft && (
                 <dl className="grid gap-4 sm:grid-cols-2">
                   <Detail label="Nome completo">{account.fullName}</Detail>
@@ -150,22 +152,25 @@ function AccountDetails({ userId }: { userId: string }) {
             </Card>
           </div>
           {account.contexts.some(({ kind }) => kind === 'client') && <Card className="space-y-2">
-            <h2 className="text-muv-h2 font-bold">Habilitação profissional</h2>
+            <CardHeading title="Habilitação profissional" icon={BadgeCheck} />
             <Link to={driverProfessionalRoute} className={linkStyle}>Cadastrar ou consultar perfil profissional</Link>
           </Card>}
           <Card className="space-y-4">
-            <h2 className="text-muv-h2 font-bold">Contextos de atuação</h2>
-            <ul className="list-disc space-y-1 pl-5">
-              {account.contexts.map((context) => (
-                <li key={contextKey(context)} className="break-words">
-                  {contextLabel(context)}{activeKey === contextKey(context) && ' (ativo)'}
-                </li>
-              ))}
-            </ul>
-            {account.contexts.length > 1 && !editing && <ContextChoices contexts={account.contexts} />}
+            <CardHeading title="Contextos de atuação" icon={UsersRound} />
+            {account.contexts.length > 1 && !editing ? (
+              <ContextChoices contexts={account.contexts} />
+            ) : (
+              <ul className="list-disc space-y-1 pl-5">
+                {account.contexts.map((context) => (
+                  <li key={contextKey(context)} className="break-words">
+                    {contextLabel(context)}{activeKey === contextKey(context) && ' (ativo)'}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
           <Card className="space-y-4">
-            <h2 className="text-muv-h2 font-bold">Informações da conta</h2>
+            <CardHeading title="Informações da conta" icon={Info} />
             <dl className="grid gap-4 sm:grid-cols-2">
               <Detail label="Finalidade inicial">{purposeLabels[account.initialPurpose]}</Detail>
               <Detail label="Data de cadastro">{dateFormat.format(new Date(account.createdAt))}</Detail>

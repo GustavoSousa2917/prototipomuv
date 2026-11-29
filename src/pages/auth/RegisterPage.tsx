@@ -179,37 +179,40 @@ export default function RegisterPage() {
             <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={processing} className="mt-5 space-y-4">
               {step === 1 ? (
                 <>
-                  {detailFields.map((field) => {
-                    const type = 'type' in field ? field.type : 'text'
-                    return (
-                      <Input
-                        key={field.name}
-                        id={`register-${field.name}`}
-                        name={field.name}
-                        label={field.label}
-                        required
-                        type={type === 'password' && showPasswords ? 'text' : type}
-                        autoComplete={'autoComplete' in field ? field.autoComplete : undefined}
-                        inputMode={'inputMode' in field ? field.inputMode : undefined}
-                        value={input[field.name]}
-                        helperText={'helperText' in field ? field.helperText : undefined}
-                        error={errors[field.name]}
-                        onChange={(event) => updateField(field.name, event.target.value)}
-                        onBlur={(event) => {
-                          const value = formatDetail(field.name, event.target.value)
-                          if (value !== input[field.name]) {
-                            setInput((previous) => ({ ...previous, [field.name]: value }))
-                          }
-                        }}
-                      />
-                    )
-                  })}
+                  <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
+                    {detailFields.map((field) => {
+                      const type = 'type' in field ? field.type : 'text'
+                      return (
+                        <div className={field.name === 'fullName' || field.name === 'email' ? 'col-span-full' : 'min-w-0'} key={field.name}>
+                          <Input
+                            id={`register-${field.name}`}
+                            name={field.name}
+                            label={field.label}
+                            required
+                            type={type === 'password' && showPasswords ? 'text' : type}
+                            autoComplete={'autoComplete' in field ? field.autoComplete : undefined}
+                            inputMode={'inputMode' in field ? field.inputMode : undefined}
+                            value={input[field.name]}
+                            helperText={'helperText' in field ? field.helperText : undefined}
+                            error={errors[field.name]}
+                            onChange={(event) => updateField(field.name, event.target.value)}
+                            onBlur={(event) => {
+                              const value = formatDetail(field.name, event.target.value)
+                              if (value !== input[field.name]) {
+                                setInput((previous) => ({ ...previous, [field.name]: value }))
+                              }
+                            }}
+                          />
+                        </div>
+                      )
+                    })}
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Button
                       variant="ghost"
                       size="sm"
                       leftIcon={showPasswords ? <EyeOff size={17} /> : <Eye size={17} />}
-            aria-controls="register-password register-passwordConfirmation"
+                      aria-controls="register-password register-passwordConfirmation"
                       onClick={() => setShowPasswords((previous) => !previous)}
                     >
                       {showPasswords ? 'Ocultar senhas' : 'Mostrar senhas'}

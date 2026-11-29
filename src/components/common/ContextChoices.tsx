@@ -61,6 +61,7 @@ export default function ContextChoices({
         <RadioGroup
           name={name}
           label="Contextos disponíveis"
+          variant="card"
           options={contexts.map((context) => ({
             value: contextKey(context),
             label: contextLabel(context),

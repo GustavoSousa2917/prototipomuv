@@ -62,3 +62,35 @@ seguem pendentes, assim como a cobertura integral em todos os navegadores.
 
 Feedback sonoro, preferências vinculadas a conta e acessibilidade dos
 veículos permanecem fora deste incremento.
+
+## Etapa 24.5 · Catálogo do Design System
+
+No Chromium 143, os 58 exemplos foram medidos a 320, 390, 768, 1024 e
+1440 px. A medição não encontrou overflow horizontal da página ou dos
+componentes inspecionados em escala padrão e com texto a 150%, alto
+contraste e redução de movimento. A revisão das capturas abrangeu
+proporções, densidade, legibilidade e hierarquia dos cards.
+
+A inspeção por teclado verificou o atalho para o catálogo, o foco visível,
+a navegação de abas com setas, Home e End, a seleção de categoria de
+veículo e o fechamento com Escape e retorno de foco no diálogo. A árvore
+de acessibilidade apresentou o nome do botão de ícone, o rótulo de campo e
+o cabeçalho da tabela. A verificação do painel em modo de amostra conferiu
+que as preferências persistidas permaneceram iguais.
+
+Em 11 pares amostrais, o contraste calculado variou de 4,66:1 a 8,13:1.
+O verde primário sobre branco obteve 6,51:1. Leitores de tela externos,
+outros navegadores e a avaliação visual pelo responsável estão pendentes.
+
+## Etapa 24.6 · Refinamento visual do catálogo
+
+A revisão de 58 exemplos, as decisões de composição e a cobertura de
+validação estão no [relatório da Etapa 24.6](evidencias/design-system/etapa-24-6/RELATORIO.md).
+O catálogo segue em avaliação para aprovação definitiva.
+
+## Etapa 24.7 · Integração funcional
+
+O roteiro Chromium avaliou cinco larguras, escalas de texto, contraste e
+movimento reduzido em amostras funcionais. O teste de recarga confirmou
+a persistência de escala. A cobertura e as limitações estão no
+[relatório da Etapa 24.7](evidencias/design-system/etapa-24-7/RELATORIO.md).

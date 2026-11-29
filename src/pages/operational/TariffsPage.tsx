@@ -1,3 +1,5 @@
+import { CardAmount, CardFact } from '../../components/common/CardContent'
+import Badge from '../../components/ui/Badge'
 import { Coins } from 'lucide-react'
 import CardHeading from '../../components/common/CardHeading'
 import { useEffect, useReducer, useRef, useState } from 'react'
@@ -37,7 +39,10 @@ const combinationLabel = (tariff: Tariff) => freightModalities[tariff.modality] 
 type Fleet = ReturnType<typeof readVehicles>
 
 function Amounts({ amounts }: { amounts: TariffAmounts }) {
-  return <p>Valor mínimo: R$ {formatTariffAmount(amounts.minimumFareCents)} · Valor por km: R$ {formatTariffAmount(amounts.ratePerKilometerCents)}/km</p>
+  return <dl className="grid gap-2">
+    <CardFact label="Valor por quilômetro"><CardAmount>R$ {formatTariffAmount(amounts.ratePerKilometerCents)}</CardAmount> / km</CardFact>
+    <CardFact label="Valor mínimo do frete">R$ {formatTariffAmount(amounts.minimumFareCents)}</CardFact>
+  </dl>
 }
 
 function Indicators({ tariff, scope, fleet }: { tariff: Tariff; scope: ActiveProvider; fleet: Fleet }) {
@@ -89,9 +94,9 @@ function TariffList({ scope, tariffs, fleet, base }: {
     </Card>}
     {visible.length ? <ul className="grid gap-4 lg:grid-cols-2">{visible.map((tariff) => <li className="min-w-0" key={tariff.id}>
       <Card className="h-full space-y-3">
-        <CardHeading title={combinationLabel(tariff)} icon={Coins} />
+        <CardHeading title={combinationLabel(tariff)} icon={Coins}
+          status={<Badge variant={tariff.status === 'active' ? 'success' : 'neutral'}>{statusLabels[tariff.status]}</Badge>} />
         <Amounts amounts={tariff} />
-        <p>Situação cadastral: {statusLabels[tariff.status]}</p>
         <Indicators tariff={tariff} scope={scope} fleet={fleet} />
         <Link className={linkStyle} to={base + '/' + tariff.id} aria-label={'Consultar tarifa: ' + combinationLabel(tariff)}>Consultar tarifa</Link>
       </Card>

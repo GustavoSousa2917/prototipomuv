@@ -97,3 +97,47 @@
   :where(button, input, select, textarea) { max-inline-size: 100%; }
   :where(a, button, input, select, textarea, [tabindex]) { scroll-margin-block: 1rem; }
 }
+
+.muv-card-route {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-muv-button);
+  background: var(--color-primary-light);
+}
+
+.muv-card-route > div {
+  position: relative;
+  padding-inline-start: 1.1rem;
+}
+
+.muv-card-route > div::before {
+  position: absolute;
+  inset: 0.38rem auto auto 0;
+  width: 0.52rem;
+  height: 0.52rem;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  content: "";
+}
+
+.muv-card-route > div:last-child::before {
+  background: var(--color-primary);
+}
+
+.muv-card-route > div:first-child::after {
+  position: absolute;
+  inset: 0.95rem auto -0.85rem 0.23rem;
+  border-inline-start: 1px dashed var(--color-primary);
+  content: "";
+}
+
+@media (min-width: 48rem) {
+  .muv-card-route {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .muv-card-route > div:first-child::after {
+    content: none;
+  }
+}

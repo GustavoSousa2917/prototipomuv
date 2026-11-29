@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 
 import Card from '../../components/ui/Card'
+import { CardFact, CardRoute } from '../../components/common/CardContent'
 
 const benefits = [
   {
@@ -39,14 +40,6 @@ const steps = [
   ['Escolha e solicite', 'Analise as informações e encaminhe a solicitação ao prestador escolhido.'],
   ['Confirme a contratação', 'Analise as condições apresentadas pelo prestador e confirme o serviço.'],
   ['Acompanhe seu frete', 'Consulte as informações e atualizações do serviço contratado.'],
-]
-
-const example = [
-  ['Modalidade', 'Frete de pessoas'],
-  ['Origem', 'Quixadá — CE'],
-  ['Destino', 'Fortaleza — CE'],
-  ['Passageiros', '4 pessoas'],
-  ['Prestador', 'Transporte Exemplo (fictício)'],
 ]
 
 const providerTypes = [
@@ -212,7 +205,7 @@ export default function HomePage() {
               ))}
             </ol>
           </div>
-          <Card elevated className="min-w-0 bg-background">
+          <Card elevated className="space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-muv-label font-bold uppercase tracking-wider text-primary">Exemplo ilustrativo</p>
@@ -220,13 +213,11 @@ export default function HomePage() {
               </div>
               <MapPin size={24} aria-hidden="true" className="shrink-0 text-primary" />
             </div>
-            <dl className="mt-4 space-y-2">
-              {example.map(([label, value]) => (
-                <div key={label} className="rounded-muv-input border border-border bg-surface px-3 py-2">
-                  <dt className="text-muv-label text-muted">{label}</dt>
-                  <dd className="text-base font-semibold">{value}</dd>
-                </div>
-              ))}
+            <CardRoute origin="Quixadá — CE" destination="Fortaleza — CE" />
+            <dl className="grid grid-cols-2 gap-3 [&>div:last-child]:col-span-full">
+              <CardFact label="Modalidade">Frete de pessoas</CardFact>
+              <CardFact label="Passageiros">4 pessoas</CardFact>
+              <CardFact label="Prestador">Transporte Exemplo (fictício)</CardFact>
             </dl>
           </Card>
         </div>

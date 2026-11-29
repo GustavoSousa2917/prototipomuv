@@ -418,3 +418,14 @@ navegador. Permanecem pendentes a auditoria com leitores de tela externos,
 a validação integral de contraste e semântica, os avisos sonoros e as
 informações de acessibilidade dos veículos. O diagnóstico registra o
 alcance das verificações disponíveis.
+
+### Após a integração do Design System
+
+A Etapa 24.8 está parcialmente concluída. Restam a revisão das interfaces
+abaixo da primeira dobra, a validação das variantes e interações em todas
+as larguras e os testes de acessibilidade fora dos cenários amostrados.
+As jornadas integrais de frete, os cadastros de empresa e cooperativa e a
+edição de frota e tarifas ainda têm pendências funcionais. A
+[matriz da auditoria](evidencias/design-system/etapa-24-8/MATRIZ.csv)
+registra a cobertura por entrada. A Etapa 24.9 ainda não começou e a
+Etapa 25 está suspensa.

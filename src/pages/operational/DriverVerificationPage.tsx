@@ -1,3 +1,5 @@
+import { UserRound } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { impactMessage } from './impactMessage'
 import { readDriverLinkImpact } from '../../services/driverVerification'
 import type { DesignationImpact } from '../../services/designationImpact'
@@ -104,7 +106,7 @@ function DriverLinkPanel({ actor, detail }: { actor: DriverLinkActor; detail: Dr
 
   return <article className="space-y-4 [overflow-wrap:anywhere]">
     <Card className="space-y-2">
-      <h2 className="text-muv-h2 font-semibold">{actor.kind === 'driver' ? detail.organizationName : detail.name}</h2>
+      <CardHeading icon={UserRound} title={actor.kind === 'driver' ? detail.organizationName : detail.name} />
       <p>{organizationKinds[detail.organizationKind]} · {actor.kind === 'driver' ? detail.name : detail.organizationName}</p>
       <p>Vínculo {detail.id}</p>
       <p>Aceite em {date(detail.acceptedAt)}</p>

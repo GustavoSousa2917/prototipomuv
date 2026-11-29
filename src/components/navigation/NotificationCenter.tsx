@@ -1,3 +1,6 @@
+import TextLink from '../ui/TextLink'
+import Card from '../ui/Card'
+import CardHeading from '../common/CardHeading'
 import Badge from '../ui/Badge'
 import { useReducer, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -44,14 +47,15 @@ function Feed({ audience, inbox, compact, close }: {
         Marcar todas como lidas
       </Button>
       <ul className="space-y-2">
-        {visible.map((item) => <li key={item.id} className={`space-y-1 rounded-muv-card border border-border p-3 ${item.read ? 'bg-surface' : 'bg-primary-light'}`}>
-          <p className="font-semibold"><Link className={linkStyle} to={item.to} onClick={close}>{item.title}</Link></p>
-          <p className="flex flex-wrap items-center gap-2 text-muv-small">
-            <time dateTime={item.at}>{new Date(item.at).toLocaleString('pt-BR')}</time>
-            <Badge variant={item.read ? 'neutral' : 'info'}>{item.read ? '· Lida' : '· Não lida'}</Badge>
-          </p>
-          {!item.read && <Button variant="outline" disabled={busy} onClick={() => void mark(item.id)}>Marcar como lida</Button>}
-        </li>)}
+        {visible.map((item) => <li key={item.id}><Card padding="sm" className={`space-y-2 ${item.read ? '' : 'border-s-4 border-s-info'}`}>
+          <CardHeading title={item.title} icon={Bell} level={2}
+            meta={<time dateTime={item.at}>{new Date(item.at).toLocaleString('pt-BR')}</time>}
+            status={<Badge variant={item.read ? 'neutral' : 'info'}>{item.read ? 'Lida' : 'Não lida'}</Badge>} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <TextLink to={item.to} onClick={close} aria-label={`Abrir registro: ${item.title}`}>Abrir registro</TextLink>
+            {!item.read && <Button variant="ghost" disabled={busy} onClick={() => void mark(item.id)}>Marcar como lida</Button>}
+          </div>
+        </Card></li>)}
       </ul>
     </> : <p>Nenhuma notificação disponível.</p>}
     <p role="status" tabIndex={-1} ref={feedback}>{notice}</p>

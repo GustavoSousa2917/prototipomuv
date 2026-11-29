@@ -2711,3 +2711,66 @@ A cobertura com leitores de tela externos permanece pendente.
 Capturas comparativas e logs em
 `/workspaces/muv-test-tools/screenshots/etapa-24/`.
 O versionamento aguarda autorização.
+
+### Etapa 24.5 · Consolidação do Design System concluída
+
+O catálogo de `/dev/design-system` reúne 58 exemplos distribuídos em 20
+famílias de cards, sete fundamentos, 23 componentes básicos e oito exemplos
+de navegação. A página oferece busca por nomes, variantes e tokens, endereços
+diretos por seção ou exemplo e prévias em 390 e 1440 px. O [inventário do
+Design System](DESIGN_SYSTEM.md#26-etapa-245--catálogo-para-aprovação)
+registra o reaproveitamento dos componentes e as propostas demonstrativas.
+
+O incremento mantém os estilos novos no catálogo. As interações usam dados
+fictícios e estado local em memória. A paleta, a fonte e o logotipo da DEC-037
+foram reaproveitados. A Etapa 24 foi confirmada em `98b4aae` no `main` local e
+remoto. A diferença preexistente em `package-lock.json`, relativa a campos
+`libc` de dependências opcionais, foi preservada.
+
+Verificações concluídas com `npm run build`, `npm run lint` e
+`git diff --check`, além da inspeção de arquivos novos. O Chromium 143
+confirmou as cinco larguras, as prévias com dimensões de 390 e 1440 px,
+as interações amostrais por teclado, o contraste medido e o acesso ao
+catálogo pela Central acadêmica. As capturas desta execução ficam em
+`/tmp/muv-etapa-24-5/` no Codespace. A porta privada 5173 disponibiliza
+o catálogo para a avaliação do responsável.
+
+A revisão visual complementar abriu e comparou as capturas dos 58 exemplos
+em desktop e mobile, com recortes dirigidos dos cards a 320 px com texto
+a 150%. As correções no catálogo priorizaram percurso, valor, estado e
+ações. As evidências antes e depois e a cobertura automatizada estão
+registradas no [relatório de inspeção visual](evidencias/design-system/RELATORIO.md).
+A decisão de aprovação está registrada na DEC-060.
+
+## Etapa 24.6 · Refinamento concluído e Design System aprovado
+
+A revisão de 58 exemplos, as decisões de composição e a cobertura de
+validação estão no [relatório da Etapa 24.6](evidencias/design-system/etapa-24-6/RELATORIO.md).
+O responsável aprovou o catálogo como referência visual na DEC-060.
+
+## Etapa 24.7 · Integração funcional implementada
+
+O responsável aprovou o Design System das Etapas 24.5 e 24.6 como
+referência visual. A integração na branch `work/etapa-24-7-design-system`
+e a correção de título na Central estão descritas no
+[relatório da Etapa 24.7](evidencias/design-system/etapa-24-7/RELATORIO.md),
+com cobertura, verificações e pendências.
+
+## Etapa 24.8 · Auditoria parcialmente concluída
+
+A auditoria refinou o cadastro, a troca de contexto em Minha conta, a
+ação principal do painel do cliente e a descrição dos candidatos na
+escolha de categoria. O complemento adotou o percurso compartilhado no
+exemplo institucional, agrupou dados nos cards de frete e aplicou o estado
+vazio a contestações e avaliações. O [relatório](evidencias/design-system/etapa-24-8/RELATORIO.md)
+e a [matriz de cobertura](evidencias/design-system/etapa-24-8/MATRIZ.csv)
+registram as inspeções, verificações automatizadas e pendências da revisão.
+A inspeção em desktop e mobile cobriu a primeira dobra das 151 entradas.
+Ainda faltam a revisão do conteúdo completo e das interações em todas as
+variantes, os testes integrais das jornadas de frete e a validação ampliada
+de acessibilidade. A matriz identifica o alcance de cada verificação.
+
+## Próximas etapas
+
+A Etapa 24.9 ainda não foi iniciada. A Etapa 25 está suspensa. Os
+refinamentos aguardam a publicação manual da branch de integração.

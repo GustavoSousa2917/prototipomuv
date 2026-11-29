@@ -1,3 +1,5 @@
+import { ShieldCheck } from 'lucide-react'
+import CardHeading from '../../components/common/CardHeading'
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { AuthorizationBadge, AuthorizationHistory } from '../../components/authorizations/AuthorizationDetails'
@@ -40,10 +42,8 @@ function ModalityCard({ scope, entry, refresh }: { scope: View['scope']; entry: 
   }
 
   return <Card role="region" aria-labelledby={headingId} className="min-w-0 space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-muv-h2 font-semibold">{freightModalities[entry.modality]}</h2>
-      <AuthorizationBadge status={status} />
-    </div>
+    <CardHeading title={freightModalities[entry.modality]} icon={ShieldCheck} headingId={headingId} headingRef={heading}
+      status={<AuthorizationBadge status={status} />} />
     <dl className="grid gap-2 sm:grid-cols-2">
       <div><dt className="text-muted">Intenção cadastral atual</dt><dd>{scope.intendedModalities.includes(entry.modality) ? 'Pretendida' : 'Fora da intenção'}</dd></div>
       <div><dt className="text-muted">Municípios atualmente configurados</dt><dd>{count ?? 'Indisponível'}</dd></div>

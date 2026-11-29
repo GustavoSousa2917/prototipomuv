@@ -1,3 +1,5 @@
+import { FreightStatusBadge, RequestStatusBadge } from '../../components/common/FreightStatusBadge'
+import { CardAmount, CardRoute } from '../../components/common/CardContent'
 import { ClipboardList, Truck } from 'lucide-react'
 import CardHeading from '../../components/common/CardHeading'
 import Badge from '../../components/ui/Badge'
@@ -31,43 +33,41 @@ import type { FreightRequestDetail, FreightRequestListItem, RequestAudience } fr
 import { Detail, FreightNeedSummary } from './FreightNeedSummary'
 
 const linkStyle = 'inline-block font-semibold text-primary underline underline-offset-4'
+const pairedFacts = 'grid gap-x-3 gap-y-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5rem,calc((100%_-_0.75rem)/2))),1fr))]'
 const providerLabels = { autonomous: 'Prestador autônomo', company: 'Empresa', cooperative: 'Cooperativa' }
 const currency = (cents: number) => 'R$ ' + formatTariffAmount(cents)
 const civilDate = (date: string) => date.split('-').reverse().join('/')
 const dateTime = (instant: string) => new Date(instant).toLocaleString('pt-BR')
 const endpoint = (point: FreightRequestListItem['origin']) => `${point.label} · ${point.municipality}/${point.uf}`
 
-function RequestFacts({ item, showNeed = false }: { item: FreightRequestListItem; showNeed?: boolean }) {
-  return <dl className="grid gap-3 sm:grid-cols-2">
+function RequestFacts({ item, showRequestedDate = false }: { item: FreightRequestListItem; showRequestedDate?: boolean }) {
+  return <dl className="grid gap-x-3 gap-y-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,calc((100%_-_1.5rem)/3))),1fr))]">
     {item.recipient && <Detail label="Prestador destinatário">{item.recipient.name} · {providerLabels[item.recipient.kind]}</Detail>}
     <Detail label="Data de envio"><time dateTime={item.sentAt}>{dateTime(item.sentAt)}</time></Detail>
     <Detail label="Categoria">{vehicleTypes[item.category]}</Detail>
     <Detail label="Estimativa inicial">{currency(item.cents)}</Detail>
-    {showNeed && <>
-      <Detail label="Modalidade">{item.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</Detail>
-      <Detail label="Data pretendida"><time dateTime={item.requestedDate}>{civilDate(item.requestedDate)}</time></Detail>
-      <Detail label="Origem">{endpoint(item.origin)}</Detail>
-      <Detail label="Destino">{endpoint(item.destination)}</Detail>
-    </>}
+    <Detail label="Modalidade">{item.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</Detail>
+    {showRequestedDate && <Detail label="Data pretendida"><time dateTime={item.requestedDate}>{civilDate(item.requestedDate)}</time></Detail>}
   </dl>
 }
 
-function RequestDetail({ item, freightOnly }: { item: FreightRequestDetail; freightOnly: boolean }) {
+function RequestDetail({ item }: { item: FreightRequestDetail }) {
   const places = item.modality === 'PESSOA' ? { origin: 'Embarque', destination: 'Desembarque' }
     : { origin: 'Coleta', destination: 'Entrega' }
   return <>
     <Card className="space-y-3">
       <CardHeading icon={item.freight ? Truck : ClipboardList}
-        title={`${item.origin.label} → ${item.destination.label}`}
+        title={`${item.freight ? 'Frete' : 'Solicitação'} de ${item.modality === 'PESSOA' ? 'pessoas' : 'encomendas'}`}
         status={<Badge variant="info">{item.freight ? 'Frete contratado · ' + freightOperationalStatusLabels[item.freight.status] + '.' : freightRequestStatusLabels[item.status] + '.'}</Badge>} />
-      <RequestFacts item={item} showNeed />
-      <dl className="grid gap-3 sm:grid-cols-2">
+      <CardRoute origin={endpoint(item.origin)} destination={endpoint(item.destination)} />
+      <RequestFacts item={item} showRequestedDate />
+      <dl className={pairedFacts}>
         {item.clientName && <Detail label="Cliente">{item.clientName}</Detail>}
         <Detail label="Valor mínimo histórico">{currency(item.estimate.minimumFareCents)}</Detail>
         <Detail label="Valor por quilômetro histórico">{currency(item.estimate.ratePerKilometerCents)}</Detail>
       </dl>
-      {item.freight && <dl className="grid gap-3 sm:grid-cols-2">
-        <Detail label={freightOnly ? 'Valor vigente' : 'Valor contratado'}>{currency(item.freight.cents)}</Detail>
+      {item.freight && <dl className={pairedFacts}>
+        <Detail label="Valor vigente"><CardAmount>{currency(item.freight.cents)}</CardAmount></Detail>
         <Detail label="Data da contratação"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
       </dl>}
       <p>Disponibilidade não verificada. {item.freight
@@ -76,7 +76,7 @@ function RequestDetail({ item, freightOnly }: { item: FreightRequestDetail; frei
             : 'Recursos operacionais designados.'
         : 'Nenhum frete contratado. Nenhum recurso reservado ou designado.'}</p>
     </Card>
-    <FreightNeedSummary heading="h2" need={item.need} meters={item.estimate.meters}
+    <FreightNeedSummary heading="h2" showRoute={false} need={item.need} meters={item.estimate.meters}
       endpoints={{ origin: endpoint(item.origin), destination: endpoint(item.destination) }} />
     {(['origin', 'destination'] as const).map((key) => {
       const { reference, instructions } = item.operational[key]
@@ -170,14 +170,15 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
           {result.data.map((item) => <li key={item.id}>
             <Card className="space-y-3">
               <CardHeading icon={freightOnly ? Truck : ClipboardList}
-                title={`${item.origin.label} → ${item.destination.label}`}
-                meta={<time dateTime={item.requestedDate}>{civilDate(item.requestedDate)}</time>}
-                status={<Badge variant="info">{freightOnly && item.freight ? freightOperationalStatusLabels[item.freight.status] : freightRequestStatusLabels[item.status]}</Badge>} />
-              <RequestFacts item={item} showNeed />
-              {freightOnly && item.freight && <dl className="grid gap-3 sm:grid-cols-2">
+                title={`${freightOnly ? 'Frete' : 'Solicitação'} de ${item.modality === 'PESSOA' ? 'pessoas' : 'encomendas'}`}
+                meta={<>Data pretendida · <time dateTime={item.requestedDate}>{civilDate(item.requestedDate)}</time></>}
+                status={freightOnly && item.freight ? <FreightStatusBadge status={item.freight.status} /> : <RequestStatusBadge status={item.status} />} />
+              <CardRoute origin={endpoint(item.origin)} destination={endpoint(item.destination)} />
+              <RequestFacts item={item} />
+              {freightOnly && item.freight && <dl className={pairedFacts}>
                 <Detail label="Contraparte">{item.counterpart}</Detail>
                 <Detail label="Contratado em"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
-                <Detail label={freightOnly ? 'Valor vigente' : 'Valor contratado'}>{currency(item.freight.cents)}</Detail>
+                <Detail label="Valor vigente"><CardAmount>{currency(item.freight.cents)}</CardAmount></Detail>
               </dl>}
               {freightOnly && isClient && item.resource && <OperationalResources resource={item.resource} status={item.freight?.status} />}
               <Link className={linkStyle} to={listPath + '/' + (freightOnly ? item.freight?.id : item.id)}
@@ -192,7 +193,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
           <summary>Identificador do registro</summary>
           <p>{freightOnly ? result.data.freight?.id : result.data.id}</p>
         </details>
-        <RequestDetail item={result.data} freightOnly={freightOnly} />
+        <RequestDetail item={result.data} />
         {freightOnly && result.data.freight && <FreightAftercarePanel audience={audience} id={result.data.freight.id} refresh={refresh} />}
         {freightOnly && result.data.freight && result.data.operationalResult && <Card className="space-y-2">
           <h2 className="font-semibold">Registro operacional</h2>

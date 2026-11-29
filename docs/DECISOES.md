@@ -922,3 +922,11 @@ A identidade da DEC-037, as regras, os estados operacionais, o controle
 de acesso e a separação das prévias da DEC-059 continuam vigentes.
 Acessibilidade digital usa WCAG 2.2 AA como referência. Acessibilidade
 dos veículos, pagamentos, GPS e backend ficam fora deste incremento.
+
+### Aprovação do Design System e aplicação na Etapa 24.7
+
+O responsável aprovou o Design System das Etapas 24.5 e 24.6 como
+referência visual do protótipo e autorizou sua adoção nas interfaces
+funcionais existentes. A aprovação abrange a apresentação e o
+reaproveitamento dos componentes. Continuam vigentes as decisões de
+negócio, autorização, dados demonstrativos e persistência.

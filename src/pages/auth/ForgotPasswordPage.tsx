@@ -1,3 +1,4 @@
+import PageHeader from '../../components/common/PageHeader'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -40,10 +41,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-muv-h1 font-bold">Recuperar senha</h1>
-        <p className="mt-2 text-muted">Informe o e-mail cadastrado para solicitar a recuperação no ambiente de demonstração.</p>
-      </div>
+      <PageHeader title="Recuperar senha"
+        description="Informe o e-mail cadastrado para solicitar a recuperação no ambiente de demonstração." />
       <Card>
         <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={processing} className="space-y-4">
           <Input
