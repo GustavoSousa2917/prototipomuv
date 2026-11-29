@@ -221,3 +221,11 @@ T11 orienta a comparação dos valores e T27 o formulário monetário
 com justificativa. O resultado integra os detalhes existentes de
 cliente e prestador. T12 e T14 permanecem referências para decisão
 do cliente e confirmação da contratação.
+
+### Etapas 18.4–18.6
+
+Os detalhes de solicitação incorporam decisão, justificativa,
+histórico e navegação para a tentativa seguinte ou para o frete.
+T12 e T14 orientam a confirmação do valor e o resultado comercial.
+A09 ganha consulta comercial nas áreas do cliente e dos três tipos
+de prestador, com detalhe autorizado e link para a solicitação de origem.

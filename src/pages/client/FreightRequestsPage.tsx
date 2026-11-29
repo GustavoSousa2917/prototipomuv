@@ -2,9 +2,12 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import { freightRequestRoutes } from '../../constants/environmentRoutes'
+import { contractedFreightRoutes, freightRequestRoutes } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
 import { freightRequestStatusLabels, responseLabels } from '../../domain/freightRequest'
+import FreightRequestDecisionForm from './FreightRequestDecisionForm'
+import type { DecisionOperation } from '../../services/freightRequestDecisions'
+import { listContractedFreights, readContractedFreight } from '../../services/freightRequestQueries'
 import FreightRequestResponseForm from './FreightRequestResponseForm'
 import type { ResponseOperation } from '../../services/freightRequestResponses'
 import { contextKey } from '../../domain/accountAccess'
@@ -42,14 +45,20 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
     : { origin: 'Coleta', destination: 'Entrega' }
   return <>
     <Card className="space-y-3">
-      <p className="font-semibold">{freightRequestStatusLabels[item.status]}.</p>
+      <p className="font-semibold">{item.freight ? 'Frete contratado · Aguardando designação.' : freightRequestStatusLabels[item.status] + '.'}</p>
       <RequestFacts item={item} />
       <dl className="grid gap-3 sm:grid-cols-2">
         {item.clientName && <Detail label="Cliente">{item.clientName}</Detail>}
         <Detail label="Valor mínimo histórico">{currency(item.estimate.minimumFareCents)}</Detail>
         <Detail label="Valor por quilômetro histórico">{currency(item.estimate.ratePerKilometerCents)}</Detail>
       </dl>
-      <p>Disponibilidade não verificada. Nenhum frete contratado. Nenhum recurso reservado ou designado.</p>
+      {item.freight && <dl className="grid gap-3 sm:grid-cols-2">
+        <Detail label="Valor contratado">{currency(item.freight.cents)}</Detail>
+        <Detail label="Data da contratação"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
+      </dl>}
+      <p>Disponibilidade não verificada. {item.freight
+        ? 'Os recursos operacionais ainda não foram designados.'
+        : 'Nenhum frete contratado. Nenhum recurso reservado ou designado.'}</p>
     </Card>
     <FreightNeedSummary heading="h2" need={item.need} meters={item.estimate.meters}
       endpoints={{ origin: endpoint(item.origin), destination: endpoint(item.destination) }} />
@@ -75,6 +84,12 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
           {item.response.cents !== null && <p>Valor da resposta de {currency(item.response.cents)}.</p>}
           {item.response.reason && <p className="whitespace-pre-wrap">Justificativa: {item.response.reason}</p>}
         </li>}
+        {item.decision && <li>
+          <strong>{{ confirmed: 'Contratação confirmada', declined: 'Condições recusadas pelo cliente', closed: 'Solicitação encerrada pelo cliente' }[item.decision.kind]}</strong>
+          <p><time dateTime={item.decision.at}>{dateTime(item.decision.at)}</time></p>
+          {item.decision.reason && <p className="whitespace-pre-wrap">{item.decision.reason}</p>}
+        </li>}
+        {item.freight && <li>Frete criado em <time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time>.</li>}
       </ol>
     </Card>
   </>
@@ -88,8 +103,9 @@ const messages = {
   notFound: 'Solicitação não encontrada ou indisponível neste contexto.',
 } as const
 
-export default function FreightRequestsPage({ audience }: { audience: RequestAudience }) {
-  const { solicitacaoId } = useParams()
+export default function FreightRequestsPage({ audience, freightOnly = false }: { audience: RequestAudience; freightOnly?: boolean }) {
+  const { solicitacaoId, freteId } = useParams()
+  const detailId = freightOnly ? freteId : solicitacaoId
   const { access, user } = useAuth()
   const active = access?.activeContext
   const activeKey = active && contextKey(active)
@@ -98,15 +114,19 @@ export default function FreightRequestsPage({ audience }: { audience: RequestAud
   const scopeKey = JSON.stringify([audience, solicitacaoId, activeKey, user?.id])
   const [uncertain, setUncertain] = useState<{ scope: string; operation: ResponseOperation }>()
   const pending = uncertain?.scope === scopeKey ? uncertain.operation : undefined
-  const listPath = freightRequestRoutes[audience]
+  const [uncertainDecision, setUncertainDecision] = useState<Record<string, DecisionOperation | undefined>>({})
+  const requestPath = freightRequestRoutes[audience]
+  const freightPath = contractedFreightRoutes[audience]
+  const listPath = freightOnly ? freightPath : requestPath
   const isClient = audience === 'client'
-  const result = solicitacaoId === undefined
+  const result = freightOnly ? freteId ? readContractedFreight(audience, freteId) : listContractedFreights(audience)
+    : solicitacaoId === undefined
     ? isClient ? listClientFreightRequests() : listProviderFreightRequests(audience)
     : isClient ? readClientFreightRequest(solicitacaoId) : readProviderFreightRequest(audience, solicitacaoId)
 
   useEffect(() => {
     heading.current?.focus()
-  }, [audience, solicitacaoId, result.kind, activeKey, user?.id])
+  }, [audience, detailId, freightOnly, result.kind, activeKey, user?.id])
 
   useEffect(() => {
     function storageChanged(event: StorageEvent) {
@@ -129,37 +149,59 @@ export default function FreightRequestsPage({ audience }: { audience: RequestAud
     }
   }, [])
 
-  const title = solicitacaoId !== undefined ? 'Detalhe da solicitação' : isClient ? 'Minhas solicitações' : 'Solicitações recebidas'
+  const title = freightOnly ? detailId ? 'Detalhe do frete' : isClient ? 'Meus fretes' : 'Fretes contratados'
+    : detailId ? 'Detalhe da solicitação' : isClient ? 'Minhas solicitações' : 'Solicitações recebidas'
   return <section className="mx-auto w-full max-w-5xl space-y-4 [overflow-wrap:anywhere]">
     <h1 ref={heading} tabIndex={-1} className="text-muv-h1 font-bold">{title}</h1>
-    {solicitacaoId !== undefined && <Link className={linkStyle} to={listPath}>Voltar às solicitações</Link>}
+    {detailId && <Link className={linkStyle} to={listPath}>{freightOnly ? 'Voltar aos fretes' : 'Voltar às solicitações'}</Link>}
     {result.kind !== 'ready' ? <Card className="space-y-3">
-      <p role="status">{messages[result.kind]}</p>
+      <p role="status">{freightOnly && result.kind === 'notFound' ? 'Frete não encontrado ou indisponível neste contexto.' : messages[result.kind]}</p>
       {(result.kind === 'inconsistent' || result.kind === 'unavailable' || result.kind === 'divergent') &&
         <Button onClick={refresh}>Tentar novamente</Button>}
     </Card> : <>
       {result.contextLabel && <p><strong>Contexto ativo:</strong> {result.contextLabel}</p>}
       {Array.isArray(result.data) ? result.data.length === 0 ? <Card className="space-y-3">
-        <p role="status">{isClient ? 'Você ainda não enviou solicitações.' : 'Nenhuma solicitação recebida neste contexto.'}</p>
+        <p role="status">{freightOnly ? 'Nenhum frete contratado neste contexto.' : isClient ? 'Você ainda não enviou solicitações.' : 'Nenhuma solicitação recebida neste contexto.'}</p>
         {isClient && <Link className={linkStyle} to="/cliente/solicitar-frete">Iniciar nova necessidade</Link>}
       </Card> : <>
-        <p role="status">{result.data.length} {result.data.length === 1 ? 'solicitação' : 'solicitações'}</p>
+        <p role="status">{result.data.length} {freightOnly ? result.data.length === 1 ? 'frete' : 'fretes'
+          : result.data.length === 1 ? 'solicitação' : 'solicitações'}</p>
         <ul className="space-y-3">
           {result.data.map((item) => <li key={item.id}>
             <Card className="space-y-3">
-              <h2 className="font-semibold">Solicitação {item.id}</h2>
-              <p>{freightRequestStatusLabels[item.status]}.</p>
+              <h2 className="font-semibold">{freightOnly ? 'Frete ' + item.freight?.id : 'Solicitação ' + item.id}</h2>
+              <p>{freightOnly ? 'Aguardando designação' : freightRequestStatusLabels[item.status]}.</p>
               <RequestFacts item={item} showNeed />
-              <Link className={linkStyle} to={listPath + '/' + item.id} aria-label={`Ver solicitação ${item.id}`}>
-                Ver solicitação
+              {freightOnly && item.freight && <dl className="grid gap-3 sm:grid-cols-2">
+                <Detail label="Contraparte">{item.counterpart}</Detail>
+                <Detail label="Contratado em"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
+                <Detail label="Valor contratado">{currency(item.freight.cents)}</Detail>
+              </dl>}
+              <Link className={linkStyle} to={listPath + '/' + (freightOnly ? item.freight?.id : item.id)}
+                aria-label={freightOnly ? `Ver frete ${item.freight?.id}` : `Ver solicitação ${item.id}`}>
+                {freightOnly ? 'Ver frete' : 'Ver solicitação'}
               </Link>
             </Card>
           </li>)}
         </ul>
       </> : <>
-        <p role="status">Solicitação {result.data.id}</p>
+        <p role="status">{freightOnly ? 'Frete ' + result.data.freight?.id : 'Solicitação ' + result.data.id}</p>
         <RequestDetail item={result.data} />
-        {audience !== 'client' && <FreightRequestResponseForm key={scopeKey}
+        <div className="flex flex-wrap gap-4">
+          {freightOnly && <Link className={linkStyle} to={requestPath + '/' + result.data.id}>Ver solicitação de origem</Link>}
+          {!freightOnly && result.data.freight &&
+            <Link className={linkStyle} to={freightPath + '/' + result.data.freight.id}>Ver frete contratado</Link>}
+          {!freightOnly && result.data.canRetry &&
+            <Link className={linkStyle} to={'/cliente/solicitar-frete?tentativa=' + result.data.id}>Iniciar nova tentativa</Link>}
+          {!freightOnly && result.data.previousAttemptId &&
+            <Link className={linkStyle} to={requestPath + '/' + result.data.previousAttemptId}>Ver tentativa anterior</Link>}
+          {!freightOnly && result.data.nextAttemptId &&
+            <Link className={linkStyle} to={requestPath + '/' + result.data.nextAttemptId}>Ver tentativa seguinte</Link>}
+        </div>
+        {!freightOnly && isClient && user && <FreightRequestDecisionForm key={scopeKey}
+          item={result.data} clientId={user.id} refresh={refresh} pending={uncertainDecision[scopeKey]}
+          setPending={(operation) => setUncertainDecision((current) => ({ ...current, [scopeKey]: operation }))} />}
+        {!freightOnly && audience !== 'client' && <FreightRequestResponseForm key={scopeKey}
           audience={audience} item={result.data} refresh={refresh} pending={pending}
           setPending={(operation) => setUncertain(operation ? { scope: scopeKey, operation } : undefined)} />}
       </>}

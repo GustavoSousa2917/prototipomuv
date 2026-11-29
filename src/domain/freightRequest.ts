@@ -88,9 +88,9 @@ export function normalizeRequestNeed(draft: NeedDraft) {
   return isCalendarDate(draft.date) ? validateFreightNeed(draft, new Date(draft.date + 'T12:00:00')) : null
 }
 
-function isHistoricalNeed(value: unknown): value is FreightNeed {
+function draftFromHistoricalNeed(value: unknown) {
   if (!record(value) || !isCalendarDate(value.date) || !label(value.originId) || !label(value.destinationId)
-    || value.originId === value.destinationId || typeof value.time !== 'string' || typeof value.notes !== 'string') return false
+    || value.originId === value.destinationId || typeof value.time !== 'string' || typeof value.notes !== 'string') return null
   const draft = { ...initialNeedDraft, originId: value.originId, destinationId: value.destinationId,
     date: value.date, time: value.time, notes: value.notes }
   if (value.modality === 'PESSOA' && positive(value.passengers) && typeof value.luggage === 'string') {
@@ -102,11 +102,20 @@ function isHistoricalNeed(value: unknown): value is FreightNeed {
       weight: formatMeasure(value.grams, 3), volume: formatMeasure(value.liters, 3), commonService: true })
     if (value.dimensions !== undefined) {
       const d = value.dimensions
-      if (!record(d) || !label(d.item) || !positive(d.length) || !positive(d.width) || !positive(d.height)) return false
+      if (!record(d) || !label(d.item) || !positive(d.length) || !positive(d.width) || !positive(d.height)) return null
       Object.assign(draft, { item: d.item, length: formatMeasure(d.length, 1), width: formatMeasure(d.width, 1), height: formatMeasure(d.height, 1) })
     }
-  } else return false
-  const normalized = normalizeRequestNeed(draft)
+  } else return null
+  return draft
+}
+
+export function historicalNeedDraft(need: FreightNeed): NeedDraft {
+  return draftFromHistoricalNeed(need)!
+}
+
+function isHistoricalNeed(value: unknown): value is FreightNeed {
+  const draft = draftFromHistoricalNeed(value)
+  const normalized = draft && normalizeRequestNeed(draft)
   return normalized?.kind === 'valid' && requestContent(normalized.need) === requestContent(value)
 }
 
@@ -180,8 +189,29 @@ export type CommercialResponse = {
   event: { id: string; kind: ResponseKind; actorId: string; at: string; sequence: 2 }
 }
 
+export type ClientDecisionKind = 'confirmed' | 'declined' | 'closed'
+export type ClientDecision = {
+  kind: ClientDecisionKind; operationId: string; responseId: string | null; cents: number | null; reason: string
+  event: { id: string; actorId: string; at: string; sequence: number }
+}
+
+export type ContractedFreight = {
+  id: string; requestId: string; needId: string; responseId: string; clientId: string
+  recipient: ProviderReference; modality: FreightNeed['modality']; category: VehicleType
+  cents: number; currency: 'BRL'; status: 'AGUARDANDO_DESIGNACAO'; autonomousResponsibleId: string | null
+  event: { id: string; actorId: string; at: string; sequence: 4 }
+}
+
+export const retryableStatuses = new Set<FreightRequest['status']>(['declinedByProvider', 'declinedByClient', 'closedByClient'])
+export function latestAttempt(rows: readonly FreightRequest[], clientId: string, needId: string) {
+  const attempts = rows.filter((row) => row.clientId === clientId && row.needId === needId)
+  const predecessors = new Set(attempts.map((row) => row.previousAttemptId))
+  return attempts.find((row) => !predecessors.has(row.id))
+}
+
 export type FreightRequest = Omit<LegacyFreightRequest, 'status'> & {
   status: keyof typeof freightRequestStatusLabels; revision: number; response: CommercialResponse | null
+  previousAttemptId?: string; decision?: ClientDecision; freight?: ContractedFreight
 }
 
 export function upgradeFreightRequest(row: LegacyFreightRequest): FreightRequest {
@@ -195,7 +225,7 @@ export function legacySnapshot(row: FreightRequest): LegacyFreightRequest {
     destination, clientName, recipientName, estimate, createdAt, createdBy, initialEvent, status: 'awaitingProviderResponse' }
 }
 
-export function isCommercialFreightRequest(value: unknown): value is FreightRequest {
+export function isBaseCommercialRequest(value: unknown): value is FreightRequest {
   if (!record(value) || !Object.hasOwn(value, 'revision') || !Object.hasOwn(value, 'response')) return false
   const { revision, response, ...row } = value
   const initial = { ...row, status: 'awaitingProviderResponse' }
@@ -219,4 +249,40 @@ export function isCommercialFreightRequest(value: unknown): value is FreightRequ
   if (row.status !== 'awaitingClientDecision' || response.currency !== 'BRL' || !positive(response.cents)) return false
   return response.kind === 'agreed' ? response.cents === initial.estimate.cents && response.reason === ''
     : response.kind === 'countered' && response.cents !== initial.estimate.cents && response.reason.length > 0
+}
+
+
+export function isCommercialFreightRequest(value: unknown): value is FreightRequest {
+  if (!record(value)) return false
+  const { previousAttemptId, decision, freight, ...base } = value
+  if (Object.hasOwn(value, 'previousAttemptId') && !isRequestIdentity(previousAttemptId)) return false
+  if (!Object.hasOwn(value, 'decision')) return !Object.hasOwn(value, 'freight') && isBaseCommercialRequest(base)
+  if (!shape(decision, ['kind', 'operationId', 'responseId', 'cents', 'reason', 'event'])
+    || !isRequestIdentity(decision.operationId) || typeof decision.reason !== 'string'
+    || decision.reason !== decision.reason.trim() || decision.reason.length > responseReasonLimit) return false
+  const prior = { ...base, revision: base.response === null ? 1 : 2,
+    status: base.response === null ? 'awaitingProviderResponse' : 'awaitingClientDecision' }
+  if (!isBaseCommercialRequest(prior) || base.revision !== prior.revision + 1) return false
+  const event = decision.event
+  if (!shape(event, ['id', 'actorId', 'at', 'sequence']) || !isRequestIdentity(event.id)
+    || event.actorId !== prior.clientId || !isoInstant(event.at) || event.sequence !== base.revision
+    || decision.responseId !== (prior.response?.id ?? null)) return false
+  if (decision.kind === 'closed' || decision.kind === 'declined') {
+    return !Object.hasOwn(value, 'freight') && decision.cents === null
+      && (decision.kind === 'closed' ? base.status === 'closedByClient' : !!prior.response && base.status === 'declinedByClient')
+  }
+  if (decision.kind !== 'confirmed' || base.status !== 'contracted' || !prior.response
+    || decision.reason !== '' || decision.cents !== prior.response.cents
+    || !shape(freight, ['id', 'requestId', 'needId', 'responseId', 'clientId', 'recipient', 'modality', 'category',
+      'cents', 'currency', 'status', 'event', 'autonomousResponsibleId'])
+    || !isRequestIdentity(freight.id) || freight.requestId !== prior.id || freight.needId !== prior.needId
+    || freight.responseId !== prior.response.id || freight.clientId !== prior.clientId
+    || !isProviderReference(freight.recipient) || providerKey(freight.recipient) !== providerKey(prior.recipient)
+    || freight.modality !== prior.modality || freight.category !== prior.category || freight.cents !== decision.cents
+    || freight.currency !== 'BRL' || freight.status !== 'AGUARDANDO_DESIGNACAO'
+    || (prior.recipient.kind === 'autonomous' ? !label(freight.autonomousResponsibleId)
+      || freight.autonomousResponsibleId === prior.clientId : freight.autonomousResponsibleId !== null)) return false
+  const created = freight.event
+  return shape(created, ['id', 'actorId', 'at', 'sequence']) && isRequestIdentity(created.id)
+    && created.actorId === event.actorId && created.at === event.at && created.sequence === 4
 }

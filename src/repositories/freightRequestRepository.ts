@@ -1,4 +1,6 @@
 import { isCommercialFreightRequest, isFreightRequest, legacySnapshot, requestContent, upgradeFreightRequest } from '../domain/freightRequest'
+import { retryableStatuses } from '../domain/freightRequest'
+import { providerKey } from '../domain/providerReference'
 import type { FreightRequest } from '../domain/freightRequest'
 
 export const legacyFreightRequestStorageKey = 'muv.freightRequests.v1'
@@ -9,11 +11,46 @@ export class DivergentFreightRequests extends InvalidFreightRequests {}
 
 const unique = (keys: string[]) => new Set(keys).size === keys.length
 
+export function requestIdentities(row: FreightRequest) {
+  return [row.id, row.operationId, row.initialEvent.id,
+    ...(row.response ? [row.response.id, row.response.operationId, row.response.event.id] : []),
+    ...(row.decision ? [row.decision.operationId, row.decision.event.id] : []),
+    ...(row.freight ? [row.freight.id, row.freight.event.id] : [])]
+}
+
+function validChains(rows: FreightRequest[]) {
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  const roots = new Map<string, string>()
+  const successors = new Map<string, FreightRequest>()
+  for (const row of rows) {
+    const rootKey = row.needId
+    if (!row.previousAttemptId) {
+      if (roots.has(rootKey)) return false
+      roots.set(rootKey, row.id)
+      continue
+    }
+    const previous = byId.get(row.previousAttemptId)
+    if (!previous || previous.clientId !== row.clientId || previous.needId !== row.needId
+      || !retryableStatuses.has(previous.status) || successors.has(previous.id)
+      || (previous.status !== 'closedByClient' && providerKey(previous.recipient) === providerKey(row.recipient))) return false
+    successors.set(previous.id, row)
+  }
+  const visited = new Set<string>()
+  for (const id of roots.values()) {
+    let current = byId.get(id)
+    while (current) {
+      if (visited.has(current.id)) return false
+      visited.add(current.id)
+      current = successors.get(current.id)
+    }
+  }
+  return visited.size === rows.length
+}
+
 function validate(rows: unknown): FreightRequest[] {
   if (!Array.isArray(rows) || !rows.every(isCommercialFreightRequest)
-    || !unique(rows.flatMap((row) => [row.id, row.operationId, row.initialEvent.id,
-      ...(row.response ? [row.response.id, row.response.operationId, row.response.event.id] : [])]))
-    || !unique(rows.map((row) => JSON.stringify([row.clientId, row.needId])))) {
+    || !unique([...new Set(rows.map((row) => row.needId)), ...rows.flatMap(requestIdentities)])
+    || !validChains(rows)) {
     throw new InvalidFreightRequests('Solicitações inconsistentes.')
   }
   return rows
@@ -73,7 +110,12 @@ export const freightRequestRepository = {
       throw new InvalidFreightRequests('A coleção comercial mudou durante a operação.')
     }
     const original = previous.find(({ id }) => id === request.id)
-    if (original && (original.response !== null || request.revision !== original.revision + 1
+    if (original && (original.decision || request.revision !== original.revision + 1
+      || request.previousAttemptId !== original.previousAttemptId
+      || (request.decision
+        ? requestContent(original.response) !== requestContent(request.response)
+          || (original.status !== 'awaitingProviderResponse' && original.status !== 'awaitingClientDecision')
+        : original.status !== 'awaitingProviderResponse' || original.response !== null)
       || requestContent(legacySnapshot(request)) !== requestContent(legacySnapshot(original)))) {
       throw new InvalidFreightRequests('A transição modificaria o histórico da solicitação.')
     }

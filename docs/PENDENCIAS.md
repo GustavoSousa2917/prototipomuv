@@ -321,3 +321,9 @@ a criação e consulta básicas do frete e a validação integrada nos
 incrementos posteriores da Etapa 18. Abas com código legado devem
 ser fechadas ou recarregadas antes da publicação de v2. IN-014
 permanece pendente e IN-017 parcial.
+
+### Após 18.4–18.6
+
+Reservar 18.7 para validação integrada. A gestão operacional do
+frete, a designação e a execução continuam posteriores. Compatibilidade
+de abas antigas requer recarga antes de operar com os novos estados.

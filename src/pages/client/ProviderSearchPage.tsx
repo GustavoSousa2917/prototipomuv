@@ -1,3 +1,7 @@
+import { Link, useSearchParams } from 'react-router'
+import { historicalNeedDraft } from '../../domain/freightRequest'
+import { providerKey } from '../../domain/providerReference'
+import { prepareFreightRetry } from '../../services/freightRequests'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import Button from '../../components/ui/Button'
@@ -22,11 +26,13 @@ import { distanceMessages, resolveSimulatedDistance, simulatedPoints } from '../
 function Endpoint({ label, value, error, onChange }: {
   label: string; value: string; error?: string; onChange: (id: string) => void
 }) {
-  const [uf, setUf] = useState('')
-  const [municipality, setMunicipality] = useState('')
+  const historical = simulatedPoints.find((point) => point.id === value)
+  const [uf, setUf] = useState(historical?.uf ?? '')
+  const [municipality, setMunicipality] = useState(historical?.municipalityCode ?? '')
   const places = new Map(simulatedPoints.filter((point) => point.uf === uf).map((point) => [point.municipalityCode, point.municipality]))
   return <fieldset className="min-w-0 space-y-3">
     <legend className="font-semibold">{label}</legend>
+    {value && !historical && <p role="status">Este ponto histórico não está disponível. Selecione um ponto atual.</p>}
     <Select label={'UF de ' + label.toLowerCase()} value={uf} error={!uf ? error : undefined} onChange={(event) => {
       setUf(event.target.value)
       setMunicipality('')
@@ -51,11 +57,12 @@ function Endpoint({ label, value, error, onChange }: {
   </fieldset>
 }
 
-function NeedPage({ userId, start }: { userId: string; start: () => void }) {
-  const [needId] = useState(() => crypto.randomUUID())
+function NeedPage({ userId, start, retry }: { userId: string; start: () => void; retry: FreightRequest | null }) {
+  const [needId] = useState(() => retry?.needId ?? crypto.randomUUID())
+  const excludedRecipient = retry && retry.status !== 'closedByClient' ? providerKey(retry.recipient) : null
   const [preparing, setPreparing] = useState(false)
   const [receipt, setReceipt] = useState<{ request: FreightRequest; recovered: boolean }>()
-  const [draft, setDraft] = useState(initialNeedDraft)
+  const [draft, setDraft] = useState(() => retry ? historicalNeedDraft(retry.need) : initialNeedDraft)
   const [errors, setErrors] = useState<NeedErrors>({})
   const [result, setResult] = useState<SearchResult>()
   const [step, setStep] = useState<'edit' | 'category' | 'compare' | 'review'>('edit')
@@ -114,7 +121,7 @@ function NeedPage({ userId, start }: { userId: string; start: () => void }) {
   }
 
   function acceptResearch(next: SearchResult, match: () => boolean) {
-    setResult(next)
+    setResult(excludedRecipient ? { ...next, candidates: next.candidates.filter((candidate) => providerKey(candidate.provider) !== excludedRecipient) } : next)
     setSourcesMatch(() => match)
     setStale(false)
     setCivilChanged(false)
@@ -227,13 +234,16 @@ function NeedPage({ userId, start }: { userId: string; start: () => void }) {
   if (receipt) return <FreightRequestReceipt {...receipt} start={start} />
 
   return <>
-    {preparing && selected && result && <FreightRequestSend userId={userId} needId={needId} draft={draft}
+    {preparing && selected && result && <FreightRequestSend userId={userId} needId={needId} previousAttemptId={retry?.id} initialOperational={retry?.operational} draft={draft}
       selected={selected} result={result} back={() => {
         setPreparing(false)
         requestAnimationFrame(() => stepHeading.current?.focus())
       }} published={(request, recovered) => setReceipt({ request, recovered })} />}
     <div hidden={preparing} className={preparing ? 'hidden' : 'space-y-4 [overflow-wrap:anywhere]'}>
     <h1 className="text-muv-h1 font-bold">Solicitar frete</h1>
+    {retry && <p>Nova tentativa da mesma necessidade. Revise os dados históricos e faça uma nova pesquisa.
+      {excludedRecipient && ' Após a recusa, escolha outro prestador.'}
+      {draft.date && draft.date < localDate() && ' A data histórica passou. Atualize a data pretendida.'}</p>}
     <h2 ref={stepHeading} tabIndex={-1} className="text-muv-h2 font-semibold">{stageTitle[step]}</h2>
     <p role="status">
       {step === 'review' && !stale && 'Seleção revisada. '}
@@ -339,7 +349,15 @@ function localDate() {
 export default function ProviderSearchPage() {
   const { user, access } = useAuth()
   const [journey, setJourney] = useState(0)
-  return user && access?.activeContext?.kind === 'client'
-    ? <NeedPage key={`${user.id}:${journey}`} userId={user.id} start={() => setJourney((previous) => previous + 1)} />
-    : null
+  const [params, setParams] = useSearchParams()
+  const previousId = params.get('tentativa')
+  if (!user || access?.activeContext?.kind !== 'client') return null
+  const retry = previousId ? prepareFreightRetry(user.id, previousId) : null
+  if (previousId && !retry) return <Card className="space-y-3">
+    <h1 className="text-muv-h1 font-bold">Nova tentativa</h1>
+    <p role="status">Esta tentativa não está disponível para reutilização.</p>
+    <Link to="/cliente/solicitacoes" className="font-semibold text-primary underline">Voltar às solicitações</Link>
+  </Card>
+  return <NeedPage key={`${user.id}:${previousId ?? ''}:${journey}`} userId={user.id} retry={retry}
+    start={() => { setParams({}); setJourney((previous) => previous + 1) }} />
 }

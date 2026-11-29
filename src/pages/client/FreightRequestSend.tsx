@@ -5,7 +5,7 @@ import { freightRequestRoutes } from '../../constants/environmentRoutes'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Textarea from '../../components/ui/Textarea'
-import { emptyOperationalDetails, operationalLimits } from '../../domain/freightRequest'
+import { emptyOperationalDetails, operationalLimits, freightRequestStatusLabels } from '../../domain/freightRequest'
 import type { FreightRequest, OperationalDetails, OperationalPoint } from '../../domain/freightRequest'
 import type { NeedDraft } from '../../domain/freightNeed'
 import { formatTariffAmount } from '../../domain/tariff'
@@ -27,6 +27,8 @@ const failureMessages = {
   collectionUnavailable: 'A coleção de solicitações está indisponível ou inconsistente. Tente novamente.',
   selfContracting: 'Este prestador pertence à sua conta ou está sob sua responsabilidade. Volte à comparação para escolher outro.',
   operationConflict: 'A identidade desta operação já está associada a outro conteúdo. Volte à revisão antes de tentar novamente.',
+  retryConflict: 'A tentativa de referência deixou de ser a mais recente ou a necessidade já foi contratada.',
+  retryRecipient: 'Após uma recusa, escolha outro prestador.',
   writeFailed: 'A gravação falhou e nenhum registro foi publicado nesta operação. Tente novamente.',
   indeterminate: 'Não foi possível confirmar a gravação. Consulte o resultado da operação antes de tentar outro envio.',
 } as const
@@ -41,11 +43,11 @@ const rejectionMessages = {
   ineligible: 'O prestador perdeu a elegibilidade para esta necessidade. Volte à comparação e atualize a pesquisa.',
 } as const
 
-export function FreightRequestSend({ userId, needId, draft, selected, result, back, published }: {
-  userId: string; needId: string; draft: NeedDraft; selected: SearchCandidate; result: SearchResult
+export function FreightRequestSend({ userId, needId, previousAttemptId, initialOperational, draft, selected, result, back, published }: {
+  userId: string; needId: string; previousAttemptId?: string; initialOperational?: OperationalDetails; draft: NeedDraft; selected: SearchCandidate; result: SearchResult
   back: () => void; published: (request: FreightRequest, recovered: boolean) => void
 }) {
-  const [operational, setOperational] = useState(emptyOperationalDetails)
+  const [operational, setOperational] = useState(initialOperational ?? emptyOperationalDetails)
   const [accepted, setAccepted] = useState({ candidate: selected, result })
   const [changed, setChanged] = useState<typeof accepted>()
   const [recipient, setRecipient] = useState(() => checkFreightRequestRecipient(userId, selected.provider).kind)
@@ -71,7 +73,7 @@ export function FreightRequestSend({ userId, needId, draft, selected, result, ba
     setMessage('')
     const { provider, category, modality, estimate: { meters, cents, currency } } = accepted.candidate
     const operation = frozen ?? {
-      id: crypto.randomUUID(), needId, draft, operational,
+      id: crypto.randomUUID(), needId, previousAttemptId, draft, operational,
       selection: { provider, category, modality }, accepted: { meters, cents, currency },
     }
     setFrozen(operation)
@@ -156,7 +158,7 @@ export function FreightRequestReceipt({ request, recovered, start }: {
   return <div className="space-y-4 [overflow-wrap:anywhere]">
     <h1 ref={title} tabIndex={-1} className="text-muv-h1 font-bold">{recovered ? 'Solicitação já enviada' : 'Solicitação enviada'}</h1>
     <Card className="space-y-2">
-      <p role="status" className="font-semibold">Aguardando resposta do prestador.</p>
+      <p role="status" className="font-semibold">{freightRequestStatusLabels[request.status]}.</p>
       <dl className="grid gap-3 sm:grid-cols-2">
         <div><dt>Identificação</dt><dd>{request.id}</dd></div>
         <div><dt>Prestador destinatário</dt><dd>{request.recipientName}</dd></div>
@@ -164,7 +166,7 @@ export function FreightRequestReceipt({ request, recovered, start }: {
         <div><dt>Data de envio</dt><dd>{new Date(request.createdAt).toLocaleString('pt-BR')}</dd></div>
         <div><dt>Estimativa inicial</dt><dd>R$ {formatTariffAmount(request.estimate.cents)}</dd></div>
       </dl>
-      <p>Disponibilidade não verificada. Ainda não existe contratação.</p>
+      <p>Disponibilidade não verificada. {request.freight ? 'Frete contratado. Aguardando designação.' : 'Ainda não existe contratação.'}</p>
     </Card>
     <NeedSummary heading="h2" result={{ need: request.need, route: request.estimate }}
       endpoints={{ origin: label(request.origin), destination: label(request.destination) }} />

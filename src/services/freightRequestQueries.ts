@@ -1,5 +1,5 @@
 import { contextKey, isAccessAssignment, resolveContexts } from '../domain/accountAccess'
-import { isRequestIdentity } from '../domain/freightRequest'
+import { isRequestIdentity, latestAttempt, retryableStatuses } from '../domain/freightRequest'
 import type { FreightRequest, RequestPoint } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import type { ProviderReference } from '../domain/providerReference'
@@ -59,11 +59,13 @@ function summarize(row: FreightRequest, scope: Scope) {
     id: row.id, modality: row.modality, category: row.category, status: row.status,
     origin: point(row.origin), destination: point(row.destination),
     requestedDate: row.need.date, sentAt: row.createdAt, cents: row.estimate.cents,
+    freight: row.freight && { id: row.freight.id, cents: row.freight.cents, at: row.freight.event.at, status: row.freight.status },
+    counterpart: scope.kind === 'client' ? row.recipientName : row.freight ? row.clientName : undefined,
     recipient: scope.kind === 'client' ? { name: row.recipientName, kind: row.recipient.kind } : undefined,
   }
 }
 
-function describe(row: FreightRequest, scope: Scope) {
+function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[]) {
   const { date, time, notes } = row.need
   const need = row.need.modality === 'PESSOA'
     ? { modality: row.need.modality, date, time, notes, passengers: row.need.passengers, luggage: row.need.luggage }
@@ -71,6 +73,11 @@ function describe(row: FreightRequest, scope: Scope) {
         grams: row.need.grams, liters: row.need.liters, commonService: row.need.commonService, dimensions: row.need.dimensions }
   return {
     ...summarize(row, scope), need, operational: row.operational, revision: row.revision,
+    responseId: scope.kind === 'client' ? row.response?.id ?? null : null,
+    decision: row.decision && { kind: row.decision.kind, at: row.decision.event.at, reason: row.decision.reason },
+    canRetry: scope.kind === 'client' && retryableStatuses.has(row.status) && latestAttempt(rows, scope.id, row.needId)?.id === row.id,
+    previousAttemptId: scope.kind === 'client' ? row.previousAttemptId : undefined,
+    nextAttemptId: scope.kind === 'client' ? rows.find((attempt) => attempt.previousAttemptId === row.id)?.id : undefined,
     response: row.response && { kind: row.response.kind, at: row.response.at, cents: row.response.cents, reason: row.response.reason },
 
     clientName: scope.kind === 'provider' ? row.clientName : undefined,
@@ -94,16 +101,18 @@ function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], s
   }
 }
 
-function list(audience: RequestAudience) {
-  return query(audience, (rows, scope) => rows
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+function list(audience: RequestAudience, freightOnly = false) {
+  return query(audience, (rows, scope) => rows.filter((row) => !freightOnly || row.freight)
+    .sort((a, b) => (freightOnly
+      ? b.freight!.event.at.localeCompare(a.freight!.event.at) || a.freight!.id.localeCompare(b.freight!.id)
+      : b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)))
     .map((row) => summarize(row, scope)))
 }
 
-function detail(audience: RequestAudience, id: string) {
+function detail(audience: RequestAudience, id: string, freightOnly = false) {
   const result = query(audience, (rows, scope) => {
-    const row = isRequestIdentity(id) ? rows.find((item) => item.id === id) : undefined
-    return row && describe(row, scope)
+    const row = isRequestIdentity(id) ? rows.find((item) => (freightOnly ? item.freight?.id : item.id) === id) : undefined
+    return row && describe(row, scope, rows)
   })
   if (result.kind !== 'ready') return result
   return result.data ? { ...result, data: result.data } : { kind: 'notFound' } as const
@@ -116,3 +125,6 @@ export const readProviderFreightRequest = (profile: ProviderReference['kind'], i
 
 export type FreightRequestListItem = ReturnType<typeof summarize>
 export type FreightRequestDetail = ReturnType<typeof describe>
+
+export const listContractedFreights = (audience: RequestAudience) => list(audience, true)
+export const readContractedFreight = (audience: RequestAudience, id: string) => detail(audience, id, true)

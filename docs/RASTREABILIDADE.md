@@ -251,3 +251,12 @@ RF008 depende da confirmação pelo cliente e criação do frete.
 RF005, RF006 e US-003 mantêm a cobertura anterior. IN-003 preserva
 RF016 provisório; IN-004 segue aberto, IN-014 pendente e IN-017 parcial.
 RF009, RNF003 e a cobertura operacional de RN012 e US-011 seguem posteriores.
+
+#### Contratação e consulta em 18.4–18.6
+
+RF008 passa a ter cobertura demonstrativa da decisão e criação
+única do frete conforme DEC-038 e DEC-054. RF005–RF007 conservam
+as coberturas anteriores. RF009, RNF003 e a cobertura operacional
+integral de RN012 e US-011 seguem posteriores. IN-003 mantém
+RF016 provisório; IN-004 está aberto, IN-014 pendente e IN-017 parcial.
+O encerramento integrado permanece previsto para 18.7.

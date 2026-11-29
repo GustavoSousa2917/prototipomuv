@@ -2164,3 +2164,60 @@ Entrada 467,94 para 467,86; jornada 32,79 para 23,12; consulta
 do domínio, repositório e serviços pela jornada e pelas consultas,
 além do formulário de resposta. Os pontos de entrada comerciais
 continuam sob demanda e a rota de provisionamento ficou fora do bundle.
+
+## Etapas 18.4–18.6 — Contratação e consulta de fretes
+
+A base de 18.1–18.3 estava sincronizada em
+`9497724c1cb1d1b51465f9416a095fb43b2f58de`. Cliente titular
+confirma contratação pelo valor da resposta, recusa condições ou
+encerra a tentativa ativa. Recusa e encerramento registram decisão,
+revisão e motivo opcional. As tentativas encadeadas reutilizam
+dados editáveis e exigem pesquisa atual. A referência ao último
+registro e a restrição de destinatário são conferidas no envio.
+
+O frete em Aguardando designação é incorporado à solicitação
+contratada, com decisão e eventos na mesma publicação em v2.
+Os retratos e referências do envio e da resposta permanecem
+preservados. v1 fica intacta. A versão anterior de v2 é lida
+sem transformação persistida durante a consulta. Os fretes do
+cliente e do prestador têm listas e detalhes em suas áreas
+protegidas. Eventos de armazenamento, foco e visibilidade atualizam
+as projeções, usando a autorização atual.
+
+| Jornada Chromium | Evidência atual |
+|---|---|
+| A | Concordância e contratação pela interface, publicação apenas na coleção aprovada, listas e detalhes nas duas pontas, recarga e bloqueio de nova tentativa após contratação. |
+| B | Contraproposta contratada pelo valor persistido com fonte tarifária inválida; estimativa original preservada. O complementar cobriu Encomendas para empresa e cooperativa com contraproposta inferior. |
+| C | Recusa de contraproposta com justificativa extensa, reutilização sem gravação até o novo envio, outro prestador após recusa, encerramento antes da resposta e mesma contraparte após encerramento. |
+| D | Frota insuficiente ou ilegível, CNH vencida e data passada impediram confirmação. Encerramento após resposta continuou possível. O complementar verificou autocontratação superveniente e troca de responsabilidade sem alteração do frete. |
+| E | Duas confirmações em abas cooperantes devolveram o mesmo frete; duas tentativas simultâneas tiveram uma vencedora. Revisão obsoleta, operação com conteúdo conflitante e troca de contexto durante espera foram exercitadas por contrato. |
+| F | Falha de escrita preservou a coleção; resultado indeterminado foi recuperado sem nova escrita. v2 inválida, divergência de v1, acesso de terceiro e replays de envio e resposta anteriores foram exercitados. |
+
+Os três executores finais fecharam o Chromium e saíram com código
+zero. A checagem de transições cobriu recusa do prestador, recusa de
+concordância, encerramento com revisão anterior à resposta, troca de
+sessão durante o lock, duplo clique e estados terminais. Um teste preliminar falhou ao aguardar texto que também
+aparecia na mensagem anterior à contratação. O executor final
+aguardou Aguardando designação. Participantes distintos alternaram
+sessão explicitamente; as disputas entre abas usaram a mesma sessão.
+Comparações completas de LocalStorage e SessionStorage cobriram
+abertura da tentativa, consulta após recarga, confirmação e
+recuperação nos cenários medidos. As fixtures de falha e de
+responsabilidade foram alterações intencionais de teste.
+As ressalvas históricas de SIGTERM permanecem preservadas.
+
+Foram medidos sete estados nas seis resoluções, sem rolagem horizontal
+indevida, com 42 capturas e os logs finais em
+`/workspaces/muv-test-tools/screenshots/etapa-18.4-18.6/`.
+A inspeção visual direta foi amostral em 320 × 568, 390 × 844,
+768 × 1024, 1024 × 768 e 1280 × 720. Teclado, foco na confirmação,
+retorno de foco, links e mensagens de estado foram conferidos no
+fluxo exercitado. Disputas de revisão e recuperação indeterminada
+foram cobertas por contrato.
+
+Build e lint passaram. O JavaScript inicial ficou em 469,48 kB.
+A jornada ficou em 24,53 kB, a consulta em 27,71 kB e o chunk
+compartilhado em 26,78 kB. Coleta e Prontidão ficaram em 11,66 kB.
+O aumento concentra a validação do agregado e a interface de
+decisão e consulta. As páginas continuam carregadas sob demanda.
+A validação integrada do fechamento permanece em 18.7.

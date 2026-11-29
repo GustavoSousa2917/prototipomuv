@@ -1,15 +1,12 @@
-import { isCnhCurrent } from '../domain/driverProfessional'
-import { evaluateSpecificFreight } from '../domain/freightNeed'
+import { revalidateCommercialRequest } from './commercialRequestEligibility'
 import { isRequestIdentity, responseReasonLimit } from '../domain/freightRequest'
 import type { CommercialResponse, FreightRequest, ResponseKind } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import type { ProviderReference } from '../domain/providerReference'
 import { parseTariffCents } from '../domain/tariff'
-import { DivergentFreightRequests, freightRequestRepository, InvalidFreightRequests } from '../repositories/freightRequestRepository'
+import { DivergentFreightRequests, freightRequestRepository, InvalidFreightRequests, requestIdentities } from '../repositories/freightRequestRepository'
 import { withAuthMutation } from './authMutation'
 import { resolveRequestScope } from './freightRequestQueries'
-import { selfContracting } from './freightRequests'
-import { collectReadiness, readProviderFacts } from './providerFacts'
 
 export type ResponseOperation = {
   id: string; requestId: string; expectedRevision: number; kind: ResponseKind; amount: string; reason: string
@@ -43,10 +40,9 @@ function existingResult(row: FreightRequest, rows: FreightRequest[], operation: 
   content: NonNullable<ReturnType<typeof normalizeResponse>>) {
   const response = row.response
   if (response?.operationId === operation.id && response.actorId === actorId
-    && operation.expectedRevision === row.revision - 1 && response.kind === operation.kind
+    && operation.expectedRevision === response.event.sequence - 1 && response.kind === operation.kind
     && response.cents === content.cents && response.reason === content.reason) return { kind: 'existing' } as const
-  if (rows.some((item) => [item.id, item.needId, item.operationId, item.initialEvent.id, item.response?.id,
-    item.response?.operationId, item.response?.event.id].includes(operation.id))) return { kind: 'operationConflict' } as const
+  if (rows.some((item) => item.needId === operation.id || requestIdentities(item).includes(operation.id))) return { kind: 'operationConflict' } as const
   return { kind: 'missing' } as const
 }
 
@@ -73,17 +69,6 @@ export function recoverFreightResponse(audience: ProviderAudience, operation: Re
   }
 }
 
-function revalidate({ row, scope }: Authorized, date: Date) {
-  if (selfContracting(row.clientId, row.recipient)) return 'selfContracting'
-  if (!isCnhCurrent(row.need.date, date)) return 'ineligible'
-  const { facts, vehicles, regions } = collectReadiness(scope, readProviderFacts(false))
-  const category = evaluateSpecificFreight(row.need, {
-    originMunicipality: row.origin.municipalityCode, destinationMunicipality: row.destination.municipalityCode,
-  }, facts, regions, vehicles, date, false).find(({ type }) => type === row.category)
-  if (category?.state === 'satisfied') return 'eligible'
-  return category?.state === 'inconclusive' ? 'unavailable' : 'ineligible'
-}
-
 export async function respondToFreightRequest(audience: ProviderAudience, input: ResponseOperation) {
   try {
     const operation = structuredClone(input)
@@ -101,7 +86,7 @@ export async function respondToFreightRequest(audience: ProviderAudience, input:
       if (row.status !== 'awaitingProviderResponse') return { kind: 'impeded' } as const
       const now = new Date()
       if (operation.kind !== 'declined') {
-        const eligibility = revalidate(current, now)
+        const eligibility = revalidateCommercialRequest(row, scope, now)
         if (eligibility !== 'eligible') return { kind: eligibility } as const
       }
       const at = now.toISOString()

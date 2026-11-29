@@ -18,6 +18,13 @@ export const freightRequestRoutes = {
   cooperative: environmentRoutes.cooperative + '/solicitacoes',
 } as const
 
+export const contractedFreightRoutes = {
+  client: environmentRoutes.client + '/fretes',
+  autonomous: environmentRoutes.autonomous + '/fretes',
+  company: environmentRoutes.company + '/fretes',
+  cooperative: environmentRoutes.cooperative + '/fretes',
+} as const
+
 const clientRoutes = ['', '/solicitar-frete', '/prestadores', '/solicitacoes', '/fretes', '/historico', '/notificacoes', '/conta', '/seja-prestador']
   .map((suffix) => environmentRoutes.client + suffix)
 export const accountRoute = '/conta'
@@ -56,6 +63,7 @@ export const adminAuthorizationRoute = environmentRoutes.admin + '/autorizacoes'
 const protectedPaths = [
   adminAuthorizationRoute + '/:id',
   ...Object.values(serviceRegionRoutes),
+  ...Object.values(contractedFreightRoutes).map((base) => base + '/:freteId'),
   ...Object.values(freightRequestRoutes).map((base) => base + '/:solicitacaoId'),
   ...Object.values(vehicleRoutes).flatMap((base) => [base + '/novo', base + '/:vehicleId', base + '/:vehicleId/editar']),
   ...Object.values(tariffRoutes).flatMap((base) => [base + '/novo', base + '/:tariffId', base + '/:tariffId/editar']),

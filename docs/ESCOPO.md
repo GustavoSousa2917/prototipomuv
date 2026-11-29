@@ -193,3 +193,12 @@ contrapropor valor total com justificativa ou recusar. O cliente e o
 destinatário consultam a resposta imutável. Confirmação, encerramento
 voluntário, nova tentativa e criação de frete aguardam os próximos
 incrementos da Etapa 18.
+
+### Etapas 18.4–18.6
+
+O cliente pode confirmar ou recusar condições e encerrar uma
+solicitação ativa. Uma tentativa elegível pode ser reutilizada com
+nova pesquisa, referenciando a última tentativa da mesma necessidade.
+A confirmação cria um frete demonstrativo em Aguardando designação,
+consultável pelo cliente e pelo destinatário. Gestão de recursos,
+execução, cancelamento de frete e pagamento permanecem fora deste bloco.

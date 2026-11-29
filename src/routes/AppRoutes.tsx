@@ -204,15 +204,12 @@ export default function AppRoutes() {
           <Suspense fallback={<Loading />}><FreightRequestsPage audience="client" /></Suspense>
         } />
 
-        <Route
-          path="fretes"
-          element={
-            <ClientPlaceholderPage
-              title="Meus fretes"
-              description="Acompanhe seus serviços de frete contratados."
-            />
-          }
-        />
+        <Route path="fretes" element={
+          <Suspense fallback={<Loading />}><FreightRequestsPage audience="client" freightOnly /></Suspense>
+        } />
+        <Route path="fretes/:freteId" element={
+          <Suspense fallback={<Loading />}><FreightRequestsPage audience="client" freightOnly /></Suspense>
+        } />
 
         <Route
           path="historico"
@@ -306,6 +303,11 @@ export default function AppRoutes() {
               <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} /></Suspense>
             } />}
 
+          {(config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') &&
+            <Route path="fretes/:freteId" element={
+              <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} freightOnly /></Suspense>
+            } />}
+
           {config.profile === 'admin' && <Route path="autorizacoes/:id" element={
             <Suspense fallback={<Loading message="Carregando tentativa..." />}><AdminAuthorizationDetailPage /></Suspense>
           } />}
@@ -318,6 +320,10 @@ export default function AppRoutes() {
                 areaLabel={config.areaLabel}
               />
             )
+
+            if (page.path === 'fretes' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
+              element = <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} freightOnly /></Suspense>
+            }
 
             if (page.path === 'solicitacoes' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
               element = <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} /></Suspense>

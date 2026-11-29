@@ -263,3 +263,15 @@ leva a Aguardando decisão do cliente. A recusa leva a Recusada
 pelo prestador e conserva o histórico. O resultado aparece nas
 listas e detalhes autorizados. A decisão do cliente ainda não está
 disponível neste incremento.
+
+### Decisão do cliente e frete contratado em 18.4–18.6
+
+O cliente confirma explicitamente o valor da resposta, recusa as
+condições ou encerra a solicitação ativa. Só a confirmação revalida
+a elegibilidade operacional demonstrativa, sem consultar tarifa vigente.
+Uma recusa exige outro prestador na tentativa seguinte. Um
+encerramento voluntário permite o mesmo ou outro. A nova tentativa
+preserva a necessidade, aceita edição dos dados e passa pela pesquisa
+e pelo envio explícito. A confirmação cria o frete na mesma escrita,
+em Aguardando designação. Consultas autorizadas vinculam solicitação
+e frete nas duas pontas.

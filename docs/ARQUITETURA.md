@@ -1114,3 +1114,32 @@ revisão. Respostas positivas usam a avaliação específica da DEC-052
 sem coletar tarifas e com as extremidades históricas. Busca e envio
 continuam exigindo tarifa ativa. Resposta e evento são gravados juntos;
 a consulta expõe apenas tipo, instante, valor e justificativa.
+
+### Contratação e consulta em 18.4–18.6
+
+A coleção `muv.freightRequests.v2` mantém o envelope existente.
+Decisão, predecessor da tentativa e frete são extensões opcionais.
+A confirmação grava solicitação, decisão e frete incorporado em uma
+única publicação. O frete referencia os retratos comerciais e inclui
+o valor da resposta, sem precificação nova. Para o autônomo, é
+registrado o responsável identificado na contratação, sem designação.
+
+A cadeia tem uma raiz por necessidade, com titular constante e um
+único sucessor por tentativa. Somente uma tentativa terminal
+reutilizável admite sucessora. O serviço de envio verifica a última
+tentativa e o destinatário durante a publicação coordenada.
+Consulta e nova tentativa em edição não gravam.
+
+O serviço de decisão reautoriza o cliente no Web Lock e confere
+revisão, resposta e valor apresentado. A confirmação reutiliza
+a avaliação comercial sem tarifa, com o destinatário atual e os
+pontos históricos. Recusa e encerramento exigem autorização
+e revisão. A recuperação verifica a identidade e o conteúdo da
+operação e devolve o mesmo frete quando já publicado.
+
+Listas e detalhes projetam apenas solicitações e fretes do cliente
+ou destinatário exato. A atualização usa eventos de armazenamento,
+foco e visibilidade. v1 permanece intacta. Feche ou recarregue
+abas antigas, incluindo as da versão 18.1–18.3, que desconhecem
+as novas transições. O Web Lock coordena abas cooperantes e o
+fallback tem escopo local. LocalStorage não oferece transação global.
