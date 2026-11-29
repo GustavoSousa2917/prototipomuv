@@ -1,3 +1,5 @@
+import { designationImpact } from './designationImpact'
+import type { DesignationImpact } from './designationImpact'
 import { decideAccess } from '../domain/accessPolicy'
 import { normalizeDecisionReason } from '../domain/driverLink'
 import type { DriverLink, OrganizationReference } from '../domain/driverLink'
@@ -127,7 +129,18 @@ export async function recordDriverVerification(
   }
 }
 
-export async function endDriverLink(actor: DriverLinkActor, linkId: string, justification: string) {
+export function readDriverLinkImpact(actor: DriverLinkActor, linkId: string): DesignationImpact {
+  try {
+    if (!actorIdentity(actor)) return 'unknown'
+    const link = driverLinkRepository.read().links.find(({ id }) => id === linkId)
+    return link?.status === 'active' && canReadLink(actor, link)
+      ? designationImpact(link.organization, 'linkId', link.id) : 'unknown'
+  } catch {
+    return 'unknown'
+  }
+}
+
+export async function endDriverLink(actor: DriverLinkActor, linkId: string, justification: string, expectedImpact?: DesignationImpact) {
   try {
     return await withAuthMutation(async () => {
       const account = actorIdentity(actor)
@@ -141,6 +154,10 @@ export async function endDriverLink(actor: DriverLinkActor, linkId: string, just
       const history = verificationHistory(driverVerificationRepository.read(store.links), linkId)
       const organization = findOrganization(link.organization)
       const invitation = store.invitations.find(({ id }) => id === link.invitationId)
+      if (expectedImpact !== undefined) {
+        const impact = designationImpact(link.organization, 'linkId', link.id)
+        if (impact !== expectedImpact) return { kind: 'impactChanged', impact } as const
+      }
       const ended: DriverLink = {
         ...link, status: 'ended', ending: {
           at: new Date(Math.max(Date.now(), Date.parse(history[0]?.at ?? link.acceptedAt))).toISOString(),

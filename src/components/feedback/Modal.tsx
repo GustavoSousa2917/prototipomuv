@@ -15,6 +15,7 @@ type ModalProps = {
   onClose: () => void
   title: string
   description?: string
+  announceDescription?: boolean
   children?: ReactNode
   footer?: ReactNode
   size?: ModalSize
@@ -32,6 +33,7 @@ export default function Modal({
   onClose,
   title,
   description,
+  announceDescription = false,
   children,
   footer,
   size = 'md',
@@ -123,6 +125,7 @@ export default function Modal({
           {description && (
             <p
               id={descriptionId}
+              aria-live={announceDescription ? "polite" : undefined}
               className="mt-2 text-muv-body text-muted"
             >
               {description}

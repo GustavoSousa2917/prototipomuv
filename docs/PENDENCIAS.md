@@ -345,3 +345,10 @@ Alertas completos, avisos de impacto cadastral e projeções específicas
 para o cliente e o motorista vinculado continuam em 19.5–19.6.
 O fechamento integrado será em 19.7. Início, execução, cancelamento,
 agenda real e pagamento permanecem posteriores.
+
+### Após 19.5–19.6
+
+Alerta derivado e visualização de substituições estão disponíveis.
+IN-014 continua pendente para comunicação proativa. Bloqueio efetivo
+de início depende da futura ação de iniciar. O encerramento integrado
+da Etapa 19 permanece para 19.7.

@@ -1,3 +1,4 @@
+import { readinessReasons } from './readinessReasons'
 import { useEffect, useReducer } from 'react'
 import { Link } from 'react-router'
 import Alert from '../../components/feedback/Alert'
@@ -29,33 +30,6 @@ const stateLabels: Record<ReadinessState, string> = {
   notIntended: 'Não pretende atuar',
   inconclusive: 'Avaliação inconclusiva',
 }
-const reasons: Record<Reason, string> = {
-  registrationMissing: 'Cadastro de negócio ou responsabilidade ausente.',
-  registrationUnavailable: 'Não foi possível verificar o cadastro de negócio.',
-  notIntended: 'Modalidade fora da intenção atual.',
-  intentionUnavailable: 'Não foi possível verificar a intenção.',
-  authorizationNotRequested: 'Autorização não solicitada.',
-  authorizationPending: 'Autorização pendente.',
-  authorizationRejected: 'Autorização rejeitada.',
-  authorizationUnavailable: 'Não foi possível verificar a autorização.',
-  regionMissing: 'Nenhum município cadastrado nesta modalidade.',
-  regionsUnavailable: 'Não foi possível verificar as regiões.',
-  licenseMissing: 'Habilitação ausente.',
-  licenseExpired: 'Habilitação vencida.',
-  professionalUnavailable: 'Dados profissionais indisponíveis ou inconsistentes.',
-  linkMissing: 'Nenhum vínculo ativo nesta organização.',
-  linksUnavailable: 'Não foi possível verificar os vínculos.',
-  verificationMissing: 'Verificação aprovada ausente.',
-  verificationRejected: 'Última verificação rejeitada.',
-  verificationUnavailable: 'Não foi possível consultar as verificações.',
-  professionalDivergence: 'Habilitação atual divergente do retrato aprovado.',
-  noSufficientProfessional: 'Nenhum profissional confirmou todos os critérios cadastrais.',
-  vehicleMissing: 'Veículo correspondente ausente.',
-  vehiclesUnavailable: 'Não foi possível verificar a frota.',
-  tariffMissing: 'Tarifa correspondente ausente.',
-  tariffsUnavailable: 'Não foi possível verificar as tarifas.',
-}
-
 const unavailableReasons = new Set<Reason>([
   'registrationUnavailable', 'intentionUnavailable', 'authorizationUnavailable', 'regionsUnavailable',
   'professionalUnavailable', 'linksUnavailable', 'verificationUnavailable', 'vehiclesUnavailable', 'tariffsUnavailable',
@@ -66,10 +40,10 @@ function Reasons({ items }: { items: Reason[] }) {
   const unknown = items.filter((reason) => unavailableReasons.has(reason))
   return <>
     {missing.length > 0 && <ul aria-label="Impedimentos conhecidos" className="list-disc space-y-1 pl-5">
-      {missing.map((reason) => <li key={reason}>{reasons[reason]}</li>)}
+      {missing.map((reason) => <li key={reason}>{readinessReasons[reason]}</li>)}
     </ul>}
     {unknown.length > 0 && <ul aria-label="Informações indisponíveis" className="list-disc space-y-1 pl-5">
-      {unknown.map((reason) => <li key={reason}>{reasons[reason]}</li>)}
+      {unknown.map((reason) => <li key={reason}>{readinessReasons[reason]}</li>)}
     </ul>}
   </>
 }

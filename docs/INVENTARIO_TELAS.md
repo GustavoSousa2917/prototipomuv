@@ -236,3 +236,11 @@ T30 e T31 orientam seleção, avaliação, declaração e histórico no
 detalhe existente do prestador. T14 orienta a indicação de estado
 operacional no cliente. As projeções ampliadas de A10, A11 e A13
 permanecem para os próximos incrementos.
+
+### Etapas 19.5–19.6
+
+`/motorista/fretes` e `/motorista/fretes/:freteId` exibem os fretes
+designados no vínculo ativo. As consultas do cliente exibem a
+identificação operacional e a ocorrência das substituições. O detalhe
+do prestador distingue retrato histórico e dados atuais. As confirmações
+cadastrais de inativação e encerramento exibem o impacto de designações.

@@ -1,3 +1,9 @@
+import { operationalFreightProjection } from './operationalFreightQueries'
+import { driverLinkStorageKey } from '../repositories/driverLinkRepository'
+import { driverVerificationStorageKey } from '../repositories/driverVerificationRepository'
+import { providerAuthorizationStorageKey } from '../repositories/providerAuthorizationRepository'
+import { serviceRegionStorageKey } from '../repositories/serviceRegionRepository'
+import { vehicleStorageKey } from '../repositories/vehicleRepository'
 import { contextKey, isAccessAssignment, resolveContexts } from '../domain/accountAccess'
 import { isRequestIdentity, latestAttempt, retryableStatuses } from '../domain/freightRequest'
 import type { FreightRequest, RequestPoint } from '../domain/freightRequest'
@@ -15,6 +21,7 @@ import { readAccountNames, userStorageKey } from '../repositories/userRepository
 export const requestQueryStorageKeys: ReadonlySet<string> = new Set([
   freightRequestStorageKey, legacyFreightRequestStorageKey, sessionStorageKey, userStorageKey, accessAssignmentStorageKey,
   organizationStorageKey, autonomousProviderStorageKey, driverProfessionalStorageKey,
+  driverLinkStorageKey, driverVerificationStorageKey, providerAuthorizationStorageKey, serviceRegionStorageKey, vehicleStorageKey,
 ])
 
 export type RequestAudience = 'client' | ProviderReference['kind']
@@ -54,8 +61,10 @@ function point({ label, municipality, uf }: RequestPoint) {
   return { label, municipality, uf }
 }
 
-function summarize(row: FreightRequest, scope: Scope) {
+function summarize(row: FreightRequest, scope: Scope, collection?: FreightRequest[]) {
+  const resource = collection && operationalFreightProjection(row, collection)
   return {
+    resource: resource && { ...resource, assessment: scope.kind === 'client' ? { kind: resource.assessment.kind } : resource.assessment },
     id: row.id, modality: row.modality, category: row.category, status: row.status,
     origin: point(row.origin), destination: point(row.destination),
     requestedDate: row.need.date, sentAt: row.createdAt, cents: row.estimate.cents,
@@ -65,14 +74,14 @@ function summarize(row: FreightRequest, scope: Scope) {
   }
 }
 
-function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[]) {
+function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], collection?: FreightRequest[]) {
   const { date, time, notes } = row.need
   const need = row.need.modality === 'PESSOA'
     ? { modality: row.need.modality, date, time, notes, passengers: row.need.passengers, luggage: row.need.luggage }
     : { modality: row.need.modality, date, time, notes, description: row.need.description, packages: row.need.packages,
         grams: row.need.grams, liters: row.need.liters, commonService: row.need.commonService, dimensions: row.need.dimensions }
   return {
-    ...summarize(row, scope), need, operational: row.operational, revision: row.revision,
+    ...summarize(row, scope, collection), need, operational: row.operational, revision: row.revision,
     freight: row.freight && { id: row.freight.id, cents: row.freight.cents, at: row.freight.event.at, status: row.freight.status,
       ...(scope.kind === 'provider' ? { operationalRevision: row.freight.operational?.revision ?? 0,
         assignments: row.freight.operational?.assignments.map(({ id, professionalId, vehicleId, linkId, reason, date, snapshot, event }) => ({
@@ -95,14 +104,15 @@ function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[]) {
   }
 }
 
-function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], scope: Scope) => T) {
+function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], scope: Scope, collection: FreightRequest[]) => T) {
   try {
     const scope = resolveRequestScope(audience)
     if (!scope) return { kind: 'denied' } as const
     const recipientKey = scope.kind === 'provider' ? providerKey(scope.provider) : null
-    const rows = freightRequestRepository.read().filter((row) => scope.kind === 'client'
+    const collection = freightRequestRepository.read()
+    const rows = collection.filter((row) => scope.kind === 'client'
       ? row.clientId === scope.id : providerKey(row.recipient) === recipientKey)
-    return { kind: 'ready', data: project(rows, scope), contextLabel: scope.kind === 'provider' ? scope.label : undefined } as const
+    return { kind: 'ready', data: project(rows, scope, collection), contextLabel: scope.kind === 'provider' ? scope.label : undefined } as const
   } catch (error) {
     if (error instanceof DivergentFreightRequests) return { kind: 'divergent' } as const
     return error instanceof InvalidFreightRequests ? { kind: 'inconsistent' } as const : { kind: 'unavailable' } as const
@@ -110,17 +120,17 @@ function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], s
 }
 
 function list(audience: RequestAudience, freightOnly = false) {
-  return query(audience, (rows, scope) => rows.filter((row) => !freightOnly || row.freight)
+  return query(audience, (rows, scope, collection) => rows.filter((row) => !freightOnly || row.freight)
     .sort((a, b) => (freightOnly
       ? b.freight!.event.at.localeCompare(a.freight!.event.at) || a.freight!.id.localeCompare(b.freight!.id)
       : b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)))
-    .map((row) => summarize(row, scope)))
+    .map((row) => summarize(row, scope, freightOnly && scope.kind === 'client' ? collection : undefined)))
 }
 
 function detail(audience: RequestAudience, id: string, freightOnly = false) {
-  const result = query(audience, (rows, scope) => {
+  const result = query(audience, (rows, scope, collection) => {
     const row = isRequestIdentity(id) ? rows.find((item) => (freightOnly ? item.freight?.id : item.id) === id) : undefined
-    return row && describe(row, scope, rows)
+    return row && describe(row, scope, rows, freightOnly ? collection : undefined)
   })
   if (result.kind !== 'ready') return result
   return result.data ? { ...result, data: result.data } : { kind: 'notFound' } as const

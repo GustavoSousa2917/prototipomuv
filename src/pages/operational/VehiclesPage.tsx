@@ -1,3 +1,6 @@
+import { impactMessage } from './impactMessage'
+import { readVehicleImpact } from '../../services/vehicles'
+import type { DesignationImpact } from '../../services/designationImpact'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -26,6 +29,7 @@ const modalityLabel: Record<FreightModality, string> = { PESSOA: 'Pessoas', ENCO
 const statuses = { active: 'Ativo', inactive: 'Inativo' } as const
 const date = (value: string) => new Date(value).toLocaleString('pt-BR')
 const errors = {
+  impactChanged: 'O impacto mudou. Confira o novo aviso antes de confirmar.',
   invalid: 'Confira os campos indicados.',
   duplicate: 'Esta placa está indisponível para cadastro.',
   stale: 'O contexto ou o veículo mudou. Reabra o registro para continuar.',
@@ -266,7 +270,7 @@ function VehicleForm({ scope, vehicle, base }: { scope: ActiveProvider; vehicle?
 function VehicleDetails({ scope, vehicle, base, refresh }: {
   scope: ActiveProvider; vehicle: Vehicle; base: string; refresh: () => void
 }) {
-  const [transition, setTransition] = useState<{ status: Vehicle['status']; revision: number }>()
+  const [transition, setTransition] = useState<{ status: Vehicle['status']; revision: number; expectedImpact?: DesignationImpact }>()
   const [notice, setNotice] = useState<{ message: string; error: boolean }>()
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
@@ -281,6 +285,10 @@ function VehicleDetails({ scope, vehicle, base, refresh }: {
     const result = await changeVehicle(scope, { kind: 'status', id: vehicle.id, ...transition })
     pending.current = false
     setBusy(false)
+    if (result.kind === 'impactChanged') {
+      setTransition({ ...transition, expectedImpact: result.impact })
+      return
+    }
     setTransition(undefined)
     setNotice({ message: result.kind === 'saved' ? 'Situação cadastral atualizada.' : errors[result.kind], error: result.kind !== 'saved' })
     refresh()
@@ -302,7 +310,8 @@ function VehicleDetails({ scope, vehicle, base, refresh }: {
       <div className="flex flex-wrap items-center gap-4">
         <Link className={linkStyle} to={base + '/' + vehicle.id + '/editar'}>Editar veículo</Link>
         <Button variant={vehicle.status === 'active' ? 'danger' : 'secondary'}
-          onClick={() => setTransition({ status: vehicle.status === 'active' ? 'inactive' : 'active', revision: vehicle.revision })}>
+          onClick={() => setTransition({ status: vehicle.status === 'active' ? 'inactive' : 'active', revision: vehicle.revision,
+            expectedImpact: vehicle.status === 'active' ? readVehicleImpact(scope, vehicle.id) : undefined })}>
           {statusAction} veículo
         </Button>
       </div>
@@ -332,8 +341,8 @@ function VehicleDetails({ scope, vehicle, base, refresh }: {
         </li>)}
       </ol>}
     </Card>
-    <ConfirmDialog open={!!transition} title={confirmation + ' veículo'} confirmLabel={confirmation}
-      description="O registro, o histórico e a reserva da placa atual serão preservados."
+    <ConfirmDialog announceDescription open={!!transition} title={confirmation + ' veículo'} confirmLabel={confirmation}
+      description={transition?.expectedImpact ? impactMessage(transition.expectedImpact) : "O registro, o histórico e a reserva da placa atual serão preservados."}
       variant={transition?.status === 'inactive' ? 'danger' : 'primary'} loading={busy}
       onClose={() => setTransition(undefined)} onConfirm={() => void apply()} />
   </>

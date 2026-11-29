@@ -227,3 +227,11 @@ conservador por data civil. O controle pode bloquear viagens
 sequenciais no mesmo dia e deixar escapar trajetos entre datas.
 Agenda e disponibilidade real ficam fora do escopo, assim como
 execução, cancelamento e pagamento.
+
+### Etapas 19.5–19.6
+
+Consulta operacional do cliente e do motorista designado no vínculo
+ativo, avaliação atual no prestador e avisos antes de encerramento de
+vínculo e inativação de veículo. A disponibilidade permanece declarada.
+Execução, cancelamento, comunicação proativa, agenda real e pagamento
+continuam fora deste incremento.

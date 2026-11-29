@@ -280,3 +280,11 @@ RN012 e US-011 ampliam a cobertura demonstrativa; RU011 permanece
 parcial. RN013 mantém comunicação proativa pendente em IN-014.
 RF005–RF008 mantêm cobertura anterior. IN-003 e RF016 provisório,
 IN-004, IN-014, IN-017 e RNF003 mantêm a situação vigente.
+
+#### Alertas e consultas operacionais em 19.5–19.6
+
+RF009 amplia a cobertura demonstrativa com avaliação atual da designação
+e avisos de impacto. RN012, RU011 e US-011 incluem as consultas
+operacionais autorizadas, com execução ainda pendente. RN013 inclui a
+visualização de substituições, com comunicação proativa pendente em
+IN-014. Os demais requisitos e pendências de produção mantêm sua situação.

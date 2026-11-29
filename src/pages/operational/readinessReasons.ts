@@ -1,0 +1,28 @@
+import type { Reason } from '../../domain/providerReadiness'
+
+export const readinessReasons: Record<Reason, string> = {
+  registrationMissing: 'Cadastro de negócio ou responsabilidade ausente.',
+  registrationUnavailable: 'Não foi possível verificar o cadastro de negócio.',
+  notIntended: 'Modalidade fora da intenção atual.',
+  intentionUnavailable: 'Não foi possível verificar a intenção.',
+  authorizationNotRequested: 'Autorização não solicitada.',
+  authorizationPending: 'Autorização pendente.',
+  authorizationRejected: 'Autorização rejeitada.',
+  authorizationUnavailable: 'Não foi possível verificar a autorização.',
+  regionMissing: 'Nenhum município cadastrado nesta modalidade.',
+  regionsUnavailable: 'Não foi possível verificar as regiões.',
+  licenseMissing: 'Habilitação ausente.',
+  licenseExpired: 'Habilitação vencida.',
+  professionalUnavailable: 'Dados profissionais indisponíveis ou inconsistentes.',
+  linkMissing: 'Nenhum vínculo ativo nesta organização.',
+  linksUnavailable: 'Não foi possível verificar os vínculos.',
+  verificationMissing: 'Verificação aprovada ausente.',
+  verificationRejected: 'Última verificação rejeitada.',
+  verificationUnavailable: 'Não foi possível consultar as verificações.',
+  professionalDivergence: 'Habilitação atual divergente do retrato aprovado.',
+  noSufficientProfessional: 'Nenhum profissional confirmou todos os critérios cadastrais.',
+  vehicleMissing: 'Veículo correspondente ausente.',
+  vehiclesUnavailable: 'Não foi possível verificar a frota.',
+  tariffMissing: 'Tarifa correspondente ausente.',
+  tariffsUnavailable: 'Não foi possível verificar as tarifas.',
+}

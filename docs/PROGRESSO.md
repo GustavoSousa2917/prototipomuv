@@ -2340,3 +2340,48 @@ Prontidão. O formulário operacional e suas dependências ampliam os módulos
 carregados sob demanda. O controle por data civil e a declaração do responsável
 continuam demonstrativos. A sessão é compartilhada, os contextos são por aba,
 o fallback de mutação é local e as abas antigas devem ser recarregadas.
+
+## Etapas 19.5–19.6 — Alertas e consultas operacionais
+
+As etapas 19.1–19.4 estão sincronizadas em
+`2d49528df43a8fa9c14541c2b2f8916df0674da9`. A DEC-055 permanece intacta.
+A avaliação do par vigente é derivada em leitura e independe de tarifa.
+Alertas preservam PRONTO_INICIO, conflitos, valor, revisões e retratos.
+A inativação de veículo e o encerramento de vínculo conferem o impacto
+antes e durante a confirmação, com reconfirmação quando o aviso muda.
+
+O cliente consulta identificação atual e datas das substituições.
+O motorista consulta apenas os fretes da designação vigente e do
+vínculo ativo exato, por lista e detalhe com retorno após login e
+seleção explícita de contexto. A projeção do motorista exclui valores,
+negociação, histórico de outras designações e justificativas privadas.
+O prestador dispõe das condições atuais e dos caminhos de regularização.
+
+Os executores Chromium principal e complementar fecharam o navegador
+e saíram com código zero. Foram testados pela interface os alertas,
+o fluxo de inativação e reativação, os encerramentos pelo responsável
+e pelo motorista, a identificação para o cliente e as consultas e
+guardas do motorista. As checagens de contrato e fixtures controladas
+cobriram CNH, divergência de verificação, capacidade, incompatibilidade,
+autorização, cobertura, responsabilidade, coleção inconsistente,
+reconfirmação de impacto, privacidade e idempotência. Participantes
+distintos alternaram sessão. Consultas instrumentadas compararam
+integralmente LocalStorage e SessionStorage. Os cenários de alteração
+cadastral foram conferidos contra o conteúdo comercial original.
+
+As tentativas preliminares evidenciaram ambiente de navegador e Vite
+isolados, navegação concorrente do roteiro e massa de PBT que classificava
+o caso como inconclusivo. O roteiro final distingue a faixa excepcional
+de PBT de uma incompatibilidade demonstrável.
+
+Cinco estados foram medidos nas seis resoluções do projeto, com
+30 capturas. A inspeção visual direta foi amostral em 320 × 568,
+390 × 844 e 1440 × 900. Os registros estão fora do Git no diretório
+`/workspaces/muv-test-tools/screenshots/etapa-19.5-19.6/`.
+
+Build e lint passaram. O bundle permanece sob demanda. Em kB, entrada
+470,48, jornada 24,57, consulta 36,52, motorista 2,99, atualização e
+consultas compartilhadas 10,76, resumo compartilhado 1,75, repositório
+comercial compartilhado 17,50, coleta 2,61 e domínio de Prontidão 0,84.
+A redistribuição dos módulos alterou a composição dos chunks compartilhados.
+IN-014, início efetivo e validação integrada em 19.7 permanecem pendentes.

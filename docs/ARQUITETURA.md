@@ -1159,3 +1159,16 @@ avaliação restringe os fatos ao vínculo e veículo concretos e
 reutiliza DEC-050 a DEC-052 sem tarifa. Reautorização, verificação de
 conflito e publicação usam um Web Lock, com fallback por aba. A
 recuperação consulta a operação e mantém o histórico sem novas escritas.
+
+### Consultas operacionais em 19.5–19.6
+
+A avaliação atual do par usa a mesma política da confirmação e consulta
+as fontes cadastrais sem tarifa. O resultado e a identificação atual
+são derivados em leitura. Revisões, estados, eventos e retratos
+permanecem os publicados. Cliente e motorista recebem projeções
+distintas da consulta de gestão. Eventos de armazenamento, foco,
+visibilidade e a virada do dia civil renovam as consultas.
+Encerrar vínculo e inativar veículo reavaliam o impacto dentro do
+lock existente. Se o aviso mudar, a interface solicita confirmação
+atualizada. Impacto confirmado ou inconclusivo permite prosseguir
+com a alteração cadastral sem escrever na coleção de fretes.

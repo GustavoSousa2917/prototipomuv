@@ -284,3 +284,12 @@ revalida o par e os conflitos e publica Pronto para iniciar. A
 substituição em Pronto para iniciar registra a justificativa e o novo
 par com nova declaração, preservando o retrato anterior. O valor,
 a resposta e as condições contratadas permanecem intactos.
+
+### Revisão operacional e alterações cadastrais
+
+Mudanças cadastrais atualizam a avaliação atual, preservando a
+designação, o conflito, o estado e o histórico. O prestador consulta
+as condições e pode regularizar o cadastro ou substituir o par pela
+ação existente. Cliente e motorista recebem alertas proporcionais ao
+escopo. Na substituição, o acesso do motorista acompanha a designação
+vigente. No encerramento, o acesso pelo vínculo cessa.

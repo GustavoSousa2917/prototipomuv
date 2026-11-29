@@ -1,3 +1,6 @@
+import { impactMessage } from './impactMessage'
+import { readDriverLinkImpact } from '../../services/driverVerification'
+import type { DesignationImpact } from '../../services/designationImpact'
 import { useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Alert from '../../components/feedback/Alert'
@@ -60,7 +63,7 @@ function DriverLinkPanel({ actor, detail }: { actor: DriverLinkActor; detail: Dr
   const { refreshSession } = useAuth()
   const navigate = useNavigate()
   const reasonId = useId()
-  const [dialog, setDialog] = useState<{ action: Action; revision: string; evidence: DriverEvidence }>()
+  const [dialog, setDialog] = useState<{ action: Action; revision: string; evidence: DriverEvidence; impact?: DesignationImpact }>()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ text: string; error: boolean }>()
@@ -74,17 +77,21 @@ function DriverLinkPanel({ actor, detail }: { actor: DriverLinkActor; detail: Dr
   function show(action: Action) {
     if (!active) return
     setReason('')
-    setDialog({ action, revision: active.revision, evidence: active.evidence })
+    setDialog({ action, revision: active.revision, evidence: active.evidence, impact: action === 'end' ? readDriverLinkImpact(actor, detail.id) : undefined })
   }
 
   async function submit() {
     if (!dialog || pending.current) return
     setBusy(true)
     pending.current = true
-    const result = dialog.action === 'end' ? await endDriverLink(actor, detail.id, reason)
+    const result = dialog.action === 'end' ? await endDriverLink(actor, detail.id, reason, dialog.impact)
       : actor.kind === 'organization' ? await recordDriverVerification(actor, detail.id, dialog.action, dialog.revision, reason) : 'denied'
     setBusy(false)
     pending.current = false
+    if (typeof result === 'object') {
+      setDialog({ ...dialog, impact: result.impact })
+      return
+    }
     setDialog(undefined)
     if (result === 'saved' && dialog.action === 'end' && actor.kind === 'driver' && actor.activeContext) {
       navigate(driverOwnLinksRoute, { replace: true })
@@ -148,6 +155,7 @@ function DriverLinkPanel({ actor, detail }: { actor: DriverLinkActor; detail: Dr
           disabled={dialog?.action !== 'approved' && !reason.trim()} loading={busy}>Confirmar</Button>
       </>}>
       <div className="space-y-3 [overflow-wrap:anywhere]">
+        {dialog?.impact && <p role="status">{impactMessage(dialog.impact)}</p>}
         {dialog && dialog.action !== 'end' && <Evidence evidence={dialog.evidence} />}
         {dialog && dialog.action !== 'approved' && <Textarea id={reasonId} label="Justificativa" required
           value={reason} onChange={(event) => setReason(event.target.value)} readOnly={busy} />}

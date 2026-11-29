@@ -1,3 +1,6 @@
+import { useFreightRefresh } from './useFreightRefresh'
+import OperationalResources from './OperationalResources'
+import { vehicleRoutes, serviceRegionRoutes, driverProfessionalRoute, environmentRoutes } from '../../constants/environmentRoutes'
 import FreightAssignmentPanel from './FreightAssignmentPanel'
 import type { AssignmentOperation } from '../../services/freightAssignments'
 import { useEffect, useReducer, useRef, useState } from 'react'
@@ -16,7 +19,7 @@ import { contextKey } from '../../domain/accountAccess'
 import { formatTariffAmount } from '../../domain/tariff'
 import { vehicleTypes } from '../../domain/vehicle'
 import { listClientFreightRequests, listProviderFreightRequests, readClientFreightRequest,
-  readProviderFreightRequest, requestQueryStorageKeys } from '../../services/freightRequestQueries'
+  readProviderFreightRequest } from '../../services/freightRequestQueries'
 import type { FreightRequestDetail, FreightRequestListItem, RequestAudience } from '../../services/freightRequestQueries'
 import { Detail, FreightNeedSummary } from './FreightNeedSummary'
 
@@ -132,26 +135,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
     heading.current?.focus()
   }, [audience, detailId, freightOnly, result.kind, activeKey, user?.id])
 
-  useEffect(() => {
-    function storageChanged(event: StorageEvent) {
-      if (event.storageArea === sessionStorage || event.key === null || requestQueryStorageKeys.has(event.key)) refresh()
-    }
-    function visible() {
-      if (document.visibilityState === 'visible') refresh()
-    }
-    window.addEventListener('storage', storageChanged)
-    window.addEventListener('focus', refresh)
-    window.addEventListener('pageshow', refresh)
-    document.addEventListener('visibilitychange', visible)
-    // Repeat the initial read after subscribing to cover a publication during mounting.
-    queueMicrotask(refresh)
-    return () => {
-      window.removeEventListener('storage', storageChanged)
-      window.removeEventListener('focus', refresh)
-      window.removeEventListener('pageshow', refresh)
-      document.removeEventListener('visibilitychange', visible)
-    }
-  }, [])
+  useFreightRefresh(refresh)
 
   const title = freightOnly ? detailId ? 'Detalhe do frete' : isClient ? 'Meus fretes' : 'Fretes contratados'
     : detailId ? 'Detalhe da solicitação' : isClient ? 'Minhas solicitações' : 'Solicitações recebidas'
@@ -181,6 +165,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
                 <Detail label="Contratado em"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
                 <Detail label="Valor contratado">{currency(item.freight.cents)}</Detail>
               </dl>}
+              {freightOnly && isClient && item.resource && <OperationalResources resource={item.resource} />}
               <Link className={linkStyle} to={listPath + '/' + (freightOnly ? item.freight?.id : item.id)}
                 aria-label={freightOnly ? `Ver frete ${item.freight?.id}` : `Ver solicitação ${item.id}`}>
                 {freightOnly ? 'Ver frete' : 'Ver solicitação'}
@@ -191,6 +176,17 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
       </> : <>
         <p role="status">{freightOnly ? 'Frete ' + result.data.freight?.id : 'Solicitação ' + result.data.id}</p>
         <RequestDetail item={result.data} />
+        {freightOnly && result.data.resource && <Card className="space-y-2">
+          <h2 className="font-semibold">Identificação dos recursos</h2>
+          <OperationalResources resource={result.data.resource} provider={!isClient} />
+          {audience !== 'client' && <div className="flex flex-wrap gap-3">
+            <Link className={linkStyle} to={vehicleRoutes[audience]}>Gerenciar veículos</Link>
+            <Link className={linkStyle} to={serviceRegionRoutes[audience]}>Regiões de atendimento</Link>
+            {audience !== 'autonomous' && <Link className={linkStyle} to={environmentRoutes[audience] + '/motoristas'}>Gerenciar motoristas</Link>}
+            {audience === 'autonomous' && <Link className={linkStyle} to={driverProfessionalRoute}>Perfil profissional</Link>}
+            <Link className={linkStyle} to={environmentRoutes[audience] + '/autorizacoes'}>Autorizações</Link>
+          </div>}
+        </Card>}
         {freightOnly && audience !== 'client' && result.data.freight &&
           <FreightAssignmentPanel key={assignmentKey} audience={audience} freight={result.data.freight} refresh={refresh}
             pending={pendingAssignments[assignmentKey]}

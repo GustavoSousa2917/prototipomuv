@@ -1,3 +1,5 @@
+import { designationImpact } from './designationImpact'
+import type { DesignationImpact } from './designationImpact'
 import { providerKey } from '../domain/providerReference'
 import { validateVehicleDraft } from '../domain/vehicle'
 import type { Vehicle, VehicleDraft, VehicleStatus } from '../domain/vehicle'
@@ -22,10 +24,16 @@ export function readVehicles() {
   }
 }
 
+export function readVehicleImpact(expected: ExpectedScope, id: string): DesignationImpact {
+  const result = readVehicles()
+  return result.kind === 'ready' && matchesScope(result.scope, expected) && result.vehicles.some((row) => row.id === id)
+    ? designationImpact(result.scope.provider, 'vehicleId', id) : 'unknown'
+}
+
 type VehicleChange =
   | { kind: 'create'; draft: VehicleDraft }
   | { kind: 'edit'; id: string; revision: number; draft: VehicleDraft; confirmedPlate?: string }
-  | { kind: 'status'; id: string; revision: number; status: VehicleStatus }
+  | { kind: 'status'; id: string; revision: number; status: VehicleStatus; expectedImpact?: DesignationImpact }
 
 export async function changeVehicle(expected: ExpectedScope, change: VehicleChange) {
   try {
@@ -46,6 +54,10 @@ export async function changeVehicle(expected: ExpectedScope, change: VehicleChan
       let next: Vehicle
       if (change.kind === 'status') {
         if (!previous || previous.status === change.status) return { kind: 'stale' } as const
+        if (change.status === 'inactive' && change.expectedImpact !== undefined) {
+          const impact = designationImpact(scope.provider, 'vehicleId', previous.id)
+          if (impact !== change.expectedImpact) return { kind: 'impactChanged', impact } as const
+        }
         next = {
           ...previous, status: change.status, updated, revision: previous.revision + 1,
           history: [...previous.history, { ...updated, kind: change.status === 'active' ? 'reactivated' : 'deactivated' }],

@@ -25,6 +25,8 @@ export const contractedFreightRoutes = {
   cooperative: environmentRoutes.cooperative + '/fretes',
 } as const
 
+export const driverFreightRoute = environmentRoutes.linkedDriver + '/fretes'
+
 const clientRoutes = ['', '/solicitar-frete', '/prestadores', '/solicitacoes', '/fretes', '/historico', '/notificacoes', '/conta', '/seja-prestador']
   .map((suffix) => environmentRoutes.client + suffix)
 export const accountRoute = '/conta'
@@ -62,6 +64,7 @@ export const adminAuthorizationRoute = environmentRoutes.admin + '/autorizacoes'
 
 const protectedPaths = [
   adminAuthorizationRoute + '/:id',
+  driverFreightRoute + '/:freteId',
   ...Object.values(serviceRegionRoutes),
   ...Object.values(contractedFreightRoutes).map((base) => base + '/:freteId'),
   ...Object.values(freightRequestRoutes).map((base) => base + '/:solicitacaoId'),

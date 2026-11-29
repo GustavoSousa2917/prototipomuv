@@ -1,18 +1,13 @@
-import { isCnhCurrent } from '../domain/driverProfessional'
-import { evaluateSpecificFreight, fitsFreightNeed } from '../domain/freightNeed'
+import { evaluateAssignment, resources } from './assignmentEvaluation'
 import { assignmentChanges, isRequestIdentity } from '../domain/freightRequest'
-import type { AssignmentSnapshot, FreightAssignment, FreightRequest, ResourcePair } from '../domain/freightRequest'
+import type { FreightAssignment, ResourcePair } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import type { ProviderReference } from '../domain/providerReference'
-import { known } from '../domain/providerReadiness'
-import { DivergentFreightRequests, InvalidFreightRequests, freightRequestRepository, hasFreightConflict, requestIdentities } from '../repositories/freightRequestRepository'
-import { readAccountNames } from '../repositories/userRepository'
+import { DivergentFreightRequests, InvalidFreightRequests, freightRequestRepository, requestIdentities } from '../repositories/freightRequestRepository'
 import { withAuthMutation } from './authMutation'
 import { resolveRequestScope } from './freightRequestQueries'
-import { collectReadiness, readProviderFacts } from './providerFacts'
 
 type Audience = ProviderReference['kind']
-type ProviderScope = Extract<ReturnType<typeof resolveRequestScope>, { kind: 'provider' }>
 export type AssignmentOperation = ResourcePair & {
   id: string; freightId: string; revision: number; previousId: string | null; available: boolean; reason: string
 }
@@ -31,32 +26,6 @@ function readAuthorized(audience: Audience, freightId: string) {
   return { kind: 'ready', scope, rows, row, freight: row.freight } as const
 }
 
-function resources(scope: ProviderScope, row: FreightRequest) {
-  const facts = readProviderFacts(false)
-  const key = providerKey(scope.provider)
-  if (facts.professionals.kind !== 'known' || facts.vehicles.kind !== 'known') return null
-  const { byAccount, registrations } = facts.professionals.value
-  const names = readAccountNames()
-  const vehicles = (facts.vehicles.value.get(key) ?? [])
-    .filter((vehicle) => vehicle.type === row.category && fitsFreightNeed(row.need, vehicle))
-  const drivers: { professionalId: string; linkId: string | null; name: string }[] = []
-  if (scope.provider.kind === 'autonomous') {
-    const current = byAccount.get(scope.userId)
-    const registration = registrations.get(scope.provider.providerId)
-    if (current && registration?.professionalId === current.id && row.freight?.autonomousResponsibleId === scope.userId) {
-      drivers.push({ professionalId: current.id, linkId: null, name: scope.label })
-    }
-  } else {
-    if (facts.activeLinks.kind !== 'known') return null
-    for (const link of facts.activeLinks.value.get(key) ?? []) {
-      const profile = byAccount.get(link.acceptedBy)
-      const name = names.get(link.acceptedBy)
-      if (profile?.id === link.professionalId && name) drivers.push({ professionalId: profile.id, linkId: link.id, name })
-    }
-  }
-  return { facts, drivers, vehicles }
-}
-
 export function listAssignmentOptions(audience: Audience, freightId: string) {
   try {
     const current = readAuthorized(audience, freightId)
@@ -71,34 +40,10 @@ export function listAssignmentOptions(audience: Audience, freightId: string) {
 }
 
 type Current = Extract<ReturnType<typeof readAuthorized>, { kind: 'ready' }>
-function evaluate(current: Current, pair: ResourcePair, date: Date) {
-  const { scope, row, freight, rows } = current
-  if (!isCnhCurrent(row.need.date, date)) return { kind: 'ineligible' } as const
-  const options = resources(scope, row)
-  if (!options) return { kind: 'inconclusive' } as const
-  const driver = options.drivers.find((item) => item.professionalId === pair.professionalId && item.linkId === pair.linkId)
-  const vehicle = options.vehicles.find((item) => item.id === pair.vehicleId)
-  if (!driver || !vehicle) return { kind: 'ineligible' } as const
-  const { facts, regions } = collectReadiness(scope, options.facts, pair.linkId ?? undefined)
-  const category = evaluateSpecificFreight(row.need, {
-    originMunicipality: row.origin.municipalityCode, destinationMunicipality: row.destination.municipalityCode,
-  }, facts, regions, known([vehicle]), date, false).find((item) => item.type === row.category)
-  if (category?.state === 'inconclusive') return { kind: 'inconclusive' } as const
-  if (category?.state !== 'satisfied') return { kind: 'ineligible' } as const
-  if (hasFreightConflict(rows, freight.id, row.need.date, pair)) return { kind: 'conflict' } as const
-  const verification = pair.linkId && options.facts.decisions.kind === 'known' ? options.facts.decisions.value.get(pair.linkId) : null
-  const capacity = row.modality === 'PESSOA' && vehicle.passengers ? { passengers: vehicle.passengers.count }
-    : row.modality === 'ENCOMENDA' && vehicle.cargo ? { grams: vehicle.cargo.grams, liters: vehicle.cargo.liters } : null
-  if (!capacity || (pair.linkId && !verification)) return { kind: 'inconclusive' } as const
-  const snapshot: AssignmentSnapshot = { driverName: driver.name, plate: vehicle.plate, vehicleName: vehicle.brand + ' ' + vehicle.model,
-    color: vehicle.color, modality: row.modality, category: row.category, capacity, verificationId: verification?.id ?? null }
-  return { kind: 'eligible', snapshot } as const
-}
-
 export function assessFreightAssignment(audience: Audience, freightId: string, pair: ResourcePair) {
   try {
     const current = readAuthorized(audience, freightId)
-    return current.kind === 'ready' ? evaluate(current, pair, new Date()) : current
+    return current.kind === 'ready' ? evaluateAssignment(current, pair, new Date()) : current
   } catch (error) {
     return failure(error)
   }
@@ -161,7 +106,7 @@ export async function confirmFreightAssignment(audience: Audience, operation: As
         if (!input.reason || input.reason.length > 500) return { kind: 'invalidReason' } as const
       } else if (input.reason) return { kind: 'invalidReason' } as const
       const now = new Date()
-      const evaluation = evaluate(current, input, now)
+      const evaluation = evaluateAssignment(current, input, now)
       if (evaluation.kind !== 'eligible') return { kind: evaluation.kind } as const
       const assignment: FreightAssignment = {
         id: crypto.randomUUID(), operationId: input.id, freightId: input.freightId,

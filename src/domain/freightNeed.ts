@@ -104,9 +104,10 @@ export function evaluateSpecificFreight(
     requireTariff,
     vehicleFits: (vehicle) => fitsFreightNeed(need, vehicle),
     driverFits: (driver) => !driver.details || !isCalendarDate(driver.details.cnhExpiresAt) || driver.details.cnhExpiresAt >= need.date,
-  })
-  return assessment.modalities[0].categories.map((category) => ({
+  }).modalities[0]
+  return assessment.categories.map((category) => ({
     type: category.type,
+    reasons: assessment.reasons, compatibilityReasons: category.compatibility.reasons,
     state: category.combinedMet ? 'satisfied' as const
       : category.state === 'conditionsPending' || category.state === 'notIntended' || category.compatibility.state === 'notMet'
         ? 'excluded' as const : 'inconclusive' as const,

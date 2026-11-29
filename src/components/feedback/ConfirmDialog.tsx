@@ -13,6 +13,7 @@ type ConfirmDialogProps = {
 
   title: string
   description: string
+  announceDescription?: boolean
 
   confirmLabel?: string
   cancelLabel?: string
@@ -27,6 +28,7 @@ export default function ConfirmDialog({
   onConfirm,
   title,
   description,
+  announceDescription,
   confirmLabel = 'Confirmar',
   cancelLabel = 'Voltar',
   variant = 'primary',
@@ -44,6 +46,7 @@ export default function ConfirmDialog({
       onClose={onClose}
       title={title}
       description={description}
+      announceDescription={announceDescription}
       size="sm"
       closeDisabled={loading}
 

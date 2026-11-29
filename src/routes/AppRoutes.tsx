@@ -48,6 +48,7 @@ const DriverProfessionalPage = lazy(() => import('../pages/auth/DriverProfession
 const ProviderAuthorizationsPage = lazy(() => import('../pages/operational/ProviderAuthorizationsPage'))
 const AdminAuthorizationsPage = lazy(() => import('../pages/operational/AdminAuthorizationsPage'))
 const AdminAuthorizationDetailPage = lazy(() => import('../pages/operational/AdminAuthorizationDetailPage'))
+const DriverFreightsPage = lazy(() => import('../pages/client/DriverFreightsPage'))
 const FreightRequestsPage = lazy(() => import('../pages/client/FreightRequestsPage'))
 const ProviderSearchPage = lazy(() => import('../pages/client/ProviderSearchPage'))
 const ProviderReadinessPage = lazy(() => import('../pages/operational/ProviderReadinessPage'))
@@ -308,6 +309,10 @@ export default function AppRoutes() {
               <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} freightOnly /></Suspense>
             } />}
 
+          {config.capability === 'accessLinkedDriver' && <Route path="fretes/:freteId" element={
+            <Suspense fallback={<Loading />}><DriverFreightsPage /></Suspense>
+          } />}
+
           {config.profile === 'admin' && <Route path="autorizacoes/:id" element={
             <Suspense fallback={<Loading message="Carregando tentativa..." />}><AdminAuthorizationDetailPage /></Suspense>
           } />}
@@ -320,6 +325,10 @@ export default function AppRoutes() {
                 areaLabel={config.areaLabel}
               />
             )
+
+            if (page.path === 'fretes' && config.capability === 'accessLinkedDriver') {
+              element = <Suspense fallback={<Loading />}><DriverFreightsPage /></Suspense>
+            }
 
             if (page.path === 'fretes' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
               element = <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} freightOnly /></Suspense>
