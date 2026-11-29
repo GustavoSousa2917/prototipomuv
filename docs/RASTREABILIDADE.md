@@ -260,3 +260,14 @@ as coberturas anteriores. RF009, RNF003 e a cobertura operacional
 integral de RN012 e US-011 seguem posteriores. IN-003 mantém
 RF016 provisório; IN-004 está aberto, IN-014 pendente e IN-017 parcial.
 O encerramento integrado permanece previsto para 18.7.
+
+#### Encerramento integrado 18.7
+
+P18-01 a P18-11 têm cobertura demonstrativa. RF007 abrange resposta
+direcionada e RF008 abrange decisão e criação única do frete, conforme
+DEC-038 e DEC-054. RF005 e RF006 mantêm cobertura demonstrativa.
+RF002 e RF003 permanecem parciais e RF004 conserva cobertura cadastral
+demonstrativa. RF009 e RNF003 continuam pendentes. RN012 e US-011
+mantêm cobertura operacional parcial. IN-003 preserva RF016 provisório;
+IN-004 segue aberto, IN-014 pendente e IN-017 parcial.
+O encerramento refere-se ao recorte demonstrativo do protótipo.

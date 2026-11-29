@@ -327,3 +327,14 @@ permanece pendente e IN-017 parcial.
 Reservar 18.7 para validação integrada. A gestão operacional do
 frete, a designação e a execução continuam posteriores. Compatibilidade
 de abas antigas requer recarga antes de operar com os novos estados.
+
+### Após a validação integrada 18.7
+
+A próxima atividade é **Diagnóstico da Etapa 19 — Gestão operacional dos fretes**.
+Avaliar designação de motorista e veículo, particularidades do
+autônomo, escolha de recursos por empresa e cooperativa, revalidação
+de capacidade e compatibilidade, disponibilidade, conflitos de agenda,
+substituição, estados operacionais, autorizações do motorista vinculado,
+histórico de designações e divisão futura de cancelamento e execução.
+O diagnóstico deverá considerar DEC-022, DEC-025, DEC-050, DEC-051,
+RN012, RU011, RF009 e US-011. Essas definições permanecem em aberto.

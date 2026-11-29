@@ -202,3 +202,18 @@ nova pesquisa, referenciando a última tentativa da mesma necessidade.
 A confirmação cria um frete demonstrativo em Aguardando designação,
 consultável pelo cliente e pelo destinatário. Gestão de recursos,
 execução, cancelamento de frete e pagamento permanecem fora deste bloco.
+
+### Encerramento demonstrativo da Etapa 18
+
+O ciclo comercial da DEC-038 e da DEC-054 vai do envio direcionado
+à resposta, decisão e consulta autorizada. A contratação publica
+um frete em Aguardando designação e conserva o retrato histórico.
+
+Distâncias são simuladas, disponibilidade não é verificada e
+acomodação física depende de confirmação. A segurança é demonstrativa.
+As abas do mesmo armazenamento compartilham sessão e mantêm contexto
+independente. Web Locks coordena abas cooperantes, com fallback local
+à aba. LocalStorage não oferece transação global. Feche ou recarregue
+abas antigas antes de operar com os novos estados. Identidades
+independentes podem representar necessidades semelhantes.
+Reserva, designação, execução, cancelamento e pagamento ficam fora.

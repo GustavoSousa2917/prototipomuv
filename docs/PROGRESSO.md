@@ -2221,3 +2221,68 @@ compartilhado em 26,78 kB. Coleta e Prontidão ficaram em 11,66 kB.
 O aumento concentra a validação do agregado e a interface de
 decisão e consulta. As páginas continuam carregadas sob demanda.
 A validação integrada do fechamento permanece em 18.7.
+
+## Etapa 18.7 — Validação integrada e encerramento demonstrativo
+
+O incremento 18.4–18.6 estava sincronizado em
+`f6a0cdb81ea1a0f55c07fe568cdaba1231b85940`. A auditoria de P18-01
+a P18-11 confirmou os estados e revisões comerciais, a resposta
+imutável, a decisão explícita do cliente e a publicação conjunta da
+contratação. A confirmação mantém o valor da resposta e cria um único
+frete em Aguardando designação. A revisão também confirmou a verificação
+da última tentativa, o encadeamento linear, a ausência de reabertura de
+estados terminais e a autorização pelo destinatário exato ou cliente
+titular em consultas sem escrita.
+
+| Jornada Chromium | Evidência executada em 18.7 |
+|---|---|
+| A | Pesquisa, envio, concordância, confirmação, lista e detalhe pelas duas partes, recarga e nova autenticação. A estimativa e a concordância permaneceram preservadas. |
+| B | Contraproposta superior para Pessoas e inferior para Encomendas, com autônomo, empresa e cooperativa. Os centavos e justificativas foram preservados. Uma fonte tarifária inválida ou inativa não impediu contratar o valor da resposta. |
+| C | Recusa de prestador e cliente, encerramento antes e depois da resposta, reutilização sem gravação, novo destinatário após recusa e mesmo destinatário após encerramento. A revisão obsoleta e a tentativa após contratação foram bloqueadas. |
+| D | Perdas de cobertura territorial, autorização administrativa, intenção, frota e vigência de CNH, autorização por responsabilidade, autocontratação superveniente e data passada. A fonte operacional inconclusiva impediu confirmação. A perda de prontidão manteve permitido o encerramento autorizado e a consulta histórica. |
+| E | Disputas reais de respostas incompatíveis e de decisões do cliente em abas cooperantes, dupla confirmação idempotente e duas tentativas simultâneas. Checagens de troca de sessão e contexto no lock, duplo clique, revisão obsoleta e ID com conteúdo conflitante. |
+| F | Consulta de v1 sem migração, primeira mutação com publicação de v2, registros v2 anteriores, divergência posterior de v1, coleção inválida, falha de escrita e resultado indeterminado. Recuperação do mesmo frete e replays de envio e resposta preservaram os registros. |
+
+Os cinco executores Chromium fecharam o navegador e saíram com código
+zero. Os scripts da etapa anterior serviram de base para novas execuções.
+O encerramento com revisão anterior à resposta foi exercitado com
+alternância de sessão. As disputas entre abas com Web Locks usaram a
+mesma sessão. Participantes diferentes alternaram sessão explicitamente.
+Fixtures de responsabilidade, autorização, intenção, frota e escrita
+foram alterações controladas das fontes. Não houve transferência de
+chaves entre perfis isolados.
+
+A instrumentação registrou uma única escrita em
+`muv.freightRequests.v2` na contratação. As comparações de
+LocalStorage e SessionStorage cobriram consulta, recarga, abertura da
+nova tentativa, impedimentos e recuperação, sem gravações indevidas
+nos cenários medidos. A consulta reagiu a resposta em outra aba e
+a perda de responsabilidade retirou conteúdo obsoleto. A reconsulta
+por foco e visibilidade foi auditada, com exercício de retorno à aba.
+A regressão dirigida cobriu o cálculo da DEC-049, Prontidão privada,
+tarifa inativa bloqueando novo envio, revalidação sem tarifa e
+independência da consulta histórica.
+
+Foram medidos oito estados em seis resoluções, sem rolagem horizontal
+indevida. Verificaram-se teclado, foco visível, primeiro erro da
+contraproposta, retorno de foco, links e mensagens de estado.
+A inspeção visual direta foi amostral na contraproposta em
+1440 × 900 e no detalhe do frete em 320 × 568, complementada pelas
+evidências anteriores. As 48 capturas e os logs, com os códigos de
+saída, estão em `/workspaces/muv-test-tools/screenshots/etapa-18.7/`.
+
+Foram reaproveitadas as evidências anteriores de compatibilidade do
+mesmo par e as inspeções visuais de 18.1–18.6. As 48 capturas de
+18.1–18.3 estavam disponíveis, com a indisponibilidade anterior dos
+logs temporários preservada. Os três logs externos de 18.4–18.6
+foram conferidos diretamente. Permanecem os registros históricos
+da fixture de retrato migrado, do seletor textual ambíguo e de SIGTERM.
+
+Build e lint passaram. Bundle em kB com 469,48 na entrada,
+24,53 na jornada, 27,71 na consulta, 26,78 no compartilhado e
+11,66 em Coleta e Prontidão, com carregamento sob demanda e sem
+provisionamento privilegiado. Não foi reproduzido defeito funcional.
+Código, decisões, fontes oficiais e formatos permanecem intactos.
+
+A Etapa 18 está encerrada no escopo demonstrativo. A próxima atividade
+é o Diagnóstico da Etapa 19 — Gestão operacional dos fretes.
