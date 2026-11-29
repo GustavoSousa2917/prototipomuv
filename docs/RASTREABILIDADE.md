@@ -334,3 +334,18 @@ RN013 e RF013 ainda dependem de comunicação proativa em IN-014.
 - RF015, DEC-034, T37–T38 e A22. Guarda e devolução de objetos com foto
   local, veículo, autoria, data e vínculo facultativo com frete.
 - RF013 e IN-014 permanecem para a Etapa 22.
+
+#### Etapa 22 — Comunicação, histórico e painéis
+
+- RF013, US-004, RU004, RN013, DEC-031 e T16. Notificações internas
+  derivadas dos registros autorizados, com contador, painel rápido,
+  página, leitura individual e coletiva e links protegidos.
+- IN-014, RF002 e RF003. A cobertura demonstrativa inclui decisões de
+  autorização, convites, aceite, recusa, encerramento de vínculo e
+  verificações. Permanecem as adaptações cadastrais aprovadas.
+- RF014, RN017, RU006, US-014, DEC-032 e T17. Histórico filtrável por
+  modalidade, situação, data do registro e texto. Contrato original e
+  condições aceitas aparecem em registros distintos. A linha do tempo
+  permanece no detalhe operacional.
+- DEC-036.2 e DEC-058. Painéis contam registros autorizados de cliente,
+  prestadores, motorista vinculado e administração.

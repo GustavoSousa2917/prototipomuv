@@ -1,5 +1,6 @@
+import { contractedFreightRoutes, freightRequestRoutes } from '../constants/environmentRoutes'
 import { lostPropertyStorageKey } from '../repositories/lostPropertyRepository'
-import { currentTerms } from '../domain/freightAftercare'
+import { currentTerms, termsAt } from '../domain/freightAftercare'
 import { freightTimeline, operationalFreightProjection } from './operationalFreightQueries'
 import { driverLinkStorageKey } from '../repositories/driverLinkRepository'
 import { driverVerificationStorageKey } from '../repositories/driverVerificationRepository'
@@ -7,7 +8,7 @@ import { providerAuthorizationStorageKey } from '../repositories/providerAuthori
 import { serviceRegionStorageKey } from '../repositories/serviceRegionRepository'
 import { vehicleStorageKey } from '../repositories/vehicleRepository'
 import { contextKey, isAccessAssignment, resolveContexts } from '../domain/accountAccess'
-import { freightExecutionSummary, isRequestIdentity, latestAttempt, retryableStatuses } from '../domain/freightRequest'
+import { freightEventLabels, freightExecutionSummary, freightOperationalStatusLabels, freightRequestStatusLabels, responseLabels, isRequestIdentity, latestAttempt, retryableStatuses } from '../domain/freightRequest'
 import type { FreightRequest, RequestPoint } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import type { ProviderReference } from '../domain/providerReference'
@@ -159,3 +160,46 @@ export type FreightRequestDetail = ReturnType<typeof describe>
 
 export const listContractedFreights = (audience: RequestAudience) => list(audience, true)
 export const readContractedFreight = (audience: RequestAudience, id: string) => detail(audience, id, true)
+
+type HistoryRecord = {
+  id: string; title: string; status: string; at: string; date: string; time: string; cents: number | null
+  to: string; route: string; counterpart: string; modality: FreightRequest['modality']
+}
+
+export function queryFreightHistory(audience: RequestAudience) {
+  return query(audience, (rows) => rows.flatMap((row) => {
+    const freight = row.freight
+    const requestTo = freightRequestRoutes[audience] + '/' + row.id
+    const route = row.origin.label + ' → ' + row.destination.label
+    const counterpart = audience === 'client' ? row.recipientName : row.clientName
+    const base = { modality: row.modality, route, counterpart }
+    const records: HistoryRecord[] = [{
+      ...base, id: row.initialEvent.id, title: 'Solicitação enviada',
+      status: freightRequestStatusLabels[row.status], at: row.initialEvent.at,
+      date: row.need.date, time: row.need.time, cents: null, to: requestTo,
+    }]
+    if (row.response) records.push({
+      ...base, id: row.response.event.id, title: 'Resposta comercial',
+      status: responseLabels[row.response.kind], at: row.response.at, date: row.need.date, time: row.need.time,
+      cents: null, to: requestTo,
+    })
+    if (!freight) return records
+    const to = contractedFreightRoutes[audience] + '/' + freight.id
+    const original = { date: row.need.date, time: row.need.time, cents: freight.cents }
+    records.push({ ...base, id: freight.event.id, title: 'Contratação',
+      status: 'Contratada', at: freight.event.at, date: original.date, time: original.time, cents: original.cents, to })
+    for (const agreement of freight.aftercare?.agreements ?? []) {
+      const decision = agreement.decision
+      if (decision?.kind !== 'accepted') continue
+      records.push({ ...base, id: decision.id, title: 'Condições alteradas', status: 'Alteração aceita',
+        at: decision.at, date: agreement.terms.date, time: agreement.terms.time, cents: agreement.terms.cents, to })
+    }
+    for (const event of freight.operational?.events ?? []) {
+      if (event.action === 'occurrence') continue
+      const terms = termsAt(original, freight.aftercare?.agreements ?? [], event.revision)
+      records.push({ ...base, id: event.id, title: freightEventLabels[event.action],
+        status: freightOperationalStatusLabels[event.to], at: event.at, date: terms.date, time: terms.time, cents: terms.cents, to })
+    }
+    return records
+  }).sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)))
+}

@@ -2580,3 +2580,32 @@ ajustaram o seletor do campo de resposta.
 Build e lint aprovados. A Etapa 21 está encerrada no escopo
 demonstrativo. Evidências em
 `/workspaces/muv-test-tools/screenshots/etapa-21/`.
+
+### Etapa 22 — Comunicação, histórico e painéis
+
+Base sincronizada da Etapa 21 em `6794e95228b51449eae838fd083090b1621d4747`.
+A DEC-058 consolida notificações internas, histórico de atividades,
+indicadores operacionais e navegação. Os registros de origem continuam
+nas suas coleções. Somente a leitura das notificações é persistida em
+chave nova, por conta e contexto. Publicações atualizam consultas na
+mesma aba e os eventos de armazenamento fazem a atualização entre abas.
+
+A área do cliente agora tem visão geral, com atalhos para solicitação,
+fretes e histórico. As entradas de prestadores e adesão encaminham às
+jornadas existentes. O motorista consulta fretes da designação vigente.
+
+As verificações dirigidas passaram no Chromium com fechamento do
+navegador e código 0. Foram exercitados leitura individual e coletiva,
+sincronização entre abas, recarga, identidade dos eventos e links
+autorizados. O histórico preservou valores e horário do acordo aceito,
+com quatro filtros combinados. Os painéis acompanharam contratação,
+designação, início, interrupção e encerramento de contestação.
+A navegação cobriu troca explícita de contexto, substituição do
+motorista, isolamento de registros e retorno após login. O roteiro
+conferiu teclado, foco, largura em 1440 × 900 e 320 × 568 e preservação
+da coleção de fretes durante a marcação de leitura.
+
+Build e lint aprovados. Entrada de 472,00 kB, notificações de 8,34 kB,
+histórico de 3,28 kB e painel de 2,48 kB no build. A Etapa 22 está
+encerrada no escopo demonstrativo. Evidências em
+`/workspaces/muv-test-tools/screenshots/etapa-22/`.

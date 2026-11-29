@@ -68,6 +68,7 @@ const protectedPaths = [
   ...([environmentRoutes.autonomous, environmentRoutes.company, environmentRoutes.cooperative, environmentRoutes.linkedDriver]
     .map((base) => base + '/achados-e-perdidos/:objetoId')),
   driverFreightRoute + '/:freteId',
+  environmentRoutes.linkedDriver + '/historico',
   ...Object.values(serviceRegionRoutes),
   ...Object.values(contractedFreightRoutes).map((base) => base + '/:freteId'),
   ...Object.values(freightRequestRoutes).map((base) => base + '/:solicitacaoId'),

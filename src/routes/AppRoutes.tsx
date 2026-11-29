@@ -26,7 +26,6 @@ import EnvironmentPage from '../pages/dev/EnvironmentPage'
 import NavigationTestPage from '../pages/dev/NavigationTestPage'
 import DesignSystemPage from '../pages/dev/DesignSystemPage'
 import ClientLayout from '../layouts/ClientLayout'
-import ClientPlaceholderPage from '../pages/client/ClientPlaceholderPage'
 import OperationalLayoutDemo, {
   OperationalPreviewPage,
 } from '../pages/dev/OperationalLayoutDemo'
@@ -46,6 +45,9 @@ const OwnDriverLinksPage = lazy(() => import('../pages/operational/DriverVerific
 const OrganizationDriverDetailPage = lazy(() => import('../pages/operational/DriverVerificationPage').then((module) => ({ default: module.OrganizationDriverDetailPage })))
 const DriverProfessionalPage = lazy(() => import('../pages/auth/DriverProfessionalPage'))
 const ProviderAuthorizationsPage = lazy(() => import('../pages/operational/ProviderAuthorizationsPage'))
+const ActivityDashboard = lazy(() => import('../pages/operational/ActivityDashboard'))
+const FreightHistoryPage = lazy(() => import('../pages/operational/FreightHistoryPage'))
+const NotificationsPage = lazy(() => import('../components/navigation/NotificationCenter').then((module) => ({ default: module.NotificationsPage })))
 const AftercareCasesPage = lazy(() => import('../pages/operational/AftercareCasesPage'))
 const ProviderRatingsPage = lazy(() => import('../pages/operational/ProviderRatingsPage'))
 const LostPropertyPage = lazy(() => import('../pages/operational/LostPropertyPage'))
@@ -174,15 +176,9 @@ export default function AppRoutes() {
         <AccessGuard requirement={{ capabilities: ['accessClient'] }}><ClientLayout /></AccessGuard>
       }>
 
-        <Route
-          index
-          element={
-            <Navigate
-              to="/cliente/solicitar-frete"
-              replace
-            />
-          }
-        />
+        <Route index element={
+          <Suspense fallback={<Loading />}><ActivityDashboard audience="client" /></Suspense>
+        } />
 
         <Route
           path="solicitar-frete"
@@ -191,15 +187,7 @@ export default function AppRoutes() {
           }
         />
 
-        <Route
-          path="prestadores"
-          element={
-            <ClientPlaceholderPage
-              title="Prestadores"
-              description="Encontre prestadores autorizados para atender à sua solicitação."
-            />
-          }
-        />
+        <Route path="prestadores" element={<Navigate to="/cliente/solicitar-frete" replace />} />
 
         <Route path="solicitacoes" element={
           <Suspense fallback={<Loading />}><FreightRequestsPage audience="client" /></Suspense>
@@ -215,35 +203,13 @@ export default function AppRoutes() {
           <Suspense fallback={<Loading />}><FreightRequestsPage audience="client" freightOnly /></Suspense>
         } />
 
-        <Route
-          path="historico"
-          element={
-            <ClientPlaceholderPage
-              title="Histórico"
-              description="Consulte o histórico dos seus serviços de frete."
-            />
-          }
-        />
-
-        <Route
-          path="notificacoes"
-          element={
-            <ClientPlaceholderPage
-              title="Notificações"
-              description="Acompanhe os acontecimentos relacionados aos seus serviços."
-            />
-          }
-        />
-
-        <Route
-          path="seja-prestador"
-          element={
-            <ClientPlaceholderPage
-              title="Seja prestador"
-              description="Solicite autorização para oferecer serviços de frete pelo MUV."
-            />
-          }
-        />
+        <Route path="historico" element={
+          <Suspense fallback={<Loading />}><FreightHistoryPage audience="client" /></Suspense>
+        } />
+        <Route path="notificacoes" element={
+          <Suspense fallback={<Loading />}><NotificationsPage audience="client" /></Suspense>
+        } />
+        <Route path="seja-prestador" element={<Navigate to="/prestador" replace />} />
 
       </Route>
 
@@ -375,7 +341,7 @@ export default function AppRoutes() {
             if (page.path === 'motoristas' && (config.profile === 'company' || config.profile === 'cooperative')) {
               element = <Suspense fallback={<Loading message="Carregando motoristas..." />}><OrganizationDriversPage /></Suspense>
             }
-            if (config.capability === 'accessLinkedDriver' && (page.path === 'vinculos' || page.path === '')) {
+            if (config.capability === 'accessLinkedDriver' && page.path === 'vinculos') {
               element = <Suspense fallback={<Loading message="Carregando vínculo..." />}><OwnDriverLinksPage selected /></Suspense>
             }
 
@@ -393,14 +359,14 @@ export default function AppRoutes() {
               if (config.profile === 'company' || config.profile === 'cooperative') element = <OrganizationPage />
             }
 
+            if (page.path === 'historico' && config.profile !== 'admin' && config.profile !== 'driver') {
+              element = <Suspense fallback={<Loading />}><FreightHistoryPage audience={config.profile} /></Suspense>
+            }
+
             if (page.path === '') {
-              return (
-                <Route
-                  key="index"
-                  index
-                  element={element}
-                />
-              )
+              return <Route key="index" index element={<Suspense fallback={<Loading />}>
+                <ActivityDashboard audience={config.profile === 'driver' ? 'linkedDriver' : config.profile} />
+              </Suspense>} />
             }
 
             return (
@@ -412,16 +378,10 @@ export default function AppRoutes() {
             )
           })}
 
-          <Route
-            path="notificacoes"
-            element={
-              <OperationalPlaceholderPage
-                title="Notificações"
-                description="Acompanhe os acontecimentos relacionados às suas atividades."
-                areaLabel={config.areaLabel}
-              />
-            }
-          />
+          {config.profile === 'driver' && <Route path="historico" element={<Navigate to="/motorista/fretes" replace />} />}
+          <Route path="notificacoes" element={<Suspense fallback={<Loading />}>
+            <NotificationsPage audience={config.profile === 'driver' ? 'linkedDriver' : config.profile} />
+          </Suspense>} />
 
         </Route>
       ))}

@@ -1,8 +1,7 @@
-import { useId, useRef, useState } from 'react'
+import { lazy, Suspense, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 
 import {
-  Bell,
   ChevronDown,
   Menu,
   X,
@@ -18,14 +17,12 @@ import ContextDialog from '../common/ContextDialog'
 import { accountRoute } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
 
+const NotificationBell = lazy(() => import('./NotificationCenter'))
+
 const navigationItems = [
   {
     label: 'Solicitar frete',
     to: '/cliente/solicitar-frete',
-  },
-  {
-    label: 'Prestadores',
-    to: '/cliente/prestadores',
   },
   {
     label: 'Minhas solicitações',
@@ -164,23 +161,9 @@ export default function ClientHeader() {
 
           {/* Notificações */}
 
-          <NavLink
-            to="/cliente/notificacoes"
-            aria-label="Notificações"
-            title="Notificações"
-            onClick={closePanels}
-            className={({ isActive }) => `
-              flex size-11 items-center justify-center
-              rounded-muv-button
-              ${
-                isActive
-                  ? 'bg-primary-light text-primary'
-                  : 'text-muted hover:bg-primary-light hover:text-primary'
-              }
-            `}
-          >
-            <Bell size={21} aria-hidden="true" />
-          </NavLink>
+          <Suspense fallback={null}>
+            <NotificationBell to="/cliente/notificacoes" onOpen={closePanels} />
+          </Suspense>
 
           {/* Identificação e menu da conta */}
 

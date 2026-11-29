@@ -1,3 +1,4 @@
+import { emitActivityChange } from './emitActivityChange'
 import { currentTerms } from '../domain/freightAftercare'
 import type { FreightAftercare } from '../domain/freightAftercare'
 import { isCommercialFreightRequest, isFreightRequest, legacySnapshot, requestContent, upgradeFreightRequest } from '../domain/freightRequest'
@@ -169,6 +170,7 @@ export const freightRequestRepository = {
     } }
     const rows = validate(current.rows.map((item) => item.id === row.id ? next : item))
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
+    emitActivityChange()
   },
   publishExecution(previous: readonly FreightRequest[], event: FreightExecutionEvent) {
     const current = readCollection()
@@ -182,6 +184,7 @@ export const freightRequestRepository = {
     } } }
     const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
+    emitActivityChange()
   },
   publishAftercare(previous: readonly FreightRequest[], freightId: string, aftercare: FreightAftercare) {
     const current = readCollection()
@@ -193,6 +196,7 @@ export const freightRequestRepository = {
     const next = { ...original, freight: { ...original.freight, aftercare } }
     const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
+    emitActivityChange()
   },
   // Publicação dentro do lock compartilhado; uma única escrita para cada mutação.
   publish(previous: readonly FreightRequest[], request: FreightRequest) {
@@ -212,5 +216,6 @@ export const freightRequestRepository = {
     }
     const rows = validate(original ? previous.map((row) => row.id === request.id ? request : row) : [...previous, request])
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
+    emitActivityChange()
   },
 }

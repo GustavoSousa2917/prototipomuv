@@ -1,3 +1,4 @@
+import { emitActivityChange } from './emitActivityChange'
 import type { DriverLink } from '../domain/driverLink'
 import { isDriverVerificationCollection } from '../domain/driverVerification'
 import type { DriverVerification } from '../domain/driverVerification'
@@ -15,5 +16,6 @@ export const driverVerificationRepository = {
   },
   write(decisions: DriverVerification[], links: readonly DriverLink[]) {
     localStorage.setItem(driverVerificationStorageKey, JSON.stringify(validate(decisions, links)))
+    emitActivityChange()
   },
 }

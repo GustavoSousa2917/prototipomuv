@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, NavLink } from 'react-router'
 
 import {
@@ -8,6 +9,8 @@ import {
 import Logo from '../common/Logo'
 import Avatar from '../common/Avatar'
 import ContextDialog from '../common/ContextDialog'
+
+const NotificationBell = lazy(() => import('./NotificationCenter'))
 
 type OperationalHeaderProps = {
   authenticated: boolean
@@ -79,7 +82,9 @@ export default function OperationalHeader({
 
         <div className="flex shrink-0 items-center gap-2">
 
-          <NavLink
+          {authenticated ? <Suspense fallback={null}>
+            <NotificationBell to={notificationsTo} />
+          </Suspense> : <NavLink
             to={notificationsTo}
             aria-label="Notificações"
             title="Notificações"
@@ -98,7 +103,7 @@ export default function OperationalHeader({
               size={21}
               aria-hidden="true"
             />
-          </NavLink>
+          </NavLink>}
 
           {authenticated ? (
             <ContextDialog accountMenu trigger={<Avatar name={userName} />} />

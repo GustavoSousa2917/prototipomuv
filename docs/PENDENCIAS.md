@@ -392,3 +392,18 @@ IN-014, notificações, histórico consolidado e integração de painéis
 seguem para a Etapa 22. Fotos locais estão sujeitas à quota do
 navegador. Web Locks coordenam abas cooperantes, com fallback por aba.
 Permanecem as pendências de segurança e infraestrutura de produção.
+
+### Após a Etapa 22
+
+IN-014 tem cobertura demonstrativa para notificações de autorizações e
+vínculos. Entrega externa e segurança de produção permanecem fora do
+escopo. Abas cooperantes usam Web Locks. Sem esse recurso, cada aba
+serializa suas próprias leituras gravadas.
+
+Rotas provisórias para decisão no encerramento: `/termos-de-uso`,
+`/privacidade`, `/admin/usuarios`, `/admin/prestadores`, `/admin/motoristas`
+e `/admin/fretes`. As consultas administrativas adicionais exigem
+escopo de acesso aprovado. O histórico independente de fretes do
+motorista anteriormente designado continua sem autorização. RF016 e
+RF017 permanecem provisórios. A revisão visual geral, os dados
+demonstrativos e a validação final ficam para a Etapa 23.

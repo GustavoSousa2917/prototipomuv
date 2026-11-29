@@ -1,3 +1,4 @@
+import { emitActivityChange } from './emitActivityChange'
 import { authorizationPair, compareAttempts, isAuthorizationAttempt } from '../domain/providerAuthorization'
 import type { AuthorizationAttempt, AuthorizationDecision } from '../domain/providerAuthorization'
 import { providerKey } from '../domain/providerReference'
@@ -30,6 +31,7 @@ function read() {
 
 function write(rows: AuthorizationAttempt[]) {
   localStorage.setItem(providerAuthorizationStorageKey, JSON.stringify(validate(rows)))
+  emitActivityChange()
 }
 
 export const providerAuthorizationRepository = {

@@ -876,3 +876,20 @@ das propostas aceitas. A chegada a estado terminal encerra a pendência
 pelo próprio evento terminal. Achados e perdidos ficam em coleção local
 própria. Pagamentos, efeitos financeiros de contestações, catálogo público
 de objetos e comunicações da Etapa 22 permanecem fora desta entrega.
+
+## DEC-058 — Comunicação, histórico e painéis
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P22-01 | Derivar notificações internas de solicitações, respostas, contratação, designações, execução, acordos, contestações, avaliações, autorizações e vínculos, conforme a matriz de destinatários. Exibir contador, painel rápido e página completa com leitura individual ou coletiva. Identidades provêm dos eventos. A leitura é persistida por conta e contexto. Links respeitam as permissões atuais. |
+| P22-02 | Consolidar solicitações, respostas, contratações e resultados operacionais no histórico de cliente e prestador, com filtros por modalidade, situação, período e texto. Manter o contrato original e distinguir condições aceitas em acordos. Preservar a linha do tempo no detalhe do frete. |
+| P22-03 | Derivar os indicadores aprovados das consultas de cliente, prestador, vínculo ativo e administração, com atalhos para os módulos existentes. |
+| P22-04 | Integrar as páginas aos ambientes protegidos, preservar a seleção explícita de contexto e direcionar entradas redundantes aos fluxos existentes. Reservar as rotas provisórias e a revisão visual geral para a Etapa 23. |
+
+A caixa pessoal do contexto cliente reúne convites e alterações dos próprios
+vínculos, inclusive após o encerramento do vínculo. No contexto vinculado,
+as notificações de frete acompanham somente a designação vigente e acessível.
+A data do filtro de histórico corresponde à data local do registro. O valor
+na contratação corresponde ao contrato original; os resultados operacionais
+mostram o valor que vigorava quando foram registrados. A atualização usa as
+fontes locais e o estado separado de leitura.

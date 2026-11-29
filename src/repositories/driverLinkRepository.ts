@@ -1,3 +1,4 @@
+import { emitActivityChange } from './emitActivityChange'
 import { isDriverLinkStore } from '../domain/driverLink'
 import type { DriverLinkStore } from '../domain/driverLink'
 
@@ -16,5 +17,6 @@ export const driverLinkRepository = {
   write(store: DriverLinkStore) {
     validate(store)
     localStorage.setItem(driverLinkStorageKey, JSON.stringify(store))
+    emitActivityChange()
   },
 }

@@ -184,13 +184,6 @@ export const operationalProfiles: readonly OperationalProfileConfig[] = [
         icon: Truck,
       },
       {
-        path: 'historico',
-        label: 'Histórico',
-        description:
-          'Consulte os serviços executados anteriormente.',
-        icon: History,
-      },
-      {
         path: 'achados-e-perdidos',
         label: 'Achados e perdidos',
         description: 'Registre objetos encontrados em veículos da organização.',
