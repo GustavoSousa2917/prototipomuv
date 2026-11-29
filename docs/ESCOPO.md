@@ -235,3 +235,16 @@ ativo, avaliação atual no prestador e avisos antes de encerramento de
 vínculo e inativação de veículo. A disponibilidade permanece declarada.
 Execução, cancelamento, comunicação proativa, agenda real e pagamento
 continuam fora deste incremento.
+
+### Etapa 19.7 — Ciclo demonstrativo pré-execução
+
+A DEC-055 abrange a confirmação e substituição equivalente do par,
+o controle conservador por data civil, os alertas derivados, os avisos
+cadastrais e as consultas autorizadas. PRONTO_INICIO registra a
+designação confirmada. A aptidão deverá ser revalidada antes da
+futura execução. Compatibilidade é demonstrativa, sem certificação
+legal. A disponibilidade é declarada, as distâncias são simuladas
+e a acomodação física depende de confirmação. O controle pode bloquear
+viagens sequenciais na mesma data e deixar passar sobreposições entre
+datas. Ações de execução, agenda, reserva, cancelamento e pagamento
+continuam fora das entregas da Etapa 19.

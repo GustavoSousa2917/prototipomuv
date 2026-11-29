@@ -352,3 +352,16 @@ Alerta derivado e visualização de substituições estão disponíveis.
 IN-014 continua pendente para comunicação proativa. Bloqueio efetivo
 de início depende da futura ação de iniciar. O encerramento integrado
 da Etapa 19 permanece para 19.7.
+
+### Após a validação de 19.7
+
+RF009 continua parcial quanto ao bloqueio efetivo do início.
+IN-014 segue pendente para comunicação proativa de substituições.
+A próxima atividade é o diagnóstico da Etapa 20, voltado à execução
+e ao ciclo operacional posterior dos fretes. O diagnóstico deverá
+considerar início autorizado, revalidação do par vigente, participantes
+autorizados, registro de início efetivo, acompanhamento, interrupção,
+retomada, conclusão, cancelamento, encerramento sem conclusão,
+substituição durante a execução, liberação dos recursos, histórico
+operacional e mudanças cadastrais durante a execução. A divisão exata
+do escopo depende do diagnóstico e de aprovação.

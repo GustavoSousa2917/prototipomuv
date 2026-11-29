@@ -288,3 +288,13 @@ e avisos de impacto. RN012, RU011 e US-011 incluem as consultas
 operacionais autorizadas, com execução ainda pendente. RN013 inclui a
 visualização de substituições, com comunicação proativa pendente em
 IN-014. Os demais requisitos e pendências de produção mantêm sua situação.
+
+#### Validação integrada em 19.7
+
+RF009 mantém cobertura demonstrativa de designação e substituição
+pré-execução, avaliação atual e avisos cadastrais. O bloqueio efetivo
+do início depende da futura ação de iniciar. RN012, RU011 e US-011
+mantêm cobertura operacional parcial, incluindo histórico e consultas
+autorizadas. RN013 cobre a visualização de substituições e mantém
+comunicação proativa pendente em IN-014. RF005 a RF008, RF016
+provisório, IN-003, IN-004, IN-017 e RNF003 preservam o alcance anterior.

@@ -2385,3 +2385,87 @@ consultas compartilhadas 10,76, resumo compartilhado 1,75, repositório
 comercial compartilhado 17,50, coleta 2,61 e domínio de Prontidão 0,84.
 A redistribuição dos módulos alterou a composição dos chunks compartilhados.
 IN-014, início efetivo e validação integrada em 19.7 permanecem pendentes.
+
+## Etapa 19.7 — Validação integrada
+
+As etapas 19.5–19.6 estão sincronizadas em
+`92ee922e513d525408fdde4b30ce18d305e55459`. A revisão cruzou a DEC-055
+com os contratos de domínio, persistência, serviços, rotas, guardas e
+interfaces. As decisões e os registros históricos das etapas anteriores
+foram preservados.
+
+| Decisão | Cobertura auditada |
+|---|---|
+| P19-01 | Designação completa e explícita transita para PRONTO_INICIO. Substituição equivalente mantém o estado. A execução fica para etapas futuras. |
+| P19-02 | O motorista autônomo é fixo. A escolha abrange veículo próprio elegível. |
+| P19-03 | Empresa e cooperativa exigem motorista vinculado e verificado e veículo do destinatário exato. |
+| P19-04 | Avaliação do par concreto com capacidade específica, data civil e regras operacionais, independente de tarifa. |
+| P19-05 | Conflito por data e identidade estável do profissional e do veículo, com declaração explícita de disponibilidade e sem exposição de fretes de terceiros. |
+| P19-06 | Mudança efetiva, justificativa de até 500 caracteres, nova declaração e revalidação do par completo. |
+| P19-07 | Alertas atualizados em leitura. Avisos cadastrais admitem reconfirmação e preservam a designação e os conflitos vigentes. |
+| P19-08 | Cliente titular, prestador destinatário e motorista designado consultam projeções distintas. O motorista acessa apenas a designação vigente no vínculo exato, sem valores comerciais. |
+| P19-09 | Retratos, histórico linear, declaração e revisão operacional preservam o estado e os termos comerciais. |
+| P19-10 | Publicação única em v2, v1 preservada, reautorização sob lock, revisão obsoleta rejeitada e recuperação idempotente. |
+| P19-11 | Interfaces integradas, com evidências de responsividade, teclado, foco, status e consultas por participante. |
+
+### Evidências e limites
+
+Foram consultados os logs finais de 19.1–19.4 e 19.5–19.6. A evidência
+anterior complementa as novas execuções quanto a substituições conjuntas,
+recurso anterior liberado após publicação, designação inapta ainda
+conflitante, correção mantendo identidade veicular e disputas pelo mesmo
+recurso, com mudanças de contexto e cadastro durante o lock. As ressalvas
+históricas de SIGTERM permanecem. Os roteiros usaram contas fictícias,
+perfis isolados e alternância explícita de participante. A concorrência
+real usou abas cooperantes com a mesma sessão, sem transferência de chaves
+entre perfis.
+
+A segurança permanece demonstrativa. As abas compartilham a sessão
+e mantêm contexto independente. Web Locks coordena abas cooperantes,
+com fallback restrito à aba. LocalStorage carece de transação global.
+Abas antigas precisam ser fechadas ou recarregadas. PRONTO_INICIO
+indica designação confirmada. A aptidão deve ser revalidada antes
+da futura execução. IN-014 permanece pendente, assim como o bloqueio
+efetivo de início em RF009.
+
+### Jornadas de 19.7
+
+| Jornada | Nova execução |
+|---|---|
+| A — Designação | Autônomo e empresa pela interface, cooperativa pelo contrato de serviço. Foram usados fretes de Pessoas e Encomendas, com consulta autorizada, recarga e novo login. |
+| B — Aptidão e conflito | Vínculo e veículo estrangeiros, CNH vencida, avaliação inconclusiva, tarifa ilegível, horários distintos na mesma data e aceitação em data distinta. A disputa entre atuar como autônomo e atuar via vínculo foi exercitada em nova execução. A disputa direta empresa–cooperativa foi reaproveitada de 19.1–19.4. |
+| C — Substituição | Veículo do autônomo e da organização, motorista da organização, impedimentos por identidade do autônomo, ausência de mudança, justificativas inválidas e declaração ausente. Retrato anterior, revisão comercial e recuperação foram conferidos. A substituição conjunta reaproveitou 19.1–19.4. |
+| D — Alertas e impacto | CNH, verificação divergente, capacidade, compatibilidade técnica, autorização, cobertura, inativação, encerramentos, indisponibilidade e regularização. Em abas com a mesma sessão, uma designação foi publicada enquanto a inativação aguardava o Web Lock. O aviso mudou e a inativação exigiu reconfirmação, com escrita apenas no cadastro do veículo. |
+| E — Consultas e privacidade | Placa corrigida e fallback histórico rotulado, privacidade e isolamento por vínculo, retorno após login, transferência de designação, encerramento de vínculo e troca de responsabilidade. Foco, visibilidade e virada civil foram exercitados com eventos e relógio controlados. |
+| F — Persistência e concorrência | Disputa entre duas substituições, revisão obsoleta, conteúdo divergente, repetição idempotente, falha de escrita e recuperação de resultado indeterminado e comercial. Uma fonte v1 preenchida por fixture foi preservada, inclusive diante de v2 inconsistente, sem fallback. |
+
+A instrumentação contou uma única escrita em `muv.freightRequests.v2`
+na designação e na substituição pela interface. Foram comparados
+LocalStorage e SessionStorage integrais nos recortes instrumentados.
+Seleção, avaliação, consulta e recuperação idempotente preservaram
+o armazenamento. Alterações cadastrais preservaram os bytes comerciais,
+e a mudança de data civil atualizou o alerta sem alterar PRONTO_INICIO.
+
+Os três executores finais fecharam o Chromium e saíram com código zero.
+Dois ensaios preliminares do núcleo saíram com código um. Em um houve
+queda do Chromium durante captura em execução concorrente. No outro,
+o construtor da massa ignorou a data informada para a cooperativa e
+a aplicação rejeitou corretamente o conflito. O roteiro foi corrigido
+e executado em série.
+
+Nove situações foram medidas nas seis resoluções solicitadas, com
+54 capturas. A inspeção visual direta foi amostral em 320 × 568,
+390 × 844 e 1440 × 900. Foram conferidos teclado, primeiro erro,
+retorno de foco, regiões de status e largura da página. Capturas e
+logs ficam em `/workspaces/muv-test-tools/screenshots/etapa-19.7/`.
+
+Build e lint passaram. Os tamanhos registrados em 19.5–19.6 foram
+reproduzidos, com entrada 470,48 kB, jornada 24,57 kB, consulta 36,52 kB,
+motorista 2,99 kB e atualização e consultas compartilhadas 10,76 kB.
+O carregamento continua sob demanda. A conferência do bundle não
+encontrou provisionamento privilegiado.
+
+A Etapa 19 fica encerrada no recorte demonstrativo pré-execução.
+As verificações não reproduziram defeito funcional. O diff de
+encerramento é exclusivamente documental. A próxima atividade é
+o diagnóstico da Etapa 20, sujeito a aprovação do escopo.
