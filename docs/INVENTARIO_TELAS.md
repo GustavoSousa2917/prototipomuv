@@ -276,3 +276,12 @@ O catálogo combina pesquisa com seleção de módulo. As prévias apresentam
 perfil, navegação anterior e próxima, tela cheia e retorno ao catálogo com
 filtros preservados. O Design System inclui a prévia de acessibilidade e
 as duas etapas do cadastro. O histórico usa a tabela responsiva em desktop.
+
+## Cobertura visual consolidada
+
+A Etapa 24.8 revisou as 151 interfaces e estados em 390 e 1440 px.
+A matriz registra 45 entradas satisfatórias, 18 melhoradas e 88 com
+pendência de teste. Os 58 exemplos do Design System pertencem ao
+catálogo de componentes. A
+[matriz de cobertura](evidencias/design-system/etapa-24-8/MATRIZ.csv)
+registra as evidências por entrada e indica onde houve teste em rota real.

@@ -930,3 +930,10 @@ referência visual do protótipo e autorizou sua adoção nas interfaces
 funcionais existentes. A aprovação abrange a apresentação e o
 reaproveitamento dos componentes. Continuam vigentes as decisões de
 negócio, autorização, dados demonstrativos e persistência.
+
+### Encerramento da revisão e consolidação
+
+O responsável aceitou os resultados da Etapa 24.8 para o escopo acadêmico
+e autorizou a consolidação das Etapas 24.5 a 24.8 na Etapa 24.9. A aceitação
+abrange as evidências e as limitações registradas na matriz de cobertura.
+A publicação é manual e o merge depende de autorização específica.

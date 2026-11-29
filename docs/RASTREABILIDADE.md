@@ -371,6 +371,15 @@ RN013 e RF013 ainda dependem de comunicação proativa em IN-014.
 | 24.2 | Institucional e autenticação, navegação inferior do cliente e motorista, menu operacional agrupado e indicação de localização. |
 | 24.3 | Quinze famílias de cards abrangidas por ajustes de superfície, hierarquia ou componentes específicos. O histórico usa tabela em desktop. |
 | 24.4 | 151 entradas preservadas e 29 componentes e padrões no catálogo visual, com filtros, navegação de prévias e tela cheia. |
+| 24.5 | Construção do catálogo do Design System com 58 exemplos. |
+| 24.6 | Refinamento e aprovação da referência visual na DEC-060. |
+| 24.7 | Integração dos componentes compartilhados às interfaces funcionais. |
+| 24.8 | Revisão visual de 151 entradas e testes em rota real das jornadas de Pessoas e Encomendas, da persistência após recarga e dos bloqueios de negócio exercitados. |
+| 24.9 | Consolidação das evidências e registro das limitações de teste. |
+
+A [matriz da Etapa 24.8](evidencias/design-system/etapa-24-8/MATRIZ.csv)
+detalha a cobertura por entrada. A cobertura funcional e de acessibilidade
+continua amostral nas ações e variantes indicadas.
 
 As referências comerciais, os contextos e as transições documentadas na
 Etapa 23 permanecem vigentes. RF016 e RF017 conservam a classificação provisória.

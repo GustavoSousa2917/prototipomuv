@@ -69,9 +69,11 @@ ampliar a área de visualização e voltar ao catálogo.
 
 ## Consolidação da Etapa 24
 
-O Design System aprovado na DEC-060 está integrado às interfaces
-funcionais. A auditoria visual percorreu as 151 entradas da Central em
-390 e 1440 px. Em contextos isolados, as jornadas de Pessoas e Encomendas
+O Design System tem 58 exemplos e foi aprovado na DEC-060. Seus componentes
+estão integrados às interfaces funcionais. A revisão visual percorreu as
+151 entradas da Central em 390 e 1440 px. A matriz registra 45 entradas
+satisfatórias, 18 melhoradas e 88 com pendência de teste. Em contextos isolados,
+as jornadas de Pessoas e Encomendas
 passaram da necessidade à conclusão e à avaliação. A cobertura funcional
 e de acessibilidade é amostral fora dessas jornadas, com verificações em
 320, 390, 768, 1024 e 1440 px em cenários selecionados. A

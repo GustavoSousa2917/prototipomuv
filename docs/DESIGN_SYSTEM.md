@@ -2,7 +2,7 @@
 
 **Referência:** DEC-037
 
-**Situação:** referência visual das Etapas 24.5 e 24.6 aprovada. Integração da Etapa 24.7 implementada. Auditoria da Etapa 24.8 parcial.
+**Situação:** referência visual das Etapas 24.5 e 24.6 aprovada. Integração da Etapa 24.7 implementada. Revisão da Etapa 24.8 aceita para o escopo acadêmico e consolidada na Etapa 24.9.
 
 ## 1. Objetivo
 

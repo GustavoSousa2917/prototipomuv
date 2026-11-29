@@ -2777,8 +2777,8 @@ separadamente a restrição por ocupação, os cadastros de empresa e
 cooperativa e a edição persistida de veículo e tarifa. O
 [relatório](evidencias/design-system/etapa-24-8/RELATORIO.md)
 e a [matriz](evidencias/design-system/etapa-24-8/MATRIZ.csv) registram
-a validação e os limites. A branch remota corresponde ao commit-base
-`2dee7dd`. A entrega está disponível na porta privada 5173.
+a validação e os limites. A rodada final da Etapa 24.8 partiu do
+commit-base `2dee7dd`.
 
 ## Etapa 24.9 · Consolidação para publicação
 
@@ -2792,8 +2792,8 @@ por entrada e o relatório da Etapa 24.8 permanece como registro
 dos ensaios em Chromium.
 
 Na consolidação, `npm run build`, `npm run lint` e `git diff --check`
-passaram. `git fsck --full` terminou com código zero e listou seis
-árvores sem referência. O arquivo de evidências passou no teste de
+passaram na consolidação registrada. `git fsck --full` terminou com
+código zero e listou árvores sem referência. O arquivo de evidências passou no teste de
 integridade, e sua matriz coincide com a versão do repositório.
 O `package-lock.json` local preexistente foi preservado fora do commit.
 

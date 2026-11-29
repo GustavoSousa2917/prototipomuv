@@ -1199,3 +1199,12 @@ aba e o evento nativo de armazenamento sincroniza abas na mesma origem.
 O quadro da Central usa o mesmo painel com o armazenamento em memória
 reservado à prévia. Guardas, consultas e publicações de negócio mantêm as
 responsabilidades anteriores.
+
+## Etapas 24.5 a 24.9 — Catálogo e integração
+
+O catálogo em `/dev/design-system` demonstra 58 exemplos. As interfaces
+funcionais reutilizam tokens e componentes compartilhados de apresentação,
+como `CardRoute` e `CardRating`. As rotas funcionais continuam usando as
+guardas e serviços existentes. As prévias da Central usam roteador e
+armazenamento isolados em memória, enquanto as rotas reais exercitam a
+persistência simulada no navegador.

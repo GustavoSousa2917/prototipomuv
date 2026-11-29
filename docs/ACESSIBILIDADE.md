@@ -86,7 +86,7 @@ outros navegadores e a avaliação visual pelo responsável estão pendentes.
 
 A revisão de 58 exemplos, as decisões de composição e a cobertura de
 validação estão no [relatório da Etapa 24.6](evidencias/design-system/etapa-24-6/RELATORIO.md).
-O catálogo segue em avaliação para aprovação definitiva.
+O catálogo foi aprovado pelo responsável como referência visual na DEC-060.
 
 ## Etapa 24.7 · Integração funcional
 
@@ -94,3 +94,17 @@ O roteiro Chromium avaliou cinco larguras, escalas de texto, contraste e
 movimento reduzido em amostras funcionais. O teste de recarga confirmou
 a persistência de escala. A cobertura e as limitações estão no
 [relatório da Etapa 24.7](evidencias/design-system/etapa-24-7/RELATORIO.md).
+
+## Etapas 24.8 e 24.9 · Evidências e limites
+
+A revisão final em Chromium inspecionou as 151 prévias em 390 e 1440 px.
+A amostra de acessibilidade usou 320, 390, 768, 1024 e 1440 px, com texto a
+125% e 150%, alto contraste, movimento reduzido, teclado, foco e nomes
+acessíveis. Houve confirmação de persistência das preferências após
+recarga e de retorno de foco ao acionador nas interações testadas.
+
+A verificação é amostral frente à referência WCAG 2.2 AA. Permanecem
+pendentes as ações alternativas indicadas na matriz, o contraste por
+variante e os testes em dispositivos físicos, outros navegadores e
+leitores de tela externos. Consulte a
+[matriz da Etapa 24.8](evidencias/design-system/etapa-24-8/MATRIZ.csv).

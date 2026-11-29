@@ -424,9 +424,11 @@ alcance das verificações disponíveis.
 A Etapa 24.8 verificou a composição das 151 prévias, as duas jornadas
 contínuas de frete, os cadastros de empresa e cooperativa e a edição
 de veículo e tarifa. A [matriz da auditoria](evidencias/design-system/etapa-24-8/MATRIZ.csv)
-identifica ações e variantes sem teste registrado. Acessibilidade em
-dispositivos físicos, leitores de tela externos e contraste de todas
-as variantes permanece pendente. Na Etapa 24.9, essas limitações foram
-mantidas como pendências de verificação aceitas para a entrega acadêmica.
+identifica 88 entradas com teste pendente, incluindo ações alternativas.
+Também estão pendentes medições de contraste por variante e ensaios em
+dispositivos físicos, outros navegadores e leitores de tela externos.
+Esses itens são lacunas de verificação aceitas para a entrega acadêmica.
+A revisão da consolidação não identificou defeito crítico comprovado no
+diff inspecionado. Backend, GPS e pagamentos seguem fora deste incremento.
 A publicação da branch é manual e o merge na `main` depende de autorização
 específica. A Etapa 25 está suspensa.
