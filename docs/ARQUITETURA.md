@@ -1143,3 +1143,19 @@ foco e visibilidade. v1 permanece intacta. Feche ou recarregue
 abas antigas, incluindo as da versão 18.1–18.3, que desconhecem
 as novas transições. O Web Lock coordena abas cooperantes e o
 fallback tem escopo local. LocalStorage não oferece transação global.
+
+### Designação e substituição em 19.1–19.4
+
+A revisão operacional e o histórico imutável ficam no frete, em
+`muv.freightRequests.v2`. A revisão inicial zero é derivada em leitura.
+Uma publicação distinta da transição comercial acrescenta a designação
+completa, mantendo o retrato, a decisão e a revisão comercial. A
+validação verifica sequência e unicidade de identidades e conflitos
+globais por data. A aptidão atual não integra a validação estrutural
+dos retratos antigos. Abas antigas devem ser fechadas ou recarregadas.
+
+A autorização reaproveita o escopo do destinatário exato. A
+avaliação restringe os fatos ao vínculo e veículo concretos e
+reutiliza DEC-050 a DEC-052 sem tarifa. Reautorização, verificação de
+conflito e publicação usam um Web Lock, com fallback por aba. A
+recuperação consulta a operação e mantém o histórico sem novas escritas.

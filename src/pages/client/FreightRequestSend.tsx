@@ -5,7 +5,7 @@ import { freightRequestRoutes } from '../../constants/environmentRoutes'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Textarea from '../../components/ui/Textarea'
-import { emptyOperationalDetails, operationalLimits, freightRequestStatusLabels } from '../../domain/freightRequest'
+import { emptyOperationalDetails, operationalLimits, freightOperationalStatusLabels, freightRequestStatusLabels } from '../../domain/freightRequest'
 import type { FreightRequest, OperationalDetails, OperationalPoint } from '../../domain/freightRequest'
 import type { NeedDraft } from '../../domain/freightNeed'
 import { formatTariffAmount } from '../../domain/tariff'
@@ -166,7 +166,7 @@ export function FreightRequestReceipt({ request, recovered, start }: {
         <div><dt>Data de envio</dt><dd>{new Date(request.createdAt).toLocaleString('pt-BR')}</dd></div>
         <div><dt>Estimativa inicial</dt><dd>R$ {formatTariffAmount(request.estimate.cents)}</dd></div>
       </dl>
-      <p>Disponibilidade não verificada. {request.freight ? 'Frete contratado. Aguardando designação.' : 'Ainda não existe contratação.'}</p>
+      <p>Disponibilidade não verificada. {request.freight ? 'Frete contratado. ' + freightOperationalStatusLabels[request.freight.status] + '.' : 'Ainda não existe contratação.'}</p>
     </Card>
     <NeedSummary heading="h2" result={{ need: request.need, route: request.estimate }}
       endpoints={{ origin: label(request.origin), destination: label(request.destination) }} />

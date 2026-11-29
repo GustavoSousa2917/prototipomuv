@@ -75,7 +75,7 @@ export function readProviderFacts(includeTariffs = true) {
   }
 }
 
-function readProfessional(scope: ReadinessScope, sources: ReturnType<typeof readProviderFacts>): ProfessionalFacts {
+function readProfessional(scope: ReadinessScope, sources: ReturnType<typeof readProviderFacts>, selectedLinkId?: string): ProfessionalFacts {
   const { provider } = scope
   const { professionals, decisions } = sources
   if (provider.kind === 'autonomous') {
@@ -87,7 +87,7 @@ function readProfessional(scope: ReadinessScope, sources: ReturnType<typeof read
   }
   const links = forProvider(sources.activeLinks, providerKey(provider))
   if (links.kind === 'unavailable') return { kind: 'organization', candidates: unavailable }
-  const active = links.value
+  const active = selectedLinkId === undefined ? links.value : links.value.filter((link) => link.id === selectedLinkId)
   return { kind: 'organization', candidates: known(active.map((link) => ({
     professional: mapFact(professionals, ({ byAccount, ids }): ReadinessProfessionalEvidence => {
       const profile = byAccount.get(link.acceptedBy)
@@ -101,13 +101,13 @@ function readProfessional(scope: ReadinessScope, sources: ReturnType<typeof read
   }))) }
 }
 
-export function collectReadiness(scope: ReadinessScope, sources: ReturnType<typeof readProviderFacts>) {
+export function collectReadiness(scope: ReadinessScope, sources: ReturnType<typeof readProviderFacts>, selectedLinkId?: string) {
   const key = providerKey(scope.provider)
   const authorizations = forProvider(sources.authorizations, key)
   const regions = forProvider(sources.regions, key)
   const vehicles = forProvider(sources.vehicles, key)
   const tariffs = forProvider(sources.tariffs, key)
-  const professional = readProfessional(scope, sources)
+  const professional = readProfessional(scope, sources, selectedLinkId)
   const types = Object.keys(vehicleTypes) as VehicleType[]
   const modalities = Object.fromEntries(authorizationModalities.map((modality) => [modality, {
     intended: known(scope.intendedModalities.includes(modality)),

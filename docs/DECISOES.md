@@ -711,3 +711,78 @@ por foco ou visibilidade, com sessão compartilhada e contexto por aba.
 visíveis nas duas pontas. Os seis estados estão nomeados, com somente
 as transições do prestador disponíveis. Decisão do cliente, encerramento,
 nova tentativa, criação e consulta do frete permanecem para 18.4–18.6.
+
+## DEC-055 — Designação operacional dos fretes
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P19-01 | Designação e substituição pré-execução, com transição para PRONTO_INICIO. |
+| P19-02 | Autônomo como motorista fixo, com seleção explícita do veículo. |
+| P19-03 | Empresa e cooperativa designando motorista vinculado e veículo próprio. |
+| P19-04 | Revalidação do par concreto, condições operacionais e data pretendida, sem dependência tarifária. |
+| P19-05 | Controle conservador por data civil, identidade global dos recursos e declaração explícita de disponibilidade. |
+| P19-06 | Substituição equivalente, justificativa obrigatória de até 500 caracteres, mudança efetiva de recurso e nova declaração de disponibilidade. |
+| P19-07 | Preservação das designações após mudanças cadastrais, alertas e avisos de impacto. |
+| P19-08 | Consulta do motorista designado e projeções específicas por participante, sem valores comerciais para o motorista vinculado. |
+| P19-09 | Retratos imutáveis, histórico, declaração de disponibilidade e revisão operacional própria. |
+| P19-10 | Evolução de muv.freightRequests.v2, publicação única, concorrência e idempotência. |
+| P19-11 | Interface integrada, testes, responsividade e acessibilidade. |
+
+A confirmação do par completo move o frete de Aguardando designação
+para Pronto para iniciar. A substituição equivalente mantém Pronto
+para iniciar. Os outros estados documentados serão usados em etapas
+posteriores. A solicitação permanece Contratada, com sua revisão e
+seus retratos originais. O autônomo mantém o profissional responsável
+e escolhe somente o veículo. O gestor de empresa ou cooperativa
+seleciona vínculo ativo e verificado e veículo próprio do contexto exato.
+
+A avaliação aplica DEC-050 a DEC-052 ao par escolhido, com autorização,
+intenção, categoria, cobertura das extremidades históricas e data
+pretendida atual ou futura. A CNH deve estar vigente no dia da
+avaliação e na data pretendida. As capacidades exigidas decorrem da
+necessidade contratada. Avaliação negativa ou inconclusiva impede
+publicação. Tarifa vigente, dimensões informativas e acomodação física
+não constituem condições de aprovação do par.
+
+O controle de conflitos compara a data civil contratada, sem inferir
+duração, horário final ou fuso. Identidades globais são o ID profissional
+e o ID persistido do veículo. Designações vigentes de outros fretes na
+mesma data bloqueiam o par, mesmo se os horários diferirem ou a aptidão
+tiver mudado. O controle pode impedir viagens sequenciais no mesmo dia
+e deixar escapar trajetos entre datas. Exige declaração afirmativa em
+cada publicação, sem constituir reserva. Substituir exclui o frete em
+edição da pesquisa e troca as referências em uma escrita.
+
+Substituição exige revisão e referência vigentes, mudança de recurso,
+nova declaração, justificativa aparada de até 500 caracteres e
+revalidação integral do par, inclusive do recurso mantido. O motorista
+autônomo permanece fixo. A equivalência conserva modalidade, categoria,
+data, pontos, capacidades e condições contratadas. Cada retrato é
+imutável e o histórico mantém autoria, instante, identidade de operação,
+vínculo e referência à última verificação quando aplicáveis.
+
+Alterações cadastrais preservam a designação, o histórico e o efeito de
+conflito. A perda de condição exige providência explícita e revalidação
+para a futura execução, com avisos de impacto para encerramento de
+vínculo e inativação. A consulta comercial permanece autorizada pelo
+escopo atual. A consulta operacional do motorista exige profissional,
+vínculo e organização da designação vigente. Cliente terá projeção
+mínima dos recursos, incluindo identificação necessária e histórico de
+substituições sem diagnósticos privados. O motorista vinculado não vê
+valores comerciais. CPF, CNH completa e credenciais ficam fora dos
+retratos e das projeções autorizadas.
+
+A coleção v2 incorpora a revisão operacional e a sequência de
+designações, com uma vigente. Fretes anteriores mantêm revisão
+operacional zero por derivação. Consultas não gravam; v1 permanece
+intacta. A mutação operacional preserva termos e revisão comercial.
+O Web Lock existente coordena reautorização, revisão, revalidação,
+conflitos e publicação única. Repetições recuperam o resultado
+autorizado; resultado indeterminado exige consulta antes de nova
+operação. Fallback por aba, ausência de transação global e recarga
+das abas antigas permanecem limitações do protótipo.
+
+19.1–19.4 entregam designação, substituição, estado na consulta do
+cliente e histórico na área do prestador. Alertas completos, avisos
+cadastrais e novas projeções de cliente e motorista vinculado ficam
+para 19.5–19.6. IN-014 permanece aberto para comunicação proativa.

@@ -198,8 +198,76 @@ export type ClientDecision = {
 export type ContractedFreight = {
   id: string; requestId: string; needId: string; responseId: string; clientId: string
   recipient: ProviderReference; modality: FreightNeed['modality']; category: VehicleType
-  cents: number; currency: 'BRL'; status: 'AGUARDANDO_DESIGNACAO'; autonomousResponsibleId: string | null
+  cents: number; currency: 'BRL'; status: keyof typeof freightOperationalStatusLabels; operational?: FreightOperationHistory; autonomousResponsibleId: string | null
   event: { id: string; actorId: string; at: string; sequence: 4 }
+}
+
+export const freightOperationalStatusLabels = {
+  AGUARDANDO_DESIGNACAO: 'Aguardando designação',
+  PRONTO_INICIO: 'Pronto para iniciar',
+} as const
+
+export type ResourcePair = { professionalId: string; vehicleId: string; linkId: string | null }
+export type AssignmentSnapshot = {
+  driverName: string; plate: string; vehicleName: string; color: string
+  modality: FreightNeed['modality']; category: VehicleType
+  capacity: { passengers: number } | { grams: number; liters: number }
+  verificationId: string | null
+}
+export type FreightAssignment = ResourcePair & {
+  id: string; operationId: string; freightId: string; recipient: ProviderReference
+  previousId: string | null; reason: string; date: string; available: true
+  snapshot: AssignmentSnapshot
+  event: { id: string; kind: 'assigned' | 'replaced'; actorId: string; at: string; sequence: number }
+}
+export type FreightOperationHistory = { revision: number; assignments: FreightAssignment[] }
+
+export function assignmentChanges(pair: ResourcePair, previous: ResourcePair) {
+  return pair.professionalId !== previous.professionalId || pair.vehicleId !== previous.vehicleId
+}
+
+export function assignmentAtConflict(left: Pick<FreightAssignment, 'date' | 'professionalId' | 'vehicleId'>, right: FreightAssignment) {
+  return left.date === right.date && (left.professionalId === right.professionalId || left.vehicleId === right.vehicleId)
+}
+
+function validFreightOperations(freight: Record<string, unknown>, need: FreightNeed, recipient: ProviderReference, createdAt: string) {
+  if (freight.status === 'AGUARDANDO_DESIGNACAO') return !Object.hasOwn(freight, 'operational')
+  const operations = freight.operational
+  if (freight.status !== 'PRONTO_INICIO' || !shape(operations, ['revision', 'assignments'])
+    || !Array.isArray(operations.assignments) || !operations.assignments.length
+    || operations.revision !== operations.assignments.length) return false
+  let previous: FreightAssignment | undefined
+  for (const row of operations.assignments) {
+    if (!shape(row, ['id', 'operationId', 'freightId', 'recipient', 'previousId', 'reason', 'date', 'available',
+      'professionalId', 'vehicleId', 'linkId', 'snapshot', 'event'])
+      || !isRequestIdentity(row.id) || !isRequestIdentity(row.operationId) || row.freightId !== freight.id
+      || !isProviderReference(row.recipient) || providerKey(row.recipient) !== providerKey(recipient)
+      || !label(row.professionalId) || !label(row.vehicleId) || row.date !== need.date || row.available !== true
+      || row.previousId !== (previous?.id ?? null)
+      || (recipient.kind === 'autonomous'
+        ? row.linkId !== null || (!!previous && previous.professionalId !== row.professionalId)
+        : !label(row.linkId))
+      || typeof row.reason !== 'string' || row.reason.trim() !== row.reason || row.reason.length > 500
+      || (previous ? !row.reason || !assignmentChanges(row as unknown as ResourcePair, previous) : row.reason !== '')) return false
+    const event = row.event
+    if (!shape(event, ['id', 'kind', 'actorId', 'at', 'sequence']) || !isRequestIdentity(event.id)
+      || event.kind !== (previous ? 'replaced' : 'assigned') || !label(event.actorId)
+      || (recipient.kind === 'autonomous' && event.actorId !== freight.autonomousResponsibleId)
+      || !isoInstant(event.at) || event.at < (previous?.event.at ?? createdAt)
+      || event.sequence !== (previous?.event.sequence ?? 4) + 1) return false
+    const snap = row.snapshot
+    if (!shape(snap, ['driverName', 'plate', 'vehicleName', 'color', 'modality', 'category', 'capacity', 'verificationId'])
+      || !label(snap.driverName) || !label(snap.plate) || !label(snap.vehicleName) || !label(snap.color)
+      || snap.modality !== need.modality || snap.category !== freight.category
+      || (recipient.kind === 'autonomous' ? snap.verificationId !== null : !label(snap.verificationId))) return false
+    const capacity = snap.capacity
+    if (need.modality === 'PESSOA'
+      ? !shape(capacity, ['passengers']) || !positive(capacity.passengers) || capacity.passengers < need.passengers
+      : !shape(capacity, ['grams', 'liters']) || !positive(capacity.grams) || !positive(capacity.liters)
+        || capacity.grams < need.grams || capacity.liters < need.liters) return false
+    previous = row as unknown as FreightAssignment
+  }
+  return true
 }
 
 export const retryableStatuses = new Set<FreightRequest['status']>(['declinedByProvider', 'declinedByClient', 'closedByClient'])
@@ -274,12 +342,13 @@ export function isCommercialFreightRequest(value: unknown): value is FreightRequ
   if (decision.kind !== 'confirmed' || base.status !== 'contracted' || !prior.response
     || decision.reason !== '' || decision.cents !== prior.response.cents
     || !shape(freight, ['id', 'requestId', 'needId', 'responseId', 'clientId', 'recipient', 'modality', 'category',
-      'cents', 'currency', 'status', 'event', 'autonomousResponsibleId'])
+      'cents', 'currency', 'status', 'event', 'autonomousResponsibleId',
+      ...(record(freight) && Object.hasOwn(freight, 'operational') ? ['operational'] : [])])
     || !isRequestIdentity(freight.id) || freight.requestId !== prior.id || freight.needId !== prior.needId
     || freight.responseId !== prior.response.id || freight.clientId !== prior.clientId
     || !isProviderReference(freight.recipient) || providerKey(freight.recipient) !== providerKey(prior.recipient)
     || freight.modality !== prior.modality || freight.category !== prior.category || freight.cents !== decision.cents
-    || freight.currency !== 'BRL' || freight.status !== 'AGUARDANDO_DESIGNACAO'
+    || freight.currency !== 'BRL' || !validFreightOperations(freight, prior.need, prior.recipient, event.at)
     || (prior.recipient.kind === 'autonomous' ? !label(freight.autonomousResponsibleId)
       || freight.autonomousResponsibleId === prior.clientId : freight.autonomousResponsibleId !== null)) return false
   const created = freight.event

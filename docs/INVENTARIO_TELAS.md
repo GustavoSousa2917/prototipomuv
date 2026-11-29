@@ -229,3 +229,10 @@ histórico e navegação para a tentativa seguinte ou para o frete.
 T12 e T14 orientam a confirmação do valor e o resultado comercial.
 A09 ganha consulta comercial nas áreas do cliente e dos três tipos
 de prestador, com detalhe autorizado e link para a solicitação de origem.
+
+### Etapas 19.1–19.4
+
+T30 e T31 orientam seleção, avaliação, declaração e histórico no
+detalhe existente do prestador. T14 orienta a indicação de estado
+operacional no cliente. As projeções ampliadas de A10, A11 e A13
+permanecem para os próximos incrementos.

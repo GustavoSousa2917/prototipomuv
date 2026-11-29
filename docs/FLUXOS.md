@@ -275,3 +275,12 @@ preserva a necessidade, aceita edição dos dados e passa pela pesquisa
 e pelo envio explícito. A confirmação cria o frete na mesma escrita,
 em Aguardando designação. Consultas autorizadas vinculam solicitação
 e frete nas duas pontas.
+
+### Designação operacional
+
+Em Aguardando designação, o prestador escolhe os recursos, avalia
+o par e declara disponibilidade para a data contratada. A confirmação
+revalida o par e os conflitos e publica Pronto para iniciar. A
+substituição em Pronto para iniciar registra a justificativa e o novo
+par com nova declaração, preservando o retrato anterior. O valor,
+a resposta e as condições contratadas permanecem intactos.

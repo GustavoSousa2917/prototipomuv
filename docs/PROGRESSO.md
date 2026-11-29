@@ -2286,3 +2286,57 @@ Código, decisões, fontes oficiais e formatos permanecem intactos.
 
 A Etapa 18 está encerrada no escopo demonstrativo. A próxima atividade
 é o Diagnóstico da Etapa 19 — Gestão operacional dos fretes.
+
+## Etapas 19.1–19.4 — Designação operacional
+
+O encerramento da Etapa 18 está sincronizado em
+`aaca3eeb4c5efa03e251760148b5462571278e2e`. A DEC-055 registra P19-01 a
+P19-11. Este incremento cobre a designação inicial, a substituição equivalente
+e a atualização do estado para Pronto para iniciar. Avisos cadastrais, alertas
+completos e novas projeções operacionais continuam em 19.5–19.6. A validação
+integrada está prevista para 19.7.
+
+O frete mantém um histórico linear de designações e revisão operacional própria
+na coleção `muv.freightRequests.v2`. Registros anteriores à designação têm
+revisão inicial zero em leitura. Cada mutação confirma o par concreto e a
+declaração de disponibilidade e publica uma vez. A política de conflito usa
+a data civil, o identificador profissional global e o identificador persistido
+do veículo. A troca preserva o histórico e libera os recursos que deixaram a
+designação vigente. A consulta histórica é independente de aptidão atual.
+O valor, os retratos, os eventos e a revisão comerciais permanecem preservados.
+
+### Evidências executadas
+
+- A e B: designação de autônomo, empresa e cooperativa, com Pessoas e
+  Encomendas, motorista fixo do autônomo, substituição de veículo, motorista
+  e ambos os recursos, além de isolamento de vínculos e veículos.
+- C e D: conflito entre contextos, horários distintos na mesma data,
+  ausência de horário, datas distintas, correção de placa, designação inapta
+  mantendo conflito, liberação após troca, CNH vencida, verificação divergente,
+  capacidade alterada, avaliação inconclusiva, declaração ausente e
+  indisponibilidade exclusivamente tarifária.
+- E e F: concorrência em abas com a mesma sessão, troca de contexto e
+  atualização cadastral durante a espera, revisão obsoleta, operação repetida,
+  conteúdo incompatível, falha de escrita, publicação indeterminada e
+  recuperação operacional e comercial. Consultas e recuperações comparadas
+  integralmente em LocalStorage e SessionStorage nos cenários instrumentados.
+- Contratos testados no Chromium distinguiram avaliação negativa, coleção
+  inconsistente, histórico linear e conflito persistido. Participantes distintos
+  foram exercitados por alternância explícita da sessão. O histórico de v1
+  da Etapa 18 foi reaproveitado como evidência complementar; os testes desta
+  rodada usaram fretes v2 anteriores à designação.
+- Os três executores finais fecharam o Chromium e saíram com código zero.
+  Houve tentativas preliminares com código um por uma asserção incorreta sobre
+  o retorno da fixture, um nome incorreto de função no roteiro e uma tentativa
+  de iniciar Chromium sem a permissão necessária no ambiente.
+- Cinco estados medidos nas seis resoluções solicitadas, com 30 capturas e
+  cinco logs externos em `/workspaces/muv-test-tools/screenshots/etapa-19.1-19.4/`.
+  Inspeção visual amostral em 320 × 568, 390 × 844 e 1440 × 900. A automação
+  verificou teclado, primeiro erro, retorno de foco e largura da página.
+
+Build e lint passaram. Bundle em kB com 469,48 na entrada, 24,53 na
+jornada, 40,34 na consulta, 29,80 no compartilhado e 11,72 em Coleta e
+Prontidão. O formulário operacional e suas dependências ampliam os módulos
+carregados sob demanda. O controle por data civil e a declaração do responsável
+continuam demonstrativos. A sessão é compartilhada, os contextos são por aba,
+o fallback de mutação é local e as abas antigas devem ser recarregadas.

@@ -338,3 +338,10 @@ substituição, estados operacionais, autorizações do motorista vinculado,
 histórico de designações e divisão futura de cancelamento e execução.
 O diagnóstico deverá considerar DEC-022, DEC-025, DEC-050, DEC-051,
 RN012, RU011, RF009 e US-011. Essas definições permanecem em aberto.
+
+### Após 19.1–19.4
+
+Alertas completos, avisos de impacto cadastral e projeções específicas
+para o cliente e o motorista vinculado continuam em 19.5–19.6.
+O fechamento integrado será em 19.7. Início, execução, cancelamento,
+agenda real e pagamento permanecem posteriores.

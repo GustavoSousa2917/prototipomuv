@@ -271,3 +271,12 @@ demonstrativa. RF009 e RNF003 continuam pendentes. RN012 e US-011
 mantêm cobertura operacional parcial. IN-003 preserva RF016 provisório;
 IN-004 segue aberto, IN-014 pendente e IN-017 parcial.
 O encerramento refere-se ao recorte demonstrativo do protótipo.
+
+#### Designação pré-execução em 19.1–19.4
+
+RF009 abrange designação demonstrativa e substituição equivalente
+pré-execução. O bloqueio de início aguarda a implementação do início.
+RN012 e US-011 ampliam a cobertura demonstrativa; RU011 permanece
+parcial. RN013 mantém comunicação proativa pendente em IN-014.
+RF005–RF008 mantêm cobertura anterior. IN-003 e RF016 provisório,
+IN-004, IN-014, IN-017 e RNF003 mantêm a situação vigente.

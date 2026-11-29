@@ -1,10 +1,12 @@
+import FreightAssignmentPanel from './FreightAssignmentPanel'
+import type { AssignmentOperation } from '../../services/freightAssignments'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { contractedFreightRoutes, freightRequestRoutes } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
-import { freightRequestStatusLabels, responseLabels } from '../../domain/freightRequest'
+import { freightOperationalStatusLabels, freightRequestStatusLabels, responseLabels } from '../../domain/freightRequest'
 import FreightRequestDecisionForm from './FreightRequestDecisionForm'
 import type { DecisionOperation } from '../../services/freightRequestDecisions'
 import { listContractedFreights, readContractedFreight } from '../../services/freightRequestQueries'
@@ -45,7 +47,7 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
     : { origin: 'Coleta', destination: 'Entrega' }
   return <>
     <Card className="space-y-3">
-      <p className="font-semibold">{item.freight ? 'Frete contratado · Aguardando designação.' : freightRequestStatusLabels[item.status] + '.'}</p>
+      <p className="font-semibold">{item.freight ? 'Frete contratado · ' + freightOperationalStatusLabels[item.freight.status] + '.' : freightRequestStatusLabels[item.status] + '.'}</p>
       <RequestFacts item={item} />
       <dl className="grid gap-3 sm:grid-cols-2">
         {item.clientName && <Detail label="Cliente">{item.clientName}</Detail>}
@@ -57,7 +59,7 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
         <Detail label="Data da contratação"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
       </dl>}
       <p>Disponibilidade não verificada. {item.freight
-        ? 'Os recursos operacionais ainda não foram designados.'
+        ? item.freight.status === 'PRONTO_INICIO' ? 'Recursos operacionais designados.' : 'Os recursos operacionais ainda não foram designados.'
         : 'Nenhum frete contratado. Nenhum recurso reservado ou designado.'}</p>
     </Card>
     <FreightNeedSummary heading="h2" need={item.need} meters={item.estimate.meters}
@@ -115,6 +117,8 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
   const [uncertain, setUncertain] = useState<{ scope: string; operation: ResponseOperation }>()
   const pending = uncertain?.scope === scopeKey ? uncertain.operation : undefined
   const [uncertainDecision, setUncertainDecision] = useState<Record<string, DecisionOperation | undefined>>({})
+  const [pendingAssignments, setPendingAssignments] = useState<Record<string, AssignmentOperation | undefined>>({})
+  const assignmentKey = JSON.stringify([audience, freteId, activeKey, user?.id])
   const requestPath = freightRequestRoutes[audience]
   const freightPath = contractedFreightRoutes[audience]
   const listPath = freightOnly ? freightPath : requestPath
@@ -170,7 +174,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
           {result.data.map((item) => <li key={item.id}>
             <Card className="space-y-3">
               <h2 className="font-semibold">{freightOnly ? 'Frete ' + item.freight?.id : 'Solicitação ' + item.id}</h2>
-              <p>{freightOnly ? 'Aguardando designação' : freightRequestStatusLabels[item.status]}.</p>
+              <p>{freightOnly && item.freight ? freightOperationalStatusLabels[item.freight.status] : freightRequestStatusLabels[item.status]}.</p>
               <RequestFacts item={item} showNeed />
               {freightOnly && item.freight && <dl className="grid gap-3 sm:grid-cols-2">
                 <Detail label="Contraparte">{item.counterpart}</Detail>
@@ -187,6 +191,10 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
       </> : <>
         <p role="status">{freightOnly ? 'Frete ' + result.data.freight?.id : 'Solicitação ' + result.data.id}</p>
         <RequestDetail item={result.data} />
+        {freightOnly && audience !== 'client' && result.data.freight &&
+          <FreightAssignmentPanel key={assignmentKey} audience={audience} freight={result.data.freight} refresh={refresh}
+            pending={pendingAssignments[assignmentKey]}
+            setPending={(operation) => setPendingAssignments((current) => ({ ...current, [assignmentKey]: operation }))} />}
         <div className="flex flex-wrap gap-4">
           {freightOnly && <Link className={linkStyle} to={requestPath + '/' + result.data.id}>Ver solicitação de origem</Link>}
           {!freightOnly && result.data.freight &&

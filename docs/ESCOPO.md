@@ -217,3 +217,13 @@ independente. Web Locks coordena abas cooperantes, com fallback local
 abas antigas antes de operar com os novos estados. Identidades
 independentes podem representar necessidades semelhantes.
 Reserva, designação, execução, cancelamento e pagamento ficam fora.
+
+### Etapas 19.1–19.4
+
+Designação e substituição equivalente pré-execução por autônomo,
+empresa e cooperativa. A designação confirmada move o frete para
+Pronto para iniciar, com declaração de disponibilidade e controle
+conservador por data civil. O controle pode bloquear viagens
+sequenciais no mesmo dia e deixar escapar trajetos entre datas.
+Agenda e disponibilidade real ficam fora do escopo, assim como
+execução, cancelamento e pagamento.

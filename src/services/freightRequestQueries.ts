@@ -73,6 +73,14 @@ function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[]) {
         grams: row.need.grams, liters: row.need.liters, commonService: row.need.commonService, dimensions: row.need.dimensions }
   return {
     ...summarize(row, scope), need, operational: row.operational, revision: row.revision,
+    freight: row.freight && { id: row.freight.id, cents: row.freight.cents, at: row.freight.event.at, status: row.freight.status,
+      ...(scope.kind === 'provider' ? { operationalRevision: row.freight.operational?.revision ?? 0,
+        assignments: row.freight.operational?.assignments.map(({ id, professionalId, vehicleId, linkId, reason, date, snapshot, event }) => ({
+          id, professionalId, vehicleId, linkId, reason, date, at: event.at,
+          snapshot: { driverName: snapshot.driverName, plate: snapshot.plate, vehicleName: snapshot.vehicleName,
+            color: snapshot.color, capacity: snapshot.capacity },
+        })) } : {}),
+    },
     responseId: scope.kind === 'client' ? row.response?.id ?? null : null,
     decision: row.decision && { kind: row.decision.kind, at: row.decision.event.at, reason: row.decision.reason },
     canRetry: scope.kind === 'client' && retryableStatuses.has(row.status) && latestAttempt(rows, scope.id, row.needId)?.id === row.id,

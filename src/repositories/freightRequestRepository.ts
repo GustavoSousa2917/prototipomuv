@@ -1,7 +1,7 @@
 import { isCommercialFreightRequest, isFreightRequest, legacySnapshot, requestContent, upgradeFreightRequest } from '../domain/freightRequest'
-import { retryableStatuses } from '../domain/freightRequest'
+import { assignmentAtConflict, retryableStatuses } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
-import type { FreightRequest } from '../domain/freightRequest'
+import type { FreightAssignment, FreightRequest } from '../domain/freightRequest'
 
 export const legacyFreightRequestStorageKey = 'muv.freightRequests.v1'
 export const freightRequestStorageKey = 'muv.freightRequests.v2'
@@ -15,7 +15,8 @@ export function requestIdentities(row: FreightRequest) {
   return [row.id, row.operationId, row.initialEvent.id,
     ...(row.response ? [row.response.id, row.response.operationId, row.response.event.id] : []),
     ...(row.decision ? [row.decision.operationId, row.decision.event.id] : []),
-    ...(row.freight ? [row.freight.id, row.freight.event.id] : [])]
+    ...(row.freight ? [row.freight.id, row.freight.event.id] : []),
+    ...(row.freight?.operational?.assignments.flatMap((item) => [item.id, item.operationId, item.event.id]) ?? [])]
 }
 
 function validChains(rows: FreightRequest[]) {
@@ -47,10 +48,33 @@ function validChains(rows: FreightRequest[]) {
   return visited.size === rows.length
 }
 
+function uniqueCurrentAssignments(rows: FreightRequest[]) {
+  const drivers = new Set<string>()
+  const vehicles = new Set<string>()
+  for (const row of rows) {
+    const item = row.freight?.operational?.assignments.at(-1)
+    if (!item) continue
+    const driver = JSON.stringify([item.date, item.professionalId])
+    const vehicle = JSON.stringify([item.date, item.vehicleId])
+    if (drivers.has(driver) || vehicles.has(vehicle)) return false
+    drivers.add(driver)
+    vehicles.add(vehicle)
+  }
+  return true
+}
+
+export function hasFreightConflict(rows: readonly FreightRequest[], freightId: string, date: string,
+  pair: Pick<FreightAssignment, 'professionalId' | 'vehicleId'>) {
+  return rows.some(({ freight }) => {
+    const current = freight?.operational?.assignments.at(-1)
+    return freight?.id !== freightId && current && assignmentAtConflict({ ...pair, date }, current)
+  })
+}
+
 function validate(rows: unknown): FreightRequest[] {
   if (!Array.isArray(rows) || !rows.every(isCommercialFreightRequest)
     || !unique([...new Set(rows.map((row) => row.needId)), ...rows.flatMap(requestIdentities)])
-    || !validChains(rows)) {
+    || !validChains(rows) || !uniqueCurrentAssignments(rows)) {
     throw new InvalidFreightRequests('Solicitações inconsistentes.')
   }
   return rows
@@ -102,6 +126,22 @@ function readCollection() {
 export const freightRequestRepository = {
   read() {
     return readCollection().rows
+  },
+  // O único campo mutável aqui é o ramo operacional do frete.
+  publishAssignment(previous: readonly FreightRequest[], freightId: string, assignment: FreightAssignment) {
+    const current = readCollection()
+    if (requestContent(current.rows) !== requestContent(previous)) {
+      throw new InvalidFreightRequests('A coleção comercial mudou durante a operação.')
+    }
+    const row = current.rows.find((item) => item.freight?.id === freightId)
+    if (!row?.freight) throw new InvalidFreightRequests('Frete não encontrado.')
+    const history = row.freight.operational
+    const next: FreightRequest = { ...row, freight: {
+      ...row.freight, status: 'PRONTO_INICIO',
+      operational: { revision: (history?.revision ?? 0) + 1, assignments: [...(history?.assignments ?? []), assignment] },
+    } }
+    const rows = validate(current.rows.map((item) => item.id === row.id ? next : item))
+    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
   },
   // Publicação dentro do lock compartilhado; uma única escrita para cada mutação.
   publish(previous: readonly FreightRequest[], request: FreightRequest) {
