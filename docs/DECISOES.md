@@ -786,3 +786,77 @@ das abas antigas permanecem limitações do protótipo.
 cliente e histórico na área do prestador. Alertas completos, avisos
 cadastrais e novas projeções de cliente e motorista vinculado ficam
 para 19.5–19.6. IN-014 permanece aberto para comunicação proativa.
+
+## DEC-056 — Execução e ciclo operacional dos fretes
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P20-01 | Ciclo operacional demonstrativo completo, incluindo ocorrências simples. |
+| P20-02 | Sete estados e transições autorizadas, preservando a contratação. |
+| P20-03 | Separação de capacidades entre cliente, executor e gestor. |
+| P20-04 | Início exclusivamente na data civil contratada, mediante revalidação. |
+| P20-05 | Ocorrência independente, interrupção explícita e retomada revalidada. |
+| P20-06 | Substituição após início exclusivamente em INTERROMPIDO. |
+| P20-07 | Conclusão declarada por modalidade, sem coleta de documento do recebedor. |
+| P20-08 | Cancelamento unilateral exclusivamente antes do início. |
+| P20-09 | Encerramento sem conclusão exclusivamente a partir de INTERROMPIDO. |
+| P20-10 | Conflito por data civil combinado com ocupação ativa e liberação nos terminais. |
+| P20-11 | Preservação das operações cadastrais e saída limitada de contingência pelo gestor. |
+| P20-12 | Extensão compatível de v2 e histórico operacional imutável. |
+| P20-13 | Publicação única, concorrência, revisão e recuperação idempotente. |
+| P20-14 | Acompanhamento por eventos, consultas autorizadas e interface integrada. |
+
+| Origem → destino | Ação | Entrega |
+|---|---|---|
+| AGUARDANDO_DESIGNACAO → PRONTO_INICIO | Designação pelo prestador | DEC-055 |
+| PRONTO_INICIO → PRONTO_INICIO | Substituição equivalente pelo prestador | DEC-055 |
+| PRONTO_INICIO → EM_EXECUCAO | Início pelo executor | 20.3 |
+| EM_EXECUCAO → INTERROMPIDO | Interrupção pelo executor ou gestor em contingência | 20.4 |
+| EM_EXECUCAO → CONCLUIDO | Conclusão pelo executor | 20.4 |
+| AGUARDANDO_DESIGNACAO ou PRONTO_INICIO → CANCELADO | Cancelamento pelo cliente titular ou prestador responsável | 20.4 |
+| INTERROMPIDO → ENCERRADO_SEM_CONCLUSAO | Encerramento pelo executor ou gestor em contingência | 20.4 |
+| INTERROMPIDO → EM_EXECUCAO | Retomada pelo executor da designação vigente | 20.5 |
+| INTERROMPIDO → INTERROMPIDO | Substituição equivalente pelo prestador | 20.6 |
+| EM_EXECUCAO ou INTERROMPIDO → mesmo estado | Ocorrência pelo executor ou gestor autorizado | 20.5–20.7 |
+
+O início revalida o par vigente, a disponibilidade declarada, conflitos
+na data contratada e ocupação ativa, sem tarifa vigente ou comprovação
+adicional de acomodação. O horário pretendido é informativo. Data
+contratada, data civil avaliada e instante de início são separados.
+Retomada requer justificativa, confirmação e revalidação na data atual.
+Substituição após início requer interrupção prévia, equivalência, novo
+par apto, justificativa e declaração. Retomada e substituição durante
+interrupção também verificam ocupação ativa.
+
+Os estados CONCLUIDO, CANCELADO e ENCERRADO_SEM_CONCLUSAO são terminais
+e liberam os recursos sem escrita adicional. A interrupção conserva
+ocupação. A designação em data futura distinta permanece possível.
+O estado comercial permanece Contratada. O cancelamento é pré-início,
+unilateral e justificado. O encerramento sem conclusão exige interrupção
+aberta, justificativa, declaração de incompletude e confirmação.
+Interrupção e encerramento pelo gestor exigem contingência declarada,
+justificativa e autoria próprias. O fim do vínculo retira acesso do
+motorista. Operações cadastrais continuam permitidas com aviso revalidado.
+
+A conclusão exige declaração explícita de deslocamento ou entrega,
+confirmação e autorização atual do executor, independentemente de
+nova prova de aptidão. Para Encomendas, registre nome de apresentação
+do recebedor e data e horário declarados, entre início efetivo e instante
+atual, separados do instante de registro. O documento continua opcional
+na DEC-029.2 e fica fora da coleta demonstrativa. Não há confirmação
+posterior do cliente nem consequência financeira automática.
+
+O catálogo de ocorrências aprovado inclui problema com o veículo,
+imprevisto com o motorista, condições do percurso, imprevisto com
+embarque ou coleta, imprevisto com desembarque ou entrega e Outros.
+Descrições, justificativas e observações têm limite de 500 caracteres.
+Ocorrências, retomada, substituição durante interrupção e acompanhamento
+ampliado ficam para 20.5–20.7. Nesta entrega, a consulta mostra início e
+último evento. O executor recebe confirmação antes de perder a consulta
+operacional do terminal, sem aquisição de histórico independente.
+
+A extensão usa a coleção v2 e eventos operacionais com sequência,
+revisão, autoria, contexto, operação e referência aos retratos existentes.
+A fonte v1 fica intacta. Reautorização e publicação ocorrem no lock
+existente, com recuperação somente leitura. Alteração de acordo e
+comunicação proativa permanecem fora deste incremento.

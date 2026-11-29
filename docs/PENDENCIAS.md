@@ -365,3 +365,10 @@ retomada, conclusão, cancelamento, encerramento sem conclusão,
 substituição durante a execução, liberação dos recursos, histórico
 operacional e mudanças cadastrais durante a execução. A divisão exata
 do escopo depende do diagnóstico e de aprovação.
+
+### Após 20.1–20.4
+
+Retomada, ocorrências, substituição em interrupção e acompanhamento
+ampliado permanecem para 20.5–20.7. A validação integrada da Etapa 20
+segue posterior. IN-014 permanece pendente para comunicação proativa.
+Casos sem titular ou responsável autenticável aguardam governança.

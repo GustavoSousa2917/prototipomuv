@@ -2469,3 +2469,63 @@ A Etapa 19 fica encerrada no recorte demonstrativo pré-execução.
 As verificações não reproduziram defeito funcional. O diff de
 encerramento é exclusivamente documental. A próxima atividade é
 o diagnóstico da Etapa 20, sujeito a aprovação do escopo.
+
+## Etapas 20.1–20.4 — Início e encerramento operacional
+
+A Etapa 19 foi encerrada e sincronizada em
+`9c0c6a1cf4059f2d1d5b69dc8eb878359cca2003`. A DEC-056 registra P20-01
+a P20-14 e distingue a máquina aprovada das transições entregues.
+Início, interrupção, conclusão, cancelamento pré-início e encerramento
+sem conclusão estão disponíveis nas rotas atuais, conforme a autorização.
+Ocorrências, retomada, substituição em interrupção e acompanhamento
+ampliado permanecem posteriores.
+
+O início revalida o par concreto no dia contratado e bloqueia ocupação
+ativa incompatível. A interrupção mantém os recursos. A publicação de um
+terminal libera os recursos por derivação e preserva o histórico.
+A conclusão de encomendas separa o horário declarado do instante de
+registro e não coleta documento. O gestor pode interromper ou encerrar
+mediante contingência declarada e justificativa próprias. O fim do
+vínculo retira o acesso do motorista. O resultado terminal da própria
+operação é apresentado na página antes de retirar o detalhe autorizado.
+
+Eventos, revisões e retratos mantêm a estrutura anterior por extensão
+compatível de v2. O lock existente reautoriza antes de cada mutação.
+Resultado indeterminado mantém a operação em memória no aplicativo
+aberto, por conta, contexto e frete, até consulta ou recuperação.
+A fonte v1, o contrato, o valor e a revisão comercial são preservados.
+
+### Validação direcionada
+
+| Jornada | Evidência executada |
+|---|---|
+| A — Início | Autônomo e motorista da cooperativa pela interface, motorista da empresa pelo serviço. Data futura, passada e contratada, gestor ou cliente impedido, par inapto ou inconclusivo e tarifa ilegível. |
+| B — Conclusão | Pessoas e Encomendas pela interface, entrega anterior ao início ou futura bloqueada, conclusão sem nova prova de aptidão, recuperação, recibo e retirada da consulta do motorista. |
+| C — Cancelamento | Cliente pela interface e autônomo e gestor pelo serviço. Pré-designação, após designação, data passada e pós-início bloqueado. Justificativas inválidas e preservação do estado comercial. |
+| D — Contingência | Encerramento de vínculo com aviso de ocupação, consulta retirada, interrupção e encerramento por gestor com autoria real e referência à interrupção. Encerramento pelo executor também exercitado. |
+| E — Ocupação e concorrência | Datas distintas, mesmo profissional entre organizações, mesmo veículo com motoristas distintos, interrupção mantendo ocupação, liberação terminal e disputas entre ações. Contexto e cadastro foram alterados durante a espera pelo Web Lock. |
+| F — Persistência | Fonte v1 preenchida por fixture, v2 inconsistente sem fallback, falha de escrita, resultado indeterminado e recuperação sem escrita e recuperação da designação e da contratação anteriores. |
+
+As jornadas combinaram interface, contratos e fixtures controladas.
+Abas cooperantes compartilharam a sessão nas disputas. Participantes
+distintos alternaram sessão. A instrumentação contou uma escrita em v2
+no início e comparou LocalStorage e SessionStorage íntegros em avaliações,
+recusas, falha de escrita e recuperações. O encerramento cadastral foi
+comparado com a coleção comercial anterior.
+
+Os três executores finais encerraram o Chromium com código zero.
+A tentativa preliminar com código um usava uma fonte profissional
+ilegível para exercitar avaliação inconclusiva. A fonte também afetava
+a resolução da titularidade. O caso foi repetido com a fonte regional
+ilegível, isolando a avaliação do par.
+
+Sete situações foram medidas nas seis resoluções, com 42 capturas.
+A inspeção visual amostral abrangeu 320 × 568, 390 × 844 e 1440 × 900.
+Foram verificados rótulos, foco inicial, primeiro erro, retorno de foco
+por teclado e largura da página. Evidências em
+`/workspaces/muv-test-tools/screenshots/etapa-20.1-20.4/`.
+
+Build e lint passaram. Em kB, entrada 470,49, jornada 24,57, consulta 37,78,
+motorista 3,33, atualização e consultas compartilhadas 24,69 e repositório
+comercial 22,17. As ações e os formulários ampliam o compartilhado
+carregado sob demanda. A validação integrada da Etapa 20 permanece aberta.

@@ -1172,3 +1172,17 @@ Encerrar vínculo e inativar veículo reavaliam o impacto dentro do
 lock existente. Se o aviso mudar, a interface solicita confirmação
 atualizada. Impacto confirmado ou inconclusivo permite prosseguir
 com a alteração cadastral sem escrever na coleção de fretes.
+
+### Execução inicial em 20.1–20.4
+
+A DEC-056 estende o ramo operacional de `muv.freightRequests.v2` com
+eventos sequenciais e referências às designações. Fretes anteriores
+continuam legíveis sem esses eventos. O índice de conflitos por data
+ignora terminais. O conjunto de ocupações ativas é derivado de
+EM_EXECUCAO e INTERROMPIDO. Uma transição terminal libera ambos os
+controles na publicação do próprio frete.
+
+O serviço distingue cliente, autônomo, motorista no vínculo exato
+e gestor. Reautoriza e reavalia dentro de um único Web Lock e recupera
+repetições sem gravar. O fallback é por aba e não há transação global.
+Abas antigas precisam ser recarregadas antes de operar com novos estados.

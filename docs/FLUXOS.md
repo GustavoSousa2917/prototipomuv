@@ -293,3 +293,12 @@ as condições e pode regularizar o cadastro ou substituir o par pela
 ação existente. Cliente e motorista recebem alertas proporcionais ao
 escopo. Na substituição, o acesso do motorista acompanha a designação
 vigente. No encerramento, o acesso pelo vínculo cessa.
+
+### Fluxo entregue em 20.1–20.4
+
+O executor inicia após avaliação atual do par e da ocupação. Pode
+concluir durante a execução ou registrar interrupção com justificativa.
+O encerramento sem conclusão exige uma interrupção aberta. O gestor
+registra interrupção ou encerramento em contingência com autoria
+própria. Antes de qualquer início, cliente ou prestador pode cancelar.
+O resultado operacional não retira o estado comercial Contratada.

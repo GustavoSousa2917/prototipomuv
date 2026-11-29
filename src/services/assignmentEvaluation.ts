@@ -1,4 +1,4 @@
-import { isCnhCurrent } from '../domain/driverProfessional'
+import { civilDate, isCnhCurrent } from '../domain/driverProfessional'
 import { evaluateSpecificFreight, fitsFreightNeed } from '../domain/freightNeed'
 import type { AssignmentSnapshot, ContractedFreight, FreightRequest, ResourcePair } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
@@ -35,16 +35,16 @@ export function resources(scope: ReadinessScope & { label: string }, row: Freigh
 
 export function evaluateAssignment(current: {
   scope: ReadinessScope & { label: string }; row: FreightRequest; freight: ContractedFreight; rows: FreightRequest[]
-}, pair: ResourcePair, date: Date, sources = readProviderFacts(false)) {
+}, pair: ResourcePair, date: Date, sources = readProviderFacts(false), phase: 'planned' | 'current' = 'planned') {
   const { scope, row, freight, rows } = current
-  if (!isCnhCurrent(row.need.date, date)) return { kind: 'ineligible', reason: 'date' } as const
+  if (phase === 'planned' && !isCnhCurrent(row.need.date, date)) return { kind: 'ineligible', reason: 'date' } as const
   const options = resources(scope, row, sources)
   if (!options) return { kind: 'inconclusive' } as const
   const driver = options.drivers.find((item) => item.professionalId === pair.professionalId && item.linkId === pair.linkId)
   const vehicle = options.vehicles.find((item) => item.id === pair.vehicleId)
   if (!driver || !vehicle) return { kind: 'ineligible', reason: !driver ? 'driver' : 'vehicle' } as const
   const { facts, regions } = collectReadiness(scope, options.facts, pair.linkId ?? undefined)
-  const category = evaluateSpecificFreight(row.need, {
+  const category = evaluateSpecificFreight(phase === 'current' ? { ...row.need, date: civilDate(date) } : row.need, {
     originMunicipality: row.origin.municipalityCode, destinationMunicipality: row.destination.municipalityCode,
   }, facts, regions, known([vehicle]), date, false).find((item) => item.type === row.category)
   if (category?.state === 'inconclusive') return { kind: 'inconclusive', category } as const

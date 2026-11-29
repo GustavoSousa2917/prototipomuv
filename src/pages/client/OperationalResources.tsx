@@ -1,3 +1,5 @@
+import { isTerminalFreight } from '../../domain/freightRequest'
+import type { FreightStatus } from '../../domain/freightRequest'
 import { compatibilityReasons } from '../../domain/vehicleCompatibility'
 import { readinessReasons } from '../operational/readinessReasons'
 import type { FreightRequestListItem } from '../../services/freightRequestQueries'
@@ -11,21 +13,22 @@ const reasons = {
   provider: 'Revise o cadastro e a responsabilidade do prestador.',
 } as const
 
-export default function OperationalResources({ resource, provider = false }: {
-  resource: NonNullable<FreightRequestListItem['resource']>; provider?: boolean
+export default function OperationalResources({ resource, provider = false, status }: {
+  resource: NonNullable<FreightRequestListItem['resource']>; provider?: boolean; status?: FreightStatus
 }) {
   const { historical, driverName, vehicle, assessment } = resource
+  const terminal = status && isTerminalFreight(status)
   return <div className="space-y-1">
     <p>{driverName ? 'Motorista designado: ' + driverName : 'Motorista no registro histórico: ' + historical.driverName + '. Nome atual não confirmado.'}</p>
     <p>{vehicle ? 'Veículo atual: ' + [vehicle.vehicleName, vehicle.color, vehicle.plate].join(' · ')
       : 'Veículo no registro histórico: ' + [historical.vehicleName, historical.color, historical.plate].join(' · ') + '. Identificação atual não confirmada.'}</p>
     {provider && <p>Identificação na designação: {[historical.driverName, historical.vehicleName, historical.color, historical.plate].join(' · ')}.</p>}
-    <p role="status">{assessment.kind === 'eligible' ? (provider ? 'Condições demonstrativas atuais atendidas.' : '')
+    {!terminal && <p role="status">{assessment.kind === 'eligible' ? (provider ? 'Condições demonstrativas atuais atendidas.' : '')
       : 'Designação exige revisão operacional.'}{provider && (assessment.kind === 'inconclusive'
         ? ' A avaliação atual ficou inconclusiva. Confira as fontes cadastrais e os dados do par.'
         : assessment.kind === 'conflict' ? ' Há conflito conhecido na data.'
-          : 'reason' in assessment && assessment.reason !== undefined ? ' ' + reasons[assessment.reason] : '')}</p>
-    {provider && 'reasons' in assessment && !!(assessment.reasons?.length || assessment.compatibilityReasons?.length) && <ul className="list-disc ps-5">
+          : 'reason' in assessment && assessment.reason !== undefined ? ' ' + reasons[assessment.reason] : '')}</p>}
+    {!terminal && provider && 'reasons' in assessment && !!(assessment.reasons?.length || assessment.compatibilityReasons?.length) && <ul className="list-disc ps-5">
       {assessment.reasons?.map((reason) => <li key={reason}>{readinessReasons[reason]}</li>)}
       {assessment.compatibilityReasons?.map((reason) => <li key={reason}>{compatibilityReasons[reason]}</li>)}
     </ul>}

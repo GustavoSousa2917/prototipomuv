@@ -95,6 +95,7 @@ export async function confirmFreightAssignment(audience: Audience, operation: As
       }
       const existing = replay(current, input)
       if (existing.kind !== 'missing') return existing
+      if (current.freight.status !== 'AGUARDANDO_DESIGNACAO' && current.freight.status !== 'PRONTO_INICIO') return { kind: 'impeded' } as const
       const history = current.freight.operational
       const previous = history?.assignments.at(-1)
       if ((history?.revision ?? 0) !== input.revision || (previous?.id ?? null) !== input.previousId) return { kind: 'stale' } as const

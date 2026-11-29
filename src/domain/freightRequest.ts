@@ -205,6 +205,11 @@ export type ContractedFreight = {
 export const freightOperationalStatusLabels = {
   AGUARDANDO_DESIGNACAO: 'Aguardando designação',
   PRONTO_INICIO: 'Pronto para iniciar',
+  EM_EXECUCAO: 'Em execução',
+  INTERROMPIDO: 'Interrompido',
+  CONCLUIDO: 'Concluído',
+  CANCELADO: 'Cancelado',
+  ENCERRADO_SEM_CONCLUSAO: 'Encerrado sem conclusão',
 } as const
 
 export type ResourcePair = { professionalId: string; vehicleId: string; linkId: string | null }
@@ -220,7 +225,114 @@ export type FreightAssignment = ResourcePair & {
   snapshot: AssignmentSnapshot
   event: { id: string; kind: 'assigned' | 'replaced'; actorId: string; at: string; sequence: number }
 }
-export type FreightOperationHistory = { revision: number; assignments: FreightAssignment[] }
+export type FreightStatus = keyof typeof freightOperationalStatusLabels
+export const freightActions = {
+  start: { label: 'Iniciar frete', from: ['PRONTO_INICIO'], to: 'EM_EXECUCAO' },
+  interrupt: { label: 'Interromper execução', from: ['EM_EXECUCAO'], to: 'INTERROMPIDO' },
+  finish: { label: 'Concluir frete', from: ['EM_EXECUCAO'], to: 'CONCLUIDO' },
+  cancel: { label: 'Cancelar frete', from: ['AGUARDANDO_DESIGNACAO', 'PRONTO_INICIO'], to: 'CANCELADO' },
+  close: { label: 'Encerrar sem conclusão', from: ['INTERROMPIDO'], to: 'ENCERRADO_SEM_CONCLUSAO' },
+} as const satisfies Record<string, { label: string; from: readonly FreightStatus[]; to: FreightStatus }>
+export type FreightAction = keyof typeof freightActions
+
+export function allowsFreightAction(status: FreightStatus, action: FreightAction) {
+  const origins: readonly FreightStatus[] = freightActions[action].from
+  return origins.includes(status)
+}
+
+export function isTerminalFreight(status: FreightStatus) {
+  return status === 'CONCLUIDO' || status === 'CANCELADO' || status === 'ENCERRADO_SEM_CONCLUSAO'
+}
+
+export function occupiesResources(status: FreightStatus) {
+  return status === 'EM_EXECUCAO' || status === 'INTERROMPIDO'
+}
+
+export type FreightExecutionEvent = {
+  id: string; operationId: string; freightId: string; action: FreightAction
+  from: FreightStatus; to: FreightStatus; revision: number; sequence: number
+  actorId: string; context: string; at: string; assignmentId: string | null
+  interruptionId: string | null; reason: string; notes: string; contingency: boolean
+  civilDate: string | null; contractedDate: string | null
+  declaration: boolean
+  delivery: { recipient: string; date: string; time: string; at: string; offsetMinutes: number } | null
+}
+export type FreightOperationHistory = { revision: number; assignments: FreightAssignment[]; events?: FreightExecutionEvent[] }
+
+export const freightEventLabels: Record<FreightAction, string> = {
+  start: 'Início registrado', interrupt: 'Interrupção registrada', finish: 'Conclusão declarada',
+  cancel: 'Cancelamento registrado', close: 'Encerramento sem conclusão registrado',
+}
+
+export function freightExecutionSummary(freight: ContractedFreight) {
+  const events = freight.operational?.events ?? []
+  return { startedAt: events.find(({ action }) => action === 'start')?.at,
+    latest: events.length ? { action: events[events.length - 1].action, at: events[events.length - 1].at } : undefined }
+}
+
+export function isFreightAction(value: unknown): value is FreightAction {
+  return typeof value === 'string' && Object.hasOwn(freightActions, value)
+}
+
+export function isDeliveryTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/.test(value)
+}
+
+function operationalText(value: unknown): value is string {
+  return typeof value === 'string' && value === value.trim() && value.length <= 500
+}
+
+function validExecutionEvents(events: unknown[], freight: Record<string, unknown>, need: FreightNeed,
+  recipient: ProviderReference, assignment: FreightAssignment | undefined, count: number, contractedAt: string) {
+  let status: FreightStatus = assignment ? 'PRONTO_INICIO' : 'AGUARDANDO_DESIGNACAO'
+  let startedAt: string | undefined
+  let startedBy: string | undefined
+  let lastAt = assignment?.event.at ?? contractedAt
+  let interruptionId: string | null = null
+  for (const [index, event] of events.entries()) {
+    if (!shape(event, ['id', 'operationId', 'freightId', 'action', 'from', 'to', 'revision', 'sequence', 'actorId',
+      'context', 'at', 'assignmentId', 'interruptionId', 'reason', 'notes', 'contingency', 'civilDate', 'contractedDate',
+      'declaration', 'delivery'])
+      || !isRequestIdentity(event.id) || !isRequestIdentity(event.operationId) || event.freightId !== freight.id
+      || !isFreightAction(event.action) || !allowsFreightAction(status, event.action)
+      || event.from !== status || event.to !== freightActions[event.action].to
+      || event.revision !== count + index + 1 || event.sequence !== count + index + 5
+      || !label(event.actorId) || !isoInstant(event.at) || event.at < lastAt
+      || event.assignmentId !== (assignment?.id ?? null) || event.interruptionId !== (event.action === 'close' ? interruptionId : null)
+      || !operationalText(event.reason) || !operationalText(event.notes) || typeof event.contingency !== 'boolean'
+      || event.declaration !== (event.action === 'finish' || event.action === 'close')) return false
+    const context = recipient.kind === 'autonomous' ? 'autonomous' : recipient.kind + ':' + recipient.organizationId
+    const provider = event.context === context && (recipient.kind !== 'autonomous' || event.actorId === freight.autonomousResponsibleId)
+    const executor = recipient.kind === 'autonomous' ? provider : !!assignment && event.context === 'linkedDriver:' + assignment.linkId
+    if (event.action === 'cancel') {
+      if ((!provider && !(event.context === 'client' && event.actorId === freight.clientId)) || event.contingency) return false
+    } else if (event.contingency) {
+      if (recipient.kind === 'autonomous' || !provider || (event.action !== 'interrupt' && event.action !== 'close')) return false
+    } else if (!executor || (startedBy && startedBy !== event.actorId)) return false
+    if (Boolean(event.reason) !== (event.action === 'cancel' || event.action === 'interrupt' || event.action === 'close')
+      || (event.notes && event.action !== 'close' && event.action !== 'finish')) return false
+    if (event.action === 'start') {
+      if (!assignment || event.civilDate !== need.date || event.contractedDate !== need.date) return false
+      startedAt = event.at
+      startedBy = event.actorId
+    } else if (event.civilDate !== null || event.contractedDate !== null) return false
+    if (event.action === 'interrupt') interruptionId = event.id as string
+    if (event.action === 'close' && !interruptionId) return false
+    if (event.action === 'finish' && need.modality === 'ENCOMENDA') {
+      const delivery = event.delivery
+      if (!shape(delivery, ['recipient', 'date', 'time', 'at', 'offsetMinutes']) || !operationalText(delivery.recipient) || !delivery.recipient
+        || !isCalendarDate(delivery.date) || !isDeliveryTime(delivery.time) || !isoInstant(delivery.at)
+        || typeof delivery.offsetMinutes !== 'number' || !Number.isInteger(delivery.offsetMinutes)
+        || Math.abs(delivery.offsetMinutes) > 24 * 60
+        || !startedAt || delivery.at < startedAt || delivery.at > event.at) return false
+      const local = new Date(Date.parse(delivery.at) - delivery.offsetMinutes * 60_000).toISOString()
+      if (!local.startsWith(delivery.date + 'T' + delivery.time)) return false
+    } else if (event.delivery !== null) return false
+    lastAt = event.at
+    status = freightActions[event.action].to
+  }
+  return status === freight.status
+}
 
 export function assignmentChanges(pair: ResourcePair, previous: ResourcePair) {
   return pair.professionalId !== previous.professionalId || pair.vehicleId !== previous.vehicleId
@@ -233,9 +345,11 @@ export function assignmentAtConflict(left: Pick<FreightAssignment, 'date' | 'pro
 function validFreightOperations(freight: Record<string, unknown>, need: FreightNeed, recipient: ProviderReference, createdAt: string) {
   if (freight.status === 'AGUARDANDO_DESIGNACAO') return !Object.hasOwn(freight, 'operational')
   const operations = freight.operational
-  if (freight.status !== 'PRONTO_INICIO' || !shape(operations, ['revision', 'assignments'])
-    || !Array.isArray(operations.assignments) || !operations.assignments.length
-    || operations.revision !== operations.assignments.length) return false
+  if (!record(operations) || !shape(operations, ['revision', 'assignments', ...(Object.hasOwn(operations, 'events') ? ['events'] : [])])
+    || !Array.isArray(operations.assignments)) return false
+  const events = Object.hasOwn(operations, 'events') ? operations.events : []
+  if (!Array.isArray(events) || (Object.hasOwn(operations, 'events') && !events.length)
+    || operations.revision !== operations.assignments.length + events.length) return false
   let previous: FreightAssignment | undefined
   for (const row of operations.assignments) {
     if (!shape(row, ['id', 'operationId', 'freightId', 'recipient', 'previousId', 'reason', 'date', 'available',
@@ -267,7 +381,7 @@ function validFreightOperations(freight: Record<string, unknown>, need: FreightN
         || capacity.grams < need.grams || capacity.liters < need.liters) return false
     previous = row as unknown as FreightAssignment
   }
-  return true
+  return validExecutionEvents(events, freight, need, recipient, previous, operations.assignments.length, createdAt)
 }
 
 export const retryableStatuses = new Set<FreightRequest['status']>(['declinedByProvider', 'declinedByClient', 'closedByClient'])

@@ -244,3 +244,10 @@ designados no vínculo ativo. As consultas do cliente exibem a
 identificação operacional e a ocorrência das substituições. O detalhe
 do prestador distingue retrato histórico e dados atuais. As confirmações
 cadastrais de inativação e encerramento exibem o impacto de designações.
+
+### Etapas 20.1–20.4
+
+A14 e partes de A09–A13 passam a usar os detalhes dos fretes existentes.
+Os formulários adaptam T15, T32, T34, T35 e T36. T32 cobre a interrupção
+neste incremento. T33, ocorrências e acompanhamento ampliado permanecem
+para 20.5–20.7.

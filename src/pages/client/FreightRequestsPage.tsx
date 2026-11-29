@@ -1,3 +1,6 @@
+import { pendingFreightExecution } from '../../services/freightExecution'
+import { isTerminalFreight } from '../../domain/freightRequest'
+import FreightExecutionPanel, { FreightExecutionSummary } from './FreightExecutionPanel'
 import { useFreightRefresh } from './useFreightRefresh'
 import OperationalResources from './OperationalResources'
 import { vehicleRoutes, serviceRegionRoutes, driverProfessionalRoute, environmentRoutes } from '../../constants/environmentRoutes'
@@ -62,7 +65,9 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
         <Detail label="Data da contratação"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
       </dl>}
       <p>Disponibilidade não verificada. {item.freight
-        ? item.freight.status === 'PRONTO_INICIO' ? 'Recursos operacionais designados.' : 'Os recursos operacionais ainda não foram designados.'
+        ? isTerminalFreight(item.freight.status) ? 'Recursos liberados dos controles operacionais.'
+          : item.freight.status === 'AGUARDANDO_DESIGNACAO' ? 'Os recursos operacionais ainda não foram designados.'
+            : 'Recursos operacionais designados.'
         : 'Nenhum frete contratado. Nenhum recurso reservado ou designado.'}</p>
     </Card>
     <FreightNeedSummary heading="h2" need={item.need} meters={item.estimate.meters}
@@ -121,6 +126,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
   const pending = uncertain?.scope === scopeKey ? uncertain.operation : undefined
   const [uncertainDecision, setUncertainDecision] = useState<Record<string, DecisionOperation | undefined>>({})
   const [pendingAssignments, setPendingAssignments] = useState<Record<string, AssignmentOperation | undefined>>({})
+  const [executionPending, setExecutionPending] = useState<string>()
   const assignmentKey = JSON.stringify([audience, freteId, activeKey, user?.id])
   const requestPath = freightRequestRoutes[audience]
   const freightPath = contractedFreightRoutes[audience]
@@ -165,7 +171,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
                 <Detail label="Contratado em"><time dateTime={item.freight.at}>{dateTime(item.freight.at)}</time></Detail>
                 <Detail label="Valor contratado">{currency(item.freight.cents)}</Detail>
               </dl>}
-              {freightOnly && isClient && item.resource && <OperationalResources resource={item.resource} />}
+              {freightOnly && isClient && item.resource && <OperationalResources resource={item.resource} status={item.freight?.status} />}
               <Link className={linkStyle} to={listPath + '/' + (freightOnly ? item.freight?.id : item.id)}
                 aria-label={freightOnly ? `Ver frete ${item.freight?.id}` : `Ver solicitação ${item.id}`}>
                 {freightOnly ? 'Ver frete' : 'Ver solicitação'}
@@ -176,9 +182,17 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
       </> : <>
         <p role="status">{freightOnly ? 'Frete ' + result.data.freight?.id : 'Solicitação ' + result.data.id}</p>
         <RequestDetail item={result.data} />
+        {freightOnly && result.data.freight && result.data.operationalResult && <Card className="space-y-2">
+          <h2 className="font-semibold">Registro operacional</h2>
+          <FreightExecutionSummary execution={result.data.freight.execution} />
+          {result.data.operationalResult.reason && <p>Justificativa: {result.data.operationalResult.reason}</p>}
+          {result.data.operationalResult.recipient && <p>Entrega declarada a {result.data.operationalResult.recipient}
+            {' em '}{result.data.operationalResult.deliveryDate?.split('-').reverse().join('/')}
+            {' às '}{result.data.operationalResult.deliveryTime}.</p>}
+        </Card>}
         {freightOnly && result.data.resource && <Card className="space-y-2">
           <h2 className="font-semibold">Identificação dos recursos</h2>
-          <OperationalResources resource={result.data.resource} provider={!isClient} />
+          <OperationalResources resource={result.data.resource} provider={!isClient} status={result.data.freight?.status} />
           {audience !== 'client' && <div className="flex flex-wrap gap-3">
             <Link className={linkStyle} to={vehicleRoutes[audience]}>Gerenciar veículos</Link>
             <Link className={linkStyle} to={serviceRegionRoutes[audience]}>Regiões de atendimento</Link>
@@ -187,7 +201,9 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
             <Link className={linkStyle} to={environmentRoutes[audience] + '/autorizacoes'}>Autorizações</Link>
           </div>}
         </Card>}
-        {freightOnly && audience !== 'client' && result.data.freight &&
+        {freightOnly && audience !== 'client' && result.data.freight
+          && executionPending !== assignmentKey && (!freteId || !pendingFreightExecution(audience, freteId))
+          && (result.data.freight.status === 'PRONTO_INICIO' || result.data.freight.status === 'AGUARDANDO_DESIGNACAO') &&
           <FreightAssignmentPanel key={assignmentKey} audience={audience} freight={result.data.freight} refresh={refresh}
             pending={pendingAssignments[assignmentKey]}
             setPending={(operation) => setPendingAssignments((current) => ({ ...current, [assignmentKey]: operation }))} />}
@@ -210,5 +226,10 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
           setPending={(operation) => setUncertain(operation ? { scope: scopeKey, operation } : undefined)} />}
       </>}
     </>}
+    {freightOnly && freteId && <FreightExecutionPanel key={assignmentKey} audience={audience} id={freteId}
+      modality={result.kind === 'ready' && !Array.isArray(result.data) ? result.data.modality : undefined}
+      date={result.kind === 'ready' && !Array.isArray(result.data) ? result.data.requestedDate : undefined}
+      refresh={refresh} disabled={!!pendingAssignments[assignmentKey]}
+      onPending={(pending) => setExecutionPending(pending ? assignmentKey : undefined)} />}
   </section>
 }

@@ -248,3 +248,12 @@ e a acomodação física depende de confirmação. O controle pode bloquear
 viagens sequenciais na mesma data e deixar passar sobreposições entre
 datas. Ações de execução, agenda, reserva, cancelamento e pagamento
 continuam fora das entregas da Etapa 19.
+
+### Etapas 20.1–20.4
+
+Início explícito na data civil contratada, conclusão declarada por
+modalidade, cancelamento unilateral pré-início, interrupção e
+encerramento sem conclusão. O gestor tem saída limitada de contingência.
+O controle combina data contratada mais ocupação ativa e libera recursos
+nos terminais. Distâncias, compatibilidade, disponibilidade e segurança
+permanecem demonstrativas.

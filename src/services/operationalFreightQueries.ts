@@ -1,4 +1,4 @@
-import { isRequestIdentity } from '../domain/freightRequest'
+import { freightExecutionSummary, isRequestIdentity, isTerminalFreight } from '../domain/freightRequest'
 import type { FreightRequest } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import { activeContextRepository } from '../repositories/activeContextRepository'
@@ -21,6 +21,7 @@ export function operationalFreightProjection(row: FreightRequest, rows: FreightR
   const replacements = history.slice(1).map(({ event }) => event.at)
   const fallback = { historical, driverName: undefined, vehicle: undefined, replacements,
     assessment: { kind: 'inconclusive' as const } }
+  if (isTerminalFreight(freight.status)) return fallback
   try {
     const facts = readProviderFacts(false)
     const key = providerKey(row.recipient)
@@ -47,7 +48,7 @@ export function operationalFreightProjection(row: FreightRequest, rows: FreightR
     if (!responsible || !names.has(responsible) || !intendedModalities) return { ...fallback, ...identifiers,
       assessment: profiles || provider.kind !== 'autonomous' ? { kind: 'ineligible' as const, reason: 'provider' as const } : fallback.assessment }
     const result = evaluateAssignment({ row, rows, freight, scope: { provider, userId: responsible,
-      label: names.get(responsible) ?? historical.driverName, intendedModalities } }, assignment, new Date(), facts)
+      label: names.get(responsible) ?? historical.driverName, intendedModalities } }, assignment, new Date(), facts, freight.status !== 'PRONTO_INICIO' ? 'current' : 'planned')
     const assessment = {
       kind: result.kind,
       ...(result.kind === 'ineligible' ? { reason: result.reason } : {}),
@@ -61,21 +62,28 @@ export function operationalFreightProjection(row: FreightRequest, rows: FreightR
 
 export type OperationalFreightProjection = NonNullable<ReturnType<typeof operationalFreightProjection>>
 
+export function linkedFreightActor() {
+  const session = sessionRepository.read()
+  const selection = activeContextRepository.read()
+  if (!session || selection?.userId !== session.userId || !selection.contextKey.startsWith('linkedDriver:')) return { kind: 'denied' } as const
+  const linkId = selection.contextKey.slice('linkedDriver:'.length)
+  const access = readActiveDriverLink(session.userId, linkId)
+  if (access.kind !== 'ready') return { kind: access.kind === 'storageError' ? 'unavailable' : 'denied' } as const
+  const link = driverLinkRepository.read().links.find((item) => item.id === linkId && item.status === 'active')
+  if (!link || link.acceptedBy !== session.userId) return { kind: 'denied' } as const
+  return { kind: 'ready', link, userId: session.userId, context: selection.contextKey } as const
+}
+
 export function queryDriverFreights(id?: string) {
   try {
-    const session = sessionRepository.read()
-    const selection = activeContextRepository.read()
-    if (!session || selection?.userId !== session.userId || !selection.contextKey.startsWith('linkedDriver:')) return { kind: 'denied' } as const
-    const linkId = selection.contextKey.slice('linkedDriver:'.length)
-    const access = readActiveDriverLink(session.userId, linkId)
-    if (access.kind !== 'ready') return { kind: access.kind === 'storageError' ? 'unavailable' : 'denied' } as const
-    const link = driverLinkRepository.read().links.find((item) => item.id === linkId && item.status === 'active')
-    if (!link || link.acceptedBy !== session.userId) return { kind: 'denied' } as const
+    const actor = linkedFreightActor()
+    if (actor.kind !== 'ready') return actor
+    const { link } = actor
     const rows = freightRequestRepository.read()
     const data = rows.flatMap((row) => {
       const freight = row.freight
       const item = freight?.operational?.assignments.at(-1)
-      if (!freight || !item || item.linkId !== link.id || item.professionalId !== link.professionalId
+      if (!freight || isTerminalFreight(freight.status) || !item || item.linkId !== link.id || item.professionalId !== link.professionalId
         || providerKey(row.recipient) !== providerKey(link.organization)
         || (id !== undefined && (!isRequestIdentity(id) || freight.id !== id))) return []
       const resource = operationalFreightProjection(row, rows)!
@@ -84,7 +92,8 @@ export function queryDriverFreights(id?: string) {
         origin: point(row.origin), destination: point(row.destination), meters: row.estimate.meters,
         operational: row.operational, vehicle: resource.vehicle, historicalVehicle: {
           vehicleName: resource.historical.vehicleName, plate: resource.historical.plate, color: resource.historical.color },
-        assessment: resource.assessment.kind, availabilityAt: item.event.at }]
+        assessment: resource.assessment.kind, availabilityAt: item.event.at,
+        execution: freightExecutionSummary(freight), revision: freight.operational?.revision ?? 0, assignmentId: item.id }]
     }).sort((a, b) => a.need.date.localeCompare(b.need.date) || a.id.localeCompare(b.id))
     return id && !data.length ? { kind: 'notFound' } as const
       : { kind: 'ready', data } as const

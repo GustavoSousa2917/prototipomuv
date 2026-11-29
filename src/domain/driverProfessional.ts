@@ -59,10 +59,13 @@ function isCnhCategory(value: unknown): value is CnhCategory {
   return cnhCategories.some((category) => category === value)
 }
 
-export function isCnhCurrent(expiresAt: string, now = new Date()) {
-  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+export function civilDate(now: Date) {
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((part) => String(part).padStart(2, '0')).join('-')
-  return isCalendarDate(expiresAt) && expiresAt >= today
+}
+
+export function isCnhCurrent(expiresAt: string, now = new Date()) {
+  return isCalendarDate(expiresAt) && expiresAt >= civilDate(now)
 }
 
 export function validateDriverProfessional(input: DriverProfessionalInput, now = new Date()) {

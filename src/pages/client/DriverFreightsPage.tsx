@@ -1,4 +1,7 @@
-import { useEffect, useReducer, useRef } from 'react'
+import FreightExecutionPanel, { FreightExecutionSummary } from './FreightExecutionPanel'
+import { useAuth } from '../../contexts/authContext'
+import { contextKey } from '../../domain/accountAccess'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
@@ -16,13 +19,18 @@ export default function DriverFreightsPage() {
   const { freteId } = useParams()
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const heading = useRef<HTMLHeadingElement>(null)
+  const { user, access } = useAuth()
+  const active = access?.activeContext
+  const scope = JSON.stringify([user?.id, active && contextKey(active), freteId])
+  const [closed, setClosed] = useState<string>()
   const result = queryDriverFreights(freteId)
+  const detail = freteId && result.kind === 'ready' ? result.data[0] : undefined
   useFreightRefresh(refresh)
   useEffect(() => { heading.current?.focus() }, [freteId, result.kind])
   return <section className="mx-auto w-full max-w-5xl space-y-4 [overflow-wrap:anywhere]">
     <h1 ref={heading} tabIndex={-1} className="text-muv-h1 font-bold">{freteId ? 'Detalhe do frete designado' : 'Fretes designados'}</h1>
     {freteId && <Link className={linkStyle} to={driverFreightRoute}>Voltar aos fretes designados</Link>}
-    {result.kind !== 'ready' ? <Card className="space-y-3">
+    {closed === scope ? null : result.kind !== 'ready' ? <Card className="space-y-3">
       <p role="status">{result.kind === 'unavailable' ? 'Uma fonte necessária está indisponível.'
         : result.kind === 'inconsistent' ? 'A coleção de fretes está inconsistente.' : 'Frete não encontrado neste vínculo.'}</p>
       <Button onClick={refresh}>Tentar novamente</Button>
@@ -41,6 +49,7 @@ export default function DriverFreightsPage() {
             <p role="status">{item.assessment === 'eligible' ? 'Condições demonstrativas atuais atendidas.'
               : item.assessment === 'inconclusive' ? 'Avaliação atual inconclusiva. Consulte o responsável.'
                 : 'Designação exige revisão operacional. Consulte o responsável.'}</p>
+            <FreightExecutionSummary execution={item.execution} />
             {!freteId && <Link className={linkStyle} to={driverFreightRoute + '/' + item.id}>Ver detalhe do frete</Link>}
           </Card>
           <FreightNeedSummary need={item.need} meters={item.meters} endpoints={endpoints} />
@@ -55,5 +64,7 @@ export default function DriverFreightsPage() {
           })}
         </article>
       })}
+    {freteId && <FreightExecutionPanel key={scope} audience="linkedDriver" id={freteId}
+      modality={detail?.need.modality} date={detail?.need.date} refresh={refresh} onTerminal={() => setClosed(scope)} />}
   </section>
 }

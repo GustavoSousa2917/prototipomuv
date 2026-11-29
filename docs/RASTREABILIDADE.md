@@ -298,3 +298,13 @@ mantêm cobertura operacional parcial, incluindo histórico e consultas
 autorizadas. RN013 cobre a visualização de substituições e mantém
 comunicação proativa pendente em IN-014. RF005 a RF008, RF016
 provisório, IN-003, IN-004, IN-017 e RNF003 preservam o alcance anterior.
+
+#### Início e saídas operacionais em 20.1–20.4
+
+RF009 inclui bloqueio efetivo de início sem designação válida.
+RF010 cobre início, interrupção e encerramento sem conclusão em caráter
+demonstrativo e permanece parcial. RF011 cobre cancelamento pré-início.
+RF012 cobre conclusão declarada por modalidade. RN011, RN012, RN014–RN016,
+RU005, RU011 e US-005, US-011–US-013 avançam no mesmo recorte.
+RN013 e RF013 preservam comunicação proativa pendente em IN-014.
+RNF003, RF016 provisório, IN-003, IN-004 e IN-017 permanecem.

@@ -1,7 +1,7 @@
 import { isCommercialFreightRequest, isFreightRequest, legacySnapshot, requestContent, upgradeFreightRequest } from '../domain/freightRequest'
-import { assignmentAtConflict, retryableStatuses } from '../domain/freightRequest'
+import { assignmentAtConflict, isTerminalFreight, occupiesResources, retryableStatuses } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
-import type { FreightAssignment, FreightRequest } from '../domain/freightRequest'
+import type { FreightAssignment, FreightExecutionEvent, FreightRequest } from '../domain/freightRequest'
 
 export const legacyFreightRequestStorageKey = 'muv.freightRequests.v1'
 export const freightRequestStorageKey = 'muv.freightRequests.v2'
@@ -16,7 +16,8 @@ export function requestIdentities(row: FreightRequest) {
     ...(row.response ? [row.response.id, row.response.operationId, row.response.event.id] : []),
     ...(row.decision ? [row.decision.operationId, row.decision.event.id] : []),
     ...(row.freight ? [row.freight.id, row.freight.event.id] : []),
-    ...(row.freight?.operational?.assignments.flatMap((item) => [item.id, item.operationId, item.event.id]) ?? [])]
+    ...(row.freight?.operational?.assignments.flatMap((item) => [item.id, item.operationId, item.event.id]) ?? []),
+    ...(row.freight?.operational?.events?.flatMap((event) => [event.id, event.operationId]) ?? [])]
 }
 
 function validChains(rows: FreightRequest[]) {
@@ -51,14 +52,22 @@ function validChains(rows: FreightRequest[]) {
 function uniqueCurrentAssignments(rows: FreightRequest[]) {
   const drivers = new Set<string>()
   const vehicles = new Set<string>()
+  const activeDrivers = new Set<string>()
+  const activeVehicles = new Set<string>()
   for (const row of rows) {
-    const item = row.freight?.operational?.assignments.at(-1)
+    if (!row.freight || isTerminalFreight(row.freight.status)) continue
+    const item = row.freight.operational?.assignments.at(-1)
     if (!item) continue
     const driver = JSON.stringify([item.date, item.professionalId])
     const vehicle = JSON.stringify([item.date, item.vehicleId])
     if (drivers.has(driver) || vehicles.has(vehicle)) return false
     drivers.add(driver)
     vehicles.add(vehicle)
+    if (occupiesResources(row.freight.status)) {
+      if (activeDrivers.has(item.professionalId) || activeVehicles.has(item.vehicleId)) return false
+      activeDrivers.add(item.professionalId)
+      activeVehicles.add(item.vehicleId)
+    }
   }
   return true
 }
@@ -67,7 +76,16 @@ export function hasFreightConflict(rows: readonly FreightRequest[], freightId: s
   pair: Pick<FreightAssignment, 'professionalId' | 'vehicleId'>) {
   return rows.some(({ freight }) => {
     const current = freight?.operational?.assignments.at(-1)
-    return freight?.id !== freightId && current && assignmentAtConflict({ ...pair, date }, current)
+    return freight && !isTerminalFreight(freight.status) && freight.id !== freightId && current && assignmentAtConflict({ ...pair, date }, current)
+  })
+}
+
+export function hasActiveFreightConflict(rows: readonly FreightRequest[], freightId: string,
+  pair: Pick<FreightAssignment, 'professionalId' | 'vehicleId'>) {
+  return rows.some(({ freight }) => {
+    const current = freight?.operational?.assignments.at(-1)
+    return freight && freight.id !== freightId && occupiesResources(freight.status) && current
+      && (current.professionalId === pair.professionalId || current.vehicleId === pair.vehicleId)
   })
 }
 
@@ -134,13 +152,28 @@ export const freightRequestRepository = {
       throw new InvalidFreightRequests('A coleção comercial mudou durante a operação.')
     }
     const row = current.rows.find((item) => item.freight?.id === freightId)
-    if (!row?.freight) throw new InvalidFreightRequests('Frete não encontrado.')
+    if (!row?.freight || (row.freight.status !== 'AGUARDANDO_DESIGNACAO' && row.freight.status !== 'PRONTO_INICIO')) {
+      throw new InvalidFreightRequests('Frete indisponível para designação.')
+    }
     const history = row.freight.operational
     const next: FreightRequest = { ...row, freight: {
       ...row.freight, status: 'PRONTO_INICIO',
       operational: { revision: (history?.revision ?? 0) + 1, assignments: [...(history?.assignments ?? []), assignment] },
     } }
     const rows = validate(current.rows.map((item) => item.id === row.id ? next : item))
+    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
+  },
+  publishExecution(previous: readonly FreightRequest[], event: FreightExecutionEvent) {
+    const current = readCollection()
+    const original = current.rows.find(({ freight }) => freight?.id === event.freightId)
+    if (!original?.freight || requestContent(current.rows) !== requestContent(previous)) {
+      throw new InvalidFreightRequests('A coleção comercial mudou durante a operação.')
+    }
+    const history = original.freight.operational
+    const next = { ...original, freight: { ...original.freight, status: event.to, operational: {
+      revision: event.revision, assignments: history?.assignments ?? [], events: [...(history?.events ?? []), event],
+    } } }
+    const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
   },
   // Publicação dentro do lock compartilhado; uma única escrita para cada mutação.
