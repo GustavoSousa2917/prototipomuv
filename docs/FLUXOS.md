@@ -254,3 +254,12 @@ Todos os detalhes usam o sufixo `/:solicitacaoId`. Links diretos podem
 retornar após login, com troca de contexto sempre sujeita à ação explícita.
 O destinatário consulta histórico mesmo após perder elegibilidade operacional,
 desde que ainda possa representar o destinatário exato.
+
+### Resposta comercial do destinatário
+
+O detalhe da solicitação pendente oferece Concordar, Apresentar
+contraproposta e Recusar. Concordância ou contraproposta válida
+leva a Aguardando decisão do cliente. A recusa leva a Recusada
+pelo prestador e conserva o histórico. O resultado aparece nas
+listas e detalhes autorizados. A decisão do cliente ainda não está
+disponível neste incremento.

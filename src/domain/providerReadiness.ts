@@ -163,6 +163,7 @@ const authorizationReasons = {
 
 type SpecificReadiness = {
   modality: FreightModality
+  requireTariff?: boolean
   vehicleFits: (vehicle: Vehicle) => boolean
   driverFits: (driver: CompatibilityDriver) => boolean
 }
@@ -186,7 +187,7 @@ export function evaluateReadiness(facts: ReadinessFacts, date: Date, fleet: Fact
     const common = all([registration, intention, authorization, region, professional])
     const categories = (Object.keys(vehicleTypes) as VehicleType[]).map((type) => {
       const vehicle = check(input.categories[type].vehicle, 'vehicleMissing', 'vehiclesUnavailable')
-      const tariff = check(input.categories[type].tariff, 'tariffMissing', 'tariffsUnavailable')
+      const tariff = check(specific?.requireTariff === false ? known(true) : input.categories[type].tariff, 'tariffMissing', 'tariffsUnavailable')
       const correspondence = all([vehicle, tariff])
       const currentVehicles = scopedFleet.kind === 'known'
         ? known(scopedFleet.value.filter((row) => row.type === type && row.status === 'active' && row.modalities.includes(modality) && (!specific || specific.vehicleFits(row))))

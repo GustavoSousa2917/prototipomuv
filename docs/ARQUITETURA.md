@@ -1099,3 +1099,18 @@ Lista e detalhe leem `muv.freightRequests.v1`; coleção inconsistente
 e fonte indisponível têm estados distintos. A consulta não grava dados.
 A página sob demanda relê após eventos de armazenamento pertinentes,
 foco, retorno ou visibilidade, com limpeza das assinaturas.
+
+### Resposta comercial em 18.1–18.3
+
+`muv.freightRequests.v2` contém os registros comerciais validados e a
+lista ordenada de IDs migrados. A comparação do legado usa o retrato
+original recuperado desses registros. Uma leitura deriva revisão 1
+sem gravar. A primeira mutação válida grava somente a nova chave;
+mudança posterior do conteúdo de v1 suspende consulta e publicação.
+
+O serviço de resposta reutiliza o escopo explícito da consulta. Sob
+`withAuthMutation`, confirma conta, contexto, destinatário, operação e
+revisão. Respostas positivas usam a avaliação específica da DEC-052
+sem coletar tarifas e com as extremidades históricas. Busca e envio
+continuam exigindo tarifa ativa. Resposta e evento são gravados juntos;
+a consulta expõe apenas tipo, instante, valor e justificativa.

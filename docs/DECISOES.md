@@ -625,3 +625,89 @@ autorizada na jornada. P17-10 permanece parcial até listas, detalhes
 e recebimento exclusivo em 17.4–17.5. A consulta posterior seguirá
 sessão e relações atuais. A Etapa 18 reserva as transições de
 resposta, recusa, encerramento, confirmação e contratação.
+
+## DEC-054 — Negociação e contratação direcionadas
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P18-01 | Seis estados comerciais e transições explícitas, com estado do frete independente. |
+| P18-02 | Concordância com estimativa histórica, contraproposta exclusivamente monetária e recusa. |
+| P18-03 | Confirmação, recusa e encerramento voluntário pelo cliente. Justificativas opcionais de até 500 caracteres nas ações de recusa e encerramento. |
+| P18-04 | Nova tentativa encadeada, preservando a necessidade. Outro prestador após recusa; mesmo ou outro após encerramento voluntário. Referência obrigatória à tentativa mais recente. |
+| P18-05 | Revalidação proporcional à ação, sem dependência da tarifa vigente para responder positivamente ou contratar. |
+| P18-06 | Resposta única imutável, revisão e histórico incorporados ao agregado. |
+| P18-07 | Frete único criado após confirmação, com valor da resposta e estado Aguardando designação. |
+| P18-08 | Frete incorporado à solicitação contratada, publicado conjuntamente. |
+| P18-09 | Evolução versionada da coleção, preservação do legado, consultas sem gravação e fonte exclusiva de escrita. |
+| P18-10 | Concorrência coordenada, revisão esperada, idempotência e recuperação autorizada. |
+| P18-11 | Autorização exata, privacidade, ações comerciais, consulta básica do frete e sincronização. |
+
+| Estado anterior | Participante e ação | Estado resultante | Efeito |
+|---|---|---|---|
+| Aguardando resposta do prestador | Destinatário concorda ou contrapropõe | Aguardando decisão do cliente | Preserva a tentativa ativa e registra o tipo da resposta. |
+| Aguardando resposta do prestador | Destinatário recusa | Recusada pelo prestador | Encerra a tentativa e libera a necessidade. |
+| Aguardando decisão do cliente | Cliente confirma a resposta identificada | Contratada | Cria um frete e impede nova tentativa da necessidade contratada. |
+| Aguardando decisão do cliente | Cliente recusa a resposta identificada | Recusada pelo cliente | Encerra a tentativa e libera a necessidade. |
+| Aguardando resposta do prestador ou decisão do cliente | Cliente encerra voluntariamente | Encerrada pelo cliente | Preserva a resposta eventualmente existente e libera a necessidade. |
+
+Concordar aceita o valor da estimativa enviada. Contrapropor admite
+valor total BRL maior ou menor, positivo, em centavos inteiros seguros
+e entrada decimal de até duas casas, sem arredondamento implícito.
+Valor igual usa Concordar. A justificativa é obrigatória para
+contrapropor e opcional para recusar ou encerrar, com normalização
+e até 500 caracteres. A resposta não muda os termos da necessidade.
+O cliente decide sobre a resposta vigente, com o valor explícito,
+e não contrapropõe. O encerramento é anterior à contratação.
+Silêncio ou passagem da data não causam expiração automática.
+
+Nova tentativa é explícita, usa a pesquisa atual e gera novos IDs de
+solicitação e operação. Pode ajustar necessidade e categoria antes do
+envio, mantendo o ID da necessidade e a referência à última tentativa
+terminal autorizada. Necessidade ativa ou contratada impede nova
+tentativa. O histórico e os preços anteriores permanecem preservados.
+O fluxo exclui encaminhamento automático e deduplicação por conteúdo.
+
+Concordância, contraproposta e confirmação exigem autorização por
+modalidade, intenção, data pretendida válida, cobertura dos dois pontos
+históricos, categoria, capacidade e mesmo par demonstrativamente
+suficiente, com CNH vigente na data atual e pretendida e sem
+autocontratação superveniente. Fontes obrigatórias indisponíveis
+impedem avanço. A resposta e a contratação não dependem de tarifa
+vigente, recálculo, disponibilidade, reserva ou designação. A recusa
+e o encerramento exigem autorização, estado e revisão válidos, sem
+depender de elegibilidade ou do critério de autocontratação.
+
+O destinatário exato age pelo contexto explícito e titularidade ou
+responsabilidade atual. O cliente age em suas solicitações. Vínculo de
+motorista e convite não conferem representação comercial nem bloqueiam
+isoladamente por autocontratação. Visões autorizadas preservam o retrato
+histórico e omitem dados privados e identificadores técnicos desnecessários.
+
+Cada resposta imutável guarda identidade, tipo, valor e moeda quando
+pertinentes, justificativa, destinatário, autoria, instante, operação
+e referência à estimativa. Cada transição acrescenta evento ordenado e
+incrementa a revisão. O evento inicial de envio permanece íntegro.
+O frete futuro terá identidade própria e referências à necessidade,
+solicitação e resposta, com valor contratado, autoria, instante e
+estado inicial Aguardando designação. A contratação e a criação do
+frete são publicadas juntas, sem designar ou reservar recursos.
+
+A versão v2 lê v1 em memória na ausência da versão nova. A primeira
+mutação válida publica transformação e resultado em uma escrita.
+v1 permanece intacta. v2 inválida impede a consulta e mutação, sem
+retorno ao legado. Mudança posterior do conteúdo de v1 é sinalizada.
+Abas antigas devem ser fechadas ou recarregadas antes da transição.
+
+A primeira publicação válida vence. A operação congela autoria, escopo
+e conteúdo, com reautorização e revisão dentro de um único lock.
+Repetição autorizada e equivalente recupera o resultado sem novo evento.
+Conteúdo diferente sob o mesmo ID gera conflito. Resultado indeterminado
+exige consulta pela operação preservada. Web Locks coordena abas
+cooperantes, o fallback é local à aba e LocalStorage não oferece
+transação global. Atualizações usam eventos de armazenamento e reconsulta
+por foco ou visibilidade, com sessão compartilhada e contexto por aba.
+
+18.1–18.3 entregam evolução da coleção e as três respostas do prestador,
+visíveis nas duas pontas. Os seis estados estão nomeados, com somente
+as transições do prestador disponíveis. Decisão do cliente, encerramento,
+nova tentativa, criação e consulta do frete permanecem para 18.4–18.6.

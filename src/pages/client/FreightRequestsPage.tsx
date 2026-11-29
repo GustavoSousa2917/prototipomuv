@@ -1,9 +1,12 @@
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { freightRequestRoutes } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
+import { freightRequestStatusLabels, responseLabels } from '../../domain/freightRequest'
+import FreightRequestResponseForm from './FreightRequestResponseForm'
+import type { ResponseOperation } from '../../services/freightRequestResponses'
 import { contextKey } from '../../domain/accountAccess'
 import { formatTariffAmount } from '../../domain/tariff'
 import { vehicleTypes } from '../../domain/vehicle'
@@ -13,7 +16,6 @@ import type { FreightRequestDetail, FreightRequestListItem, RequestAudience } fr
 import { Detail, FreightNeedSummary } from './FreightNeedSummary'
 
 const linkStyle = 'inline-block font-semibold text-primary underline underline-offset-4'
-const statusLabel = 'Aguardando resposta do prestador'
 const providerLabels = { autonomous: 'Prestador autônomo', company: 'Empresa', cooperative: 'Cooperativa' }
 const currency = (cents: number) => 'R$ ' + formatTariffAmount(cents)
 const civilDate = (date: string) => date.split('-').reverse().join('/')
@@ -40,7 +42,7 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
     : { origin: 'Coleta', destination: 'Entrega' }
   return <>
     <Card className="space-y-3">
-      <p className="font-semibold">{statusLabel}.</p>
+      <p className="font-semibold">{freightRequestStatusLabels[item.status]}.</p>
       <RequestFacts item={item} />
       <dl className="grid gap-3 sm:grid-cols-2">
         {item.clientName && <Detail label="Cliente">{item.clientName}</Detail>}
@@ -65,13 +67,22 @@ function RequestDetail({ item }: { item: FreightRequestDetail }) {
       : 'Acomodação física da encomenda depende de confirmação.'}</p>
     <Card className="space-y-2">
       <h2 className="font-semibold">Histórico</h2>
-      <p>Solicitação enviada em <time dateTime={item.sentEventAt}>{dateTime(item.sentEventAt)}</time>.</p>
+      <ol className="space-y-2">
+        <li>Solicitação enviada em <time dateTime={item.sentEventAt}>{dateTime(item.sentEventAt)}</time>.</li>
+        {item.response && <li>
+          <strong>{responseLabels[item.response.kind]}</strong>
+          <p><time dateTime={item.response.at}>{dateTime(item.response.at)}</time></p>
+          {item.response.cents !== null && <p>Valor da resposta de {currency(item.response.cents)}.</p>}
+          {item.response.reason && <p className="whitespace-pre-wrap">Justificativa: {item.response.reason}</p>}
+        </li>}
+      </ol>
     </Card>
   </>
 }
 
 const messages = {
   denied: 'A consulta exige uma conta autorizada no contexto adequado.',
+  divergent: 'A fonte legada foi alterada após a transição. A consulta está suspensa.',
   inconsistent: 'A coleção de solicitações está inconsistente.',
   unavailable: 'A fonte da consulta está indisponível.',
   notFound: 'Solicitação não encontrada ou indisponível neste contexto.',
@@ -84,6 +95,9 @@ export default function FreightRequestsPage({ audience }: { audience: RequestAud
   const activeKey = active && contextKey(active)
   const [, refresh] = useReducer((value: number) => value + 1, 0)
   const heading = useRef<HTMLHeadingElement>(null)
+  const scopeKey = JSON.stringify([audience, solicitacaoId, activeKey, user?.id])
+  const [uncertain, setUncertain] = useState<{ scope: string; operation: ResponseOperation }>()
+  const pending = uncertain?.scope === scopeKey ? uncertain.operation : undefined
   const listPath = freightRequestRoutes[audience]
   const isClient = audience === 'client'
   const result = solicitacaoId === undefined
@@ -121,7 +135,7 @@ export default function FreightRequestsPage({ audience }: { audience: RequestAud
     {solicitacaoId !== undefined && <Link className={linkStyle} to={listPath}>Voltar às solicitações</Link>}
     {result.kind !== 'ready' ? <Card className="space-y-3">
       <p role="status">{messages[result.kind]}</p>
-      {(result.kind === 'inconsistent' || result.kind === 'unavailable') &&
+      {(result.kind === 'inconsistent' || result.kind === 'unavailable' || result.kind === 'divergent') &&
         <Button onClick={refresh}>Tentar novamente</Button>}
     </Card> : <>
       {result.contextLabel && <p><strong>Contexto ativo:</strong> {result.contextLabel}</p>}
@@ -134,7 +148,7 @@ export default function FreightRequestsPage({ audience }: { audience: RequestAud
           {result.data.map((item) => <li key={item.id}>
             <Card className="space-y-3">
               <h2 className="font-semibold">Solicitação {item.id}</h2>
-              <p>{statusLabel}.</p>
+              <p>{freightRequestStatusLabels[item.status]}.</p>
               <RequestFacts item={item} showNeed />
               <Link className={linkStyle} to={listPath + '/' + item.id} aria-label={`Ver solicitação ${item.id}`}>
                 Ver solicitação
@@ -145,6 +159,9 @@ export default function FreightRequestsPage({ audience }: { audience: RequestAud
       </> : <>
         <p role="status">Solicitação {result.data.id}</p>
         <RequestDetail item={result.data} />
+        {audience !== 'client' && <FreightRequestResponseForm key={scopeKey}
+          audience={audience} item={result.data} refresh={refresh} pending={pending}
+          setPending={(operation) => setUncertain(operation ? { scope: scopeKey, operation } : undefined)} />}
       </>}
     </>}
   </section>

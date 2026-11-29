@@ -86,6 +86,7 @@ export function evaluateSpecificFreight(
   regions: Fact<ServiceRegion[]>,
   vehicles: Fact<Vehicle[]>,
   date: Date,
+  requireTariff = true,
 ) {
   let region = unavailable as Fact<boolean>
   if (regions.kind === 'known') {
@@ -100,6 +101,7 @@ export function evaluateSpecificFreight(
   } }
   const assessment = evaluateReadiness(effective, date, vehicles, {
     modality: need.modality,
+    requireTariff,
     vehicleFits: (vehicle) => fitsFreightNeed(need, vehicle),
     driverFits: (driver) => !driver.details || !isCalendarDate(driver.details.cnhExpiresAt) || driver.details.cnhExpiresAt >= need.date,
   })

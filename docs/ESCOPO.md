@@ -185,3 +185,11 @@ abas do mesmo armazenamento e os contextos são independentes por aba.
 Web Locks coordena abas cooperantes, com fallback por aba e sem transação
 global. Autorização e privacidade são demonstrativas. Identidades
 distintas podem representar necessidades semelhantes.
+
+### Etapas 18.1–18.3
+
+O prestador destinatário pode concordar com a estimativa histórica,
+contrapropor valor total com justificativa ou recusar. O cliente e o
+destinatário consultam a resposta imutável. Confirmação, encerramento
+voluntário, nova tentativa e criação de frete aguardam os próximos
+incrementos da Etapa 18.

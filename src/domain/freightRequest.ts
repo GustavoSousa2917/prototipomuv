@@ -1,7 +1,7 @@
 import { isCalendarDate } from './driverProfessional'
 import { initialNeedDraft, validateFreightNeed } from './freightNeed'
 import type { FreightNeed, NeedDraft } from './freightNeed'
-import { isProviderReference } from './providerReference'
+import { isProviderReference, providerKey } from './providerReference'
 import type { ProviderReference } from './providerReference'
 import { estimateTariff, isTariffAmounts } from './tariff'
 import { formatMeasure, vehicleTypes } from './vehicle'
@@ -24,7 +24,7 @@ export type RequestEstimate = Terms & {
   rule: 'DEC-049'; evaluatedAt: string; civilDate: string
 }
 
-export type FreightRequest = {
+export type LegacyFreightRequest = {
   id: string; needId: string; operationId: string; clientId: string; recipient: ProviderReference
   modality: FreightNeed['modality']; category: VehicleType
   need: FreightNeed; operational: OperationalDetails
@@ -133,7 +133,7 @@ function isEstimate(value: unknown, need: FreightNeed): value is RequestEstimate
   return result.kind === 'estimated' && result.cents === value.cents
 }
 
-export function isFreightRequest(value: unknown): value is FreightRequest {
+export function isFreightRequest(value: unknown): value is LegacyFreightRequest {
   if (!shape(value, ['id', 'needId', 'operationId', 'clientId', 'recipient', 'modality', 'category', 'need',
     'operational', 'origin', 'destination', 'clientName', 'recipientName', 'estimate', 'status',
     'createdAt', 'createdBy', 'initialEvent'])
@@ -152,4 +152,71 @@ export function isFreightRequest(value: unknown): value is FreightRequest {
     && shape(event, ['id', 'kind', 'at', 'actorId']) && isRequestIdentity(event.id)
     && ![value.id, value.needId, value.operationId].includes(event.id)
     && event.kind === 'sent' && event.at === value.createdAt && event.actorId === value.clientId
+}
+
+
+export const freightRequestStatusLabels = {
+  awaitingProviderResponse: 'Aguardando resposta do prestador',
+  awaitingClientDecision: 'Aguardando decisão do cliente',
+  declinedByProvider: 'Recusada pelo prestador',
+  declinedByClient: 'Recusada pelo cliente',
+  closedByClient: 'Encerrada pelo cliente',
+  contracted: 'Contratada',
+} as const
+
+export const responseLabels = {
+  agreed: 'Concordância registrada',
+  countered: 'Contraproposta registrada',
+  declined: 'Recusa do prestador',
+} as const
+
+export type ResponseKind = keyof typeof responseLabels
+export const responseReasonLimit = 500
+
+export type CommercialResponse = {
+  id: string; requestId: string; kind: ResponseKind; recipient: ProviderReference
+  actorId: string; at: string; cents: number | null; currency: 'BRL' | null; reason: string
+  estimateReference: string; operationId: string
+  event: { id: string; kind: ResponseKind; actorId: string; at: string; sequence: 2 }
+}
+
+export type FreightRequest = Omit<LegacyFreightRequest, 'status'> & {
+  status: keyof typeof freightRequestStatusLabels; revision: number; response: CommercialResponse | null
+}
+
+export function upgradeFreightRequest(row: LegacyFreightRequest): FreightRequest {
+  return { ...row, revision: 1, response: null }
+}
+
+export function legacySnapshot(row: FreightRequest): LegacyFreightRequest {
+  const { id, needId, operationId, clientId, recipient, modality, category, need, operational, origin,
+    destination, clientName, recipientName, estimate, createdAt, createdBy, initialEvent } = row
+  return { id, needId, operationId, clientId, recipient, modality, category, need, operational, origin,
+    destination, clientName, recipientName, estimate, createdAt, createdBy, initialEvent, status: 'awaitingProviderResponse' }
+}
+
+export function isCommercialFreightRequest(value: unknown): value is FreightRequest {
+  if (!record(value) || !Object.hasOwn(value, 'revision') || !Object.hasOwn(value, 'response')) return false
+  const { revision, response, ...row } = value
+  const initial = { ...row, status: 'awaitingProviderResponse' }
+  if (!isFreightRequest(initial)) return false
+  if (revision === 1) return response === null && row.status === initial.status
+  if (revision !== 2 || !shape(response, ['id', 'requestId', 'kind', 'recipient', 'actorId', 'at', 'cents',
+    'currency', 'reason', 'estimateReference', 'operationId', 'event'])
+    || !isRequestIdentity(response.id) || !isRequestIdentity(response.operationId)
+    || response.requestId !== initial.id || response.estimateReference !== initial.operationId
+    || !isProviderReference(response.recipient) || providerKey(response.recipient) !== providerKey(initial.recipient)
+    || !isoInstant(response.at) || !label(response.actorId)
+    || typeof response.reason !== 'string' || response.reason.trim() !== response.reason
+    || response.reason.length > responseReasonLimit) return false
+  const event = response.event
+  if (!shape(event, ['id', 'kind', 'actorId', 'at', 'sequence']) || !isRequestIdentity(event.id)
+    || event.kind !== response.kind || event.actorId !== response.actorId || event.at !== response.at || event.sequence !== 2) return false
+  if (new Set([initial.id, initial.needId, initial.operationId, initial.initialEvent.id, response.id, response.operationId, event.id]).size !== 7) return false
+  if (response.kind === 'declined') {
+    return row.status === 'declinedByProvider' && response.cents === null && response.currency === null
+  }
+  if (row.status !== 'awaitingClientDecision' || response.currency !== 'BRL' || !positive(response.cents)) return false
+  return response.kind === 'agreed' ? response.cents === initial.estimate.cents && response.reason === ''
+    : response.kind === 'countered' && response.cents !== initial.estimate.cents && response.reason.length > 0
 }

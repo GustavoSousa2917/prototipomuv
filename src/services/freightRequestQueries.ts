@@ -7,21 +7,21 @@ import { readAccessAssignments, accessAssignmentStorageKey } from '../repositori
 import { activeContextRepository } from '../repositories/activeContextRepository'
 import { autonomousProviderRepository } from '../repositories/autonomousProviderRepository'
 import { autonomousProviderStorageKey, driverProfessionalStorageKey } from '../repositories/driverProfessionalRepository'
-import { InvalidFreightRequests, freightRequestRepository, freightRequestStorageKey } from '../repositories/freightRequestRepository'
+import { DivergentFreightRequests, InvalidFreightRequests, freightRequestRepository, freightRequestStorageKey, legacyFreightRequestStorageKey } from '../repositories/freightRequestRepository'
 import { organizationRepository, organizationStorageKey } from '../repositories/organizationRepository'
 import { sessionRepository, sessionStorageKey } from '../repositories/sessionRepository'
 import { readAccountNames, userStorageKey } from '../repositories/userRepository'
 
 export const requestQueryStorageKeys: ReadonlySet<string> = new Set([
-  freightRequestStorageKey, sessionStorageKey, userStorageKey, accessAssignmentStorageKey,
+  freightRequestStorageKey, legacyFreightRequestStorageKey, sessionStorageKey, userStorageKey, accessAssignmentStorageKey,
   organizationStorageKey, autonomousProviderStorageKey, driverProfessionalStorageKey,
 ])
 
 export type RequestAudience = 'client' | ProviderReference['kind']
 
-type Scope = { kind: 'client'; id: string } | { kind: 'provider'; provider: ProviderReference; label: string }
+type Scope = { kind: 'client'; id: string } | { kind: 'provider'; provider: ProviderReference; label: string; userId: string; contextKey: string; intendedModalities: FreightRequest['modality'][] }
 
-function resolveScope(audience: RequestAudience): Scope | null {
+export function resolveRequestScope(audience: RequestAudience): Scope | null {
   const session = sessionRepository.read()
   if (!session) return null
   const selection = activeContextRepository.read()
@@ -35,7 +35,7 @@ function resolveScope(audience: RequestAudience): Scope | null {
   if (audience === 'autonomous') {
     if (selection.contextKey !== 'autonomous') return null
     const registration = autonomousProviderRepository.findByUserId(session.userId)
-    return registration ? { kind: 'provider', provider: { kind: 'autonomous', providerId: registration.id }, label: name } : null
+    return registration ? { kind: 'provider', provider: { kind: 'autonomous', providerId: registration.id }, label: name, userId: session.userId, contextKey: selection.contextKey, intendedModalities: registration.intendedModalities } : null
   }
   if (!selection.contextKey.startsWith(audience + ':')) return null
   const { organizations, responsibilities } = organizationRepository.read()
@@ -45,7 +45,8 @@ function resolveScope(audience: RequestAudience): Scope | null {
     && userId === session.userId)) return null
   return {
     kind: 'provider', provider: { kind: organization.kind, organizationId: organization.id },
-    label: organization.tradeName || organization.legalName,
+    label: organization.tradeName || organization.legalName, userId: session.userId, contextKey: selection.contextKey,
+    intendedModalities: organization.intendedModalities,
   }
 }
 
@@ -69,7 +70,9 @@ function describe(row: FreightRequest, scope: Scope) {
     : { modality: row.need.modality, date, time, notes, description: row.need.description, packages: row.need.packages,
         grams: row.need.grams, liters: row.need.liters, commonService: row.need.commonService, dimensions: row.need.dimensions }
   return {
-    ...summarize(row, scope), need, operational: row.operational,
+    ...summarize(row, scope), need, operational: row.operational, revision: row.revision,
+    response: row.response && { kind: row.response.kind, at: row.response.at, cents: row.response.cents, reason: row.response.reason },
+
     clientName: scope.kind === 'provider' ? row.clientName : undefined,
     estimate: { meters: row.estimate.meters, minimumFareCents: row.estimate.minimumFareCents,
       ratePerKilometerCents: row.estimate.ratePerKilometerCents },
@@ -79,13 +82,14 @@ function describe(row: FreightRequest, scope: Scope) {
 
 function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], scope: Scope) => T) {
   try {
-    const scope = resolveScope(audience)
+    const scope = resolveRequestScope(audience)
     if (!scope) return { kind: 'denied' } as const
     const recipientKey = scope.kind === 'provider' ? providerKey(scope.provider) : null
     const rows = freightRequestRepository.read().filter((row) => scope.kind === 'client'
       ? row.clientId === scope.id : providerKey(row.recipient) === recipientKey)
     return { kind: 'ready', data: project(rows, scope), contextLabel: scope.kind === 'provider' ? scope.label : undefined } as const
   } catch (error) {
+    if (error instanceof DivergentFreightRequests) return { kind: 'divergent' } as const
     return error instanceof InvalidFreightRequests ? { kind: 'inconsistent' } as const : { kind: 'unavailable' } as const
   }
 }

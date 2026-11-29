@@ -242,3 +242,12 @@ demonstrativa e RN012 e US-011 permanecem parciais. RF007 e RF008
 dependem da negociação. RF009 e RNF003 seguem pendentes. IN-003
 preserva RF016 provisório; IN-004 segue aberto, IN-014 pendente
 e IN-017 parcial. O fechamento do incremento refere-se ao protótipo.
+
+#### Resposta direcionada em 18.1–18.3
+
+RF007 tem cobertura demonstrativa da concordância, contraproposta
+justificada e recusa do destinatário, conforme DEC-038 e DEC-054.
+RF008 depende da confirmação pelo cliente e criação do frete.
+RF005, RF006 e US-003 mantêm a cobertura anterior. IN-003 preserva
+RF016 provisório; IN-004 segue aberto, IN-014 pendente e IN-017 parcial.
+RF009, RNF003 e a cobertura operacional de RN012 e US-011 seguem posteriores.

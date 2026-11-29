@@ -2109,3 +2109,58 @@ domínio de Prontidão. O carregamento sob demanda foi preservado.
 A Etapa 17 encerra no escopo demonstrativo de envio e consulta da
 DEC-053. A próxima atividade é o Diagnóstico da Etapa 18 — Negociação
 e contratação.
+
+## Etapas 18.1–18.3 — Resposta comercial
+
+O encerramento da Etapa 17 estava sincronizado em
+`6d6f2be40d89b07c7fc1458ba8d59297cf347f1a` ao iniciar a branch.
+A DEC-054 registra P18-01 a P18-11. Este bloco entrega
+concordância, contraproposta e recusa, com resposta imutável,
+revisão, evento e consulta nas duas pontas. As ações do cliente,
+as novas tentativas e o frete aguardam os blocos seguintes.
+
+A preparação de v2 a partir de v1 ocorre em memória. Apenas uma
+mutação válida publica a coleção nova; v1 permanece intacta. v2
+inválida ou divergência posterior no legado suspende acesso à
+coleção. O Web Lock coordena abas cooperantes e o fallback é
+local à aba, sem transação global. É necessário recarregar ou
+fechar versões antigas antes da transição.
+
+| Jornada Chromium | Evidência atual |
+|---|---|
+| A | Consulta de v1 sem escrita, rejeição sem migração, falha na primeira publicação, concordância pela interface e consulta pelo cliente após novo login. |
+| B | Contrapropostas superior e inferior pela interface, rejeição de valor igual ou inválido, justificativa obrigatória, foco e comparação dos valores. |
+| C | Recusa pela interface com e sem justificativa depois da data pretendida. |
+| D | Contratos da resposta com tarifa alterada, inativa ou ilegível. Perda de cobertura bloqueou resposta positiva e permitiu recusa. Autorização ausente e frota ausente ou inválida bloquearam avanço. |
+| E | Duas abas com a mesma sessão de prestador e escopo explícito disputaram a resposta. Uma publicação venceu. Repetição, colisão de conteúdo, contexto alterado durante o lock e troca controlada de responsabilidade foram verificados por contrato. |
+| F | Falha de escrita, publicação indeterminada, recuperação, v2 inválida, divergência v1, envio legado recuperado e envio independente após transição. |
+
+O executor final das seis jornadas e a checagem complementar de
+contratos fecharam o Chromium e saíram com código zero. A checagem
+isolada cobriu capacidade insuficiente, CNH vencida, par suficiente,
+normalização monetária e estouro. Uma execução preliminar falhou
+porque a fixture alterava um retrato migrado; a verificação final
+alterou a responsabilidade atual em fonte controlada.
+
+Os participantes distintos usaram alternância explícita de sessão.
+A concorrência entre abas foi exercitada sob a mesma sessão. As
+comparações integrais de LocalStorage e SessionStorage confirmaram
+ausência de gravação nas operações rejeitadas e na recuperação
+idempotente nos cenários medidos. O envio e a resposta conservaram
+uma única coleção comercial ativa. Nenhum frete foi criado.
+
+Foram medidos oito estados nas seis resoluções, com 48 capturas
+fora do repositório em
+`/workspaces/muv-test-tools/screenshots/etapa-18.1-18.3/`. A inspeção
+visual direta foi amostral no formulário a 320 × 568 e na resposta
+do cliente a 1440 × 900. A regressão executada do envio, da consulta
+e da recuperação complementa as evidências anteriores da DEC-049
+à DEC-053. As ressalvas históricas de SIGTERM permanecem.
+
+Build e lint aprovados. Bundle em kB antes e depois da mudança.
+Entrada 467,94 para 467,86; jornada 32,79 para 23,12; consulta
+8,68 para 17,61; compartilhado 9,97 para 23,10; coleta e Prontidão
+11,60 para 11,66 no total. A distribuição mudou com a reutilização
+do domínio, repositório e serviços pela jornada e pelas consultas,
+além do formulário de resposta. Os pontos de entrada comerciais
+continuam sob demanda e a rota de provisionamento ficou fora do bundle.

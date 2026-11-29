@@ -16,7 +16,7 @@ export type SendOperation = {
   accepted: Pick<SearchCandidate['estimate'], 'meters' | 'currency' | 'cents'>
 }
 
-function selfContracting(clientId: string, recipient: ProviderReference) {
+export function selfContracting(clientId: string, recipient: ProviderReference) {
   if (recipient.kind === 'autonomous') {
     return autonomousProviderRepository.findById(recipient.providerId)?.userId === clientId
   }
@@ -122,7 +122,7 @@ export async function sendFreightRequest(clientId: string, input: SendOperation)
         recipient: candidate.provider, modality: candidate.modality, category: candidate.category,
         need: result.need, operational: content.operational, origin, destination, clientName: access.name,
         recipientName: candidate.name, estimate: { ...candidate.estimate, civilDate },
-        status: 'awaitingProviderResponse', createdAt, createdBy: clientId,
+        status: 'awaitingProviderResponse', revision: 1, response: null, createdAt, createdBy: clientId,
         initialEvent: { id: crypto.randomUUID(), kind: 'sent', actorId: clientId, at: createdAt },
       }
       let writeFailed = false

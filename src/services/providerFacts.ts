@@ -49,7 +49,7 @@ function forProvider<T>(source: Fact<Map<string, T[]>>, key: string) {
   return mapFact(source, (groups) => groups.get(key) ?? [])
 }
 
-export function readProviderFacts() {
+export function readProviderFacts(includeTariffs = true) {
   const store = readFact(() => driverProfessionalRepository.read().store)
   const professionals = mapFact(store, (value) => ({
     byAccount: new Map(value.professionals.map((row) => [row.userId, row])),
@@ -71,7 +71,7 @@ export function readProviderFacts() {
     authorizations: readFact(() => own(providerAuthorizationRepository.read())),
     regions: readFact(() => own(serviceRegionRepository.read())),
     vehicles: readFact(() => own(vehicleRepository.read())),
-    tariffs: readFact(() => own(tariffRepository.read())),
+    tariffs: includeTariffs ? readFact(() => own(tariffRepository.read())) : unavailable,
   }
 }
 

@@ -313,3 +313,11 @@ transições, alterações posteriores ao envio, revalidação e autorização
 das ações, privacidade, retratos históricos da resposta, valor contratado
 e criação única do frete na confirmação, com idempotência e concorrência.
 Esses pontos permanecem em aberto para o diagnóstico.
+
+### Após 18.1–18.3
+
+Implementar as ações do cliente, a nova tentativa explícita encadeada,
+a criação e consulta básicas do frete e a validação integrada nos
+incrementos posteriores da Etapa 18. Abas com código legado devem
+ser fechadas ou recarregadas antes da publicação de v2. IN-014
+permanece pendente e IN-017 parcial.

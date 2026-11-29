@@ -214,3 +214,10 @@ T10 fundamenta Minhas solicitações. T26 é adaptada à lista privada
 do destinatário, e T25 fundamenta o detalhe histórico. O nome do
 cliente aparece apenas no detalhe do destinatário. Ações de resposta
 não fazem parte deste incremento.
+
+### Resposta comercial em 18.1–18.3
+
+T11 orienta a comparação dos valores e T27 o formulário monetário
+com justificativa. O resultado integra os detalhes existentes de
+cliente e prestador. T12 e T14 permanecem referências para decisão
+do cliente e confirmação da contratação.
