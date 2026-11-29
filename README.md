@@ -1,75 +1,58 @@
-# React + TypeScript + Vite
+# MUV — Protótipo acadêmico de fretes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+O MUV é uma plataforma web para buscar prestadores e solicitar, negociar, contratar e acompanhar fretes de pessoas e encomendas. O protótipo permite demonstrar a jornada comercial, a execução, o pós-serviço e as diferentes atuações de uma mesma conta.
 
-Currently, two official plugins are available:
+A entrega acadêmica usa React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter e Context API. Os repositórios simulam a persistência no navegador com LocalStorage e SessionStorage.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Executar
 
-## React Compiler
+Use Node.js 20.19 ou superior na série 20, ou Node.js 22.12 ou superior, além de npm e um navegador atualizado. O endereço padrão do servidor de desenvolvimento é `http://localhost:5173`. A criptografia do navegador usada pela autenticação simulada exige localhost ou HTTPS.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm ci
+npm run dev
+npm run build
+npm run lint
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+O build gera `dist/`. O comando `npm run preview` confere o build localmente. Para apresentar a Central e provisionar contas, use `npm run dev`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Central de Demonstração
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Abra [a Central no servidor local](http://localhost:5173/dev/showcase), também acessível pelo ambiente `/dev/environment`. Pesquise pelo nome da interface, módulo, rota ou referência de inventário.
 
-```
+- **Abrir prévia** usa a interface real dentro de um quadro, com dados temporários e sessão fictícia própria quando necessária. Voltar ao catálogo descarta as mudanças.
+- **Interface funcional** abre a rota do aplicativo. Use a conta e a atuação indicadas para rotas protegidas.
+- **Rota de origem** indica onde um estado transitório é alcançado na jornada. A prévia abre diretamente esse estado.
+- **Componentes visuais** abre `/dev/design-system`, com exemplos interativos, variantes e links para navegação, tabelas e notificações.
+
+Para usar dados persistentes, escolha **Preparar cenários funcionais** na Central. A preparação cria contas fictícias e coleções demonstrativas em um navegador sem as coleções operacionais em questão. Nas próximas execuções, os registros existentes são preservados. Se houver conflito, explore as prévias ou prepare os cenários em outro perfil do navegador. A preparação preserva a sessão atual. Em um perfil separado, escolha **Preparar cadastros para novas jornadas** para iniciar com veículos, tarifas, vínculos e autorizações, sem fretes que ocupem os recursos. Para iniciar somente as contas, use `/dev/contas`.
+
+## Contas fictícias
+
+A senha inicial é `MuvDemo2026`. Cada identificador abaixo usa o sufixo `@demo.muv.invalid`.
+
+| Contas | Atuação para demonstração |
+|---|---|
+| `cliente` | Pesquisar, negociar, contratar e avaliar |
+| `autonomo` | Prestador de Pessoas |
+| `empresa` | Gestão empresarial de Encomendas |
+| `cooperativa` | Gestão cooperativa de Encomendas |
+| `motorista` | Seleção de vínculo e execução de frete designado |
+| `admin` | Painel, análise de autorizações e consulta de contestações |
+| `multiperfil`, `multiorganizacao` | Contas auxiliares da página de contas |
+
+## Roteiro de apresentação
+
+1. Mostre a página inicial, os termos e a privacidade acadêmicos. Na Central, abra a busca de Pessoas, a comparação, a revisão e a contraproposta.
+2. Abra a prévia de contratação. Mostre os sete estados operacionais, o detalhe do motorista e a linha do tempo do cliente.
+3. Apresente o acordo, a entrega, a contestação, a avaliação e os achados e perdidos. Alterne para a análise administrativa de autorizações.
+4. Para executar as duas jornadas manuais, use o [roteiro em Fluxos](docs/FLUXOS.md#roteiro-de-apresentação-da-etapa-23). Use as contas e os contextos indicados. Para iniciar uma execução, a data civil deve coincidir com a data vigente do frete.
+5. Abra Histórico, Notificações e Design System. Demonstre os filtros, a leitura persistente e o foco do diálogo.
+
+## Limites do protótipo
+
+Distâncias, preços, documentos, operações e credenciais são demonstrativos. Use somente dados fictícios. A disponibilidade de recursos segue a simulação e as regras aprovadas. Há limites locais de armazenamento e de coordenação entre abas. A recuperação de senha gera um link demonstrativo. Backend, PostgreSQL, pagamentos, GPS real e infraestrutura de produção estão fora desta entrega. RF016 e RF017 seguem como identificadores provisórios.
+
+Consulte [decisões vigentes](docs/DECISOES.md#dec-059--encerramento-acadêmico), [inventário](docs/INVENTARIO_TELAS.md), [rastreabilidade](docs/RASTREABILIDADE.md) e [diagnóstico de acessibilidade](docs/ACESSIBILIDADE.md).

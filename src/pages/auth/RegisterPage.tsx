@@ -1,3 +1,4 @@
+import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -69,8 +70,12 @@ function formatDetail(name: keyof RegistrationDetails, value: string) {
 }
 
 export default function RegisterPage() {
-  const [step, setStep] = useState<1 | 2>(1)
-  const [input, setInput] = useState(emptyInput)
+  const showPurpose = useShowcaseVariant() === 'purpose'
+  const [step, setStep] = useState<1 | 2>(showPurpose ? 2 : 1)
+  const [input, setInput] = useState(() => showPurpose ? {
+    ...emptyInput, fullName: 'Pessoa Fictícia', email: 'cadastro@demo.muv.invalid',
+    cpf: '70000000159', phone: '85900000000', password: 'MuvDemo2026', passwordConfirmation: 'MuvDemo2026',
+  } : emptyInput)
   const [errors, setErrors] = useState<RegistrationErrors>({})
   const [showPasswords, setShowPasswords] = useState(false)
   const [processing, setProcessing] = useState(false)

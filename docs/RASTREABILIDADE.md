@@ -349,3 +349,16 @@ RN013 e RF013 ainda dependem de comunicação proativa em IN-014.
   permanece no detalhe operacional.
 - DEC-036.2 e DEC-058. Painéis contam registros autorizados de cliente,
   prestadores, motorista vinculado e administração.
+
+## Etapa 23 — Classificação de cobertura vigente
+
+| Referência | Cobertura acadêmica |
+|---|---|
+| RF001–RF004 | Atendidos no recorte local de conta, perfis, autorizações, veículos e vínculos. Identidade, documentos e verificação são simulados. |
+| RF005–RF008 | Cobertura demonstrativa de busca, negociação e contratação conforme DEC-038. Consulta pública de oportunidades e disputa entre prestadores da mesma solicitação foram substituídas pelo envio direcionado. |
+| RF009–RF012 | Cobertura demonstrativa de recursos, execução, saídas operacionais e entrega. |
+| RF013–RF015 | Notificações internas, histórico dos contextos autorizados e achados e perdidos locais. |
+| RF016 e RF017 | Provisórios. As decisões vigentes dão cobertura acadêmica à solicitação e à contestação. |
+| RNF001 e RNF002 | Cobertura parcial por verificações no navegador. Acessibilidade, desempenho e carga precisam de avaliação mais ampla. |
+| RNF003 e RNF004 | Sessão, guardas e disponibilidade local têm cobertura demonstrativa. As garantias de produção estão fora do escopo. |
+| DEC-059 | Termos acadêmicos, resolução das rotas provisórias, catálogo de telas e componentes, cenários fictícios e validação. |

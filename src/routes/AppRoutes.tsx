@@ -20,7 +20,7 @@ import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
 import NotFoundPage from '../pages/errors/NotFoundPage'
 
 import HomePage from '../pages/public/HomePage'
-import PublicPlaceholderPage from '../pages/public/PublicPlaceholderPage'
+import AcademicPolicyPage from '../pages/public/AcademicPolicyPage'
 
 import EnvironmentPage from '../pages/dev/EnvironmentPage'
 import NavigationTestPage from '../pages/dev/NavigationTestPage'
@@ -32,13 +32,11 @@ import OperationalLayoutDemo, {
 import ProfileOperationalLayout
   from '../layouts/ProfileOperationalLayout'
 
-import OperationalPlaceholderPage
-  from '../pages/operational/OperationalPlaceholderPage'
-
 import {
   operationalProfiles,
 } from '../constants/operationalNavigation'
 
+const ShowcasePage = import.meta.env.DEV ? lazy(() => import('../pages/dev/ShowcasePage')) : null
 const DriverInvitationsPage = lazy(() => import('../pages/operational/DriverLinksPage').then((module) => ({ default: module.DriverInvitationsPage })))
 const OrganizationDriversPage = lazy(() => import('../pages/operational/DriverLinksPage').then((module) => ({ default: module.OrganizationDriversPage })))
 const OwnDriverLinksPage = lazy(() => import('../pages/operational/DriverVerificationPage').then((module) => ({ default: module.OwnDriverLinksPage })))
@@ -77,20 +75,14 @@ export default function AppRoutes() {
         <Route
           path="/termos-de-uso"
           element={
-            <PublicPlaceholderPage
-              title="Termos de uso"
-              description="Informações sobre as condições de utilização da plataforma."
-            />
+            <AcademicPolicyPage document="terms" />
           }
         />
 
         <Route
           path="/privacidade"
           element={
-            <PublicPlaceholderPage
-              title="Política de privacidade"
-              description="Informações sobre privacidade e tratamento de dados."
-            />
+            <AcademicPolicyPage document="privacy" />
           }
         />
 
@@ -133,6 +125,7 @@ export default function AppRoutes() {
         element={<DesignSystemPage />}
       />
 
+      {ShowcasePage && <Route path="/dev/showcase" element={<Suspense fallback={<Loading />}><ShowcasePage /></Suspense>} />}
       {import.meta.env.DEV && <Route path="/dev/contas" element={<DemoAccountsPage />} />}
 
       <Route path={accountRoute} element={
@@ -294,13 +287,7 @@ export default function AppRoutes() {
           } />}
 
           {config.pages.map((page) => {
-            let element = (
-              <OperationalPlaceholderPage
-                title={page.label}
-                description={page.description}
-                areaLabel={config.areaLabel}
-              />
-            )
+            let element = <NotFoundPage />
 
             if (page.path === 'achados-e-perdidos' && config.profile !== 'admin') {
               element = <Suspense fallback={<Loading />}><LostPropertyPage audience={config.profile === 'driver' ? 'linkedDriver' : config.profile} /></Suspense>

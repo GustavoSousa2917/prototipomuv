@@ -251,3 +251,20 @@ A14 e partes de A09–A13 passam a usar os detalhes dos fretes existentes.
 Os formulários adaptam T15, T32, T34, T35 e T36. T32 cobre a interrupção
 neste incremento. T33, ocorrências e acompanhamento ampliado permanecem
 para 20.5–20.7.
+
+## Catálogo navegável da Etapa 23
+
+O catálogo em `/dev/showcase` lista as interfaces vigentes e estados relevantes por módulo. O arquivo `src/dev/showcaseCatalog.ts` identifica as rotas e suas referências T/A. As rotas canônicas de perfil, frete e cadastro têm exemplos para as atuações aplicáveis. Estados transitórios de busca, confirmação e recuperação usam as telas originais dentro da prévia.
+
+A rota de origem de cada etapa transitória inicia o fluxo normal. Notificações rápidas e seletor de atuação são abertos pelos respectivos botões nos cabeçalhos das prévias. Motivos, confirmações e formulários que dependem de eventos anteriores ficam disponíveis na consulta do estado apropriado. A conclusão de Encomendas, por exemplo, pode ser explorada na prévia do motorista após resolver o acordo com o cliente e retomar, ou consultada na evidência da jornada integrada. As entradas de navegação compatíveis que redirecionam para a tela canônica constam abaixo.
+
+| Alias | Destino |
+|---|---|
+| `/cliente/prestadores` | `/cliente/solicitar-frete` |
+| `/cliente/seja-prestador` | `/prestador` |
+| `/{cliente,prestador/autonomo,prestador/empresa,prestador/cooperativa,motorista,admin}/conta` | `/conta` |
+| `/motorista/historico` | `/motorista/fretes` |
+
+`/dev/showcase-preview` é a entrada técnica do quadro da Central. As páginas acadêmicas públicas são `/termos-de-uso` e `/privacidade`. As quatro rotas administrativas provisórias foram removidas.
+
+O catálogo final tem 151 entradas e 14 módulos, incluindo exemplos para os seis estados das solicitações, sete estados operacionais e detalhes de achados e perdidos nas quatro atuações autorizadas. As referências T/A continuam apontando às capturas originais e às adaptações aprovadas. A Central é a página que contém o catálogo, e a entrada do quadro é documentada como rota técnica.

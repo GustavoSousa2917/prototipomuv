@@ -1,3 +1,4 @@
+import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import Button from '../../components/ui/Button'
@@ -31,7 +32,12 @@ export default function FreightRequestDecisionForm({ item, clientId, pending, se
   item: FreightRequestDetail; clientId: string; pending?: DecisionOperation
   setPending: (operation?: DecisionOperation) => void; refresh: () => void
 }) {
-  const [operation, setOperation] = useState<DecisionOperation>()
+  const showContract = useShowcaseVariant() === 'contract'
+  const [operation, setOperation] = useState<DecisionOperation | undefined>(() =>
+    showContract && item.status === 'awaitingClientDecision' ? {
+      id: crypto.randomUUID(), requestId: item.id, expectedRevision: item.revision,
+      responseId: item.responseId, kind: 'confirmed', cents: item.response?.cents ?? null, reason: '',
+    } : undefined)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const running = useRef(false)

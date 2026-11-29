@@ -893,3 +893,14 @@ A data do filtro de histórico corresponde à data local do registro. O valor
 na contratação corresponde ao contrato original; os resultados operacionais
 mostram o valor que vigorava quando foram registrados. A atualização usa as
 fontes locais e o estado separado de leitura.
+
+## DEC-059 — Encerramento acadêmico
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P23-01 | Revisar as interfaces conforme o design original e as decisões vigentes, consolidar padrões do MUV e corrigir o favicon. |
+| P23-02 | Publicar termos e privacidade acadêmicos. Remover as quatro entradas administrativas provisórias e usar o tratamento existente de rota inexistente. Preservar painel, autorizações e contestações. |
+| P23-03 | Reutilizar contas fictícias e preparar cenários válidos para as seis atuações por inicialização explícita, idempotente e com preservação de dados. |
+| P23-04 | Validar Pessoas com autônomo e Encomendas com organização, verificações transversais, responsividade e acessibilidade. Registrar evidências em Chromium. |
+| P23-05 | Consolidar README e rastreabilidade para a entrega acadêmica. RF016 e RF017 permanecem provisórios. Diagnosticar acessibilidade com referência à WCAG 2.2 AA e submeter novas funcionalidades à aprovação. |
+| P23-06 | Disponibilizar a Central de Demonstração com catálogo pesquisável, links funcionais sujeitos à autorização e prévias isoladas com componentes reais. Ampliar o catálogo visual existente. |

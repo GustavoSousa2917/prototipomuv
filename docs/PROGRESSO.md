@@ -2609,3 +2609,64 @@ Build e lint aprovados. Entrada de 472,00 kB, notificações de 8,34 kB,
 histórico de 3,28 kB e painel de 2,48 kB no build. A Etapa 22 está
 encerrada no escopo demonstrativo. Evidências em
 `/workspaces/muv-test-tools/screenshots/etapa-22/`.
+
+### Etapa 23 — Encerramento acadêmico
+
+Base local e HEAD remoto conferidos em
+`b7640554b4926dbbc45dff4f51e0e00c32782992`. A branch
+`work/etapa-23-encerramento-academico` já existia e continha dois arquivos
+de cenário sem rastreamento. A DEC-059 consolida o incremento.
+
+Foram consultados os requisitos do PDF e as 75 capturas do ZIP. A abertura
+do endereço completo do Figma pelo Chromium mostrou uma versão de
+viagens intermunicipais, em azul e com busca de assentos. As capturas
+do ZIP mostram a referência de fretes em verde. A implementação segue as
+decisões vigentes de identidade, conta e contratação direcionada. A revisão
+comparou a composição da página institucional, autenticação, navegação
+operacional, formulários, estados, notificações e histórico. O favicon
+passou a usar o símbolo MUV. As páginas acadêmicas usam o cabeçalho e
+cartões compartilhados. O catálogo visual apresenta navegação, listas
+e tabela semântica.
+
+A Central apresenta prévias com armazenamento em memória e links para as
+rotas funcionais. A inicialização funcional pode incluir os fretes do
+catálogo ou preparar os cadastros para novas jornadas. A confirmação
+de inícios continua sujeita à data civil e à aptidão do par. A administração
+mantém painel, autorizações e contestações. As quatro rotas retiradas
+utilizam a página existente de rota inexistente.
+
+As jornadas integradas em Chromium usaram contas fictícias, relógio
+controlado, ações na interface e chamadas aos serviços do aplicativo.
+Pessoas percorreu busca, solicitação, contraproposta, confirmação em tela,
+designação, início, execução, conclusão e avaliação após recarga.
+Encomendas percorreu busca com empresa e cooperativa, contratação,
+designação, acordo aceito, início, ocorrência, interrupção, substituição
+de veículo, retomada, entrega e contestação. A consulta administrativa
+do caso foi aberta e o acesso a partir da empresa ficou bloqueado.
+A regressão da Etapa 22 verificou leitura de notificações, sincronização
+entre abas, histórico, painéis e alternância de atuação. Os registros
+demonstrativos adicionais de decisão comercial e pós-serviço foram
+publicados usando os serviços vigentes.
+
+O diagnóstico de acessibilidade amostral e as propostas estão em
+[ACESSIBILIDADE.md](ACESSIBILIDADE.md). RF016 e RF017 seguem provisórios.
+A revisão formal dos artefatos originais permanece pendente.
+
+A Central foi verificada em 151 entradas. A execução em lote abriu
+143 de 144 prévias iniciais. O quadro do perfil profissional foi
+recarregado durante a edição e passou no complemento, junto com as sete
+entradas acrescentadas. O complemento conferiu os 151 links finais e
+aprovou uma autorização em memória sem gravar na coleção funcional. O
+ensaio de contratação isolada também preservou o armazenamento. Houve
+verificação de idempotência, conflito preexistente, ausência de sessão
+implícita na preparação funcional, favicon e rotas removidas.
+
+A inspeção amostral registrou 30 capturas em cinco larguras, sem
+overflow horizontal indevido nas seis situações medidas. Menu móvel,
+atalho de conteúdo, foco no diálogo, Escape e contraste dos tokens
+foram verificados. Evidências em
+`/workspaces/muv-test-tools/screenshots/etapa-23/`.
+
+Build, lint, revisão de whitespace e integridade do Git passaram.
+A Etapa 23 está concluída para a apresentação acadêmica. O versionamento
+final aguarda autorização.

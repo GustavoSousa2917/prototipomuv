@@ -257,3 +257,7 @@ encerramento sem conclusão. O gestor tem saída limitada de contingência.
 O controle combina data contratada mais ocupação ativa e libera recursos
 nos terminais. Distâncias, compatibilidade, disponibilidade e segurança
 permanecem demonstrativas.
+
+## Etapa 23 — Escopo acadêmico da DEC-059
+
+Inclui revisão de identidade, termos e privacidade demonstrativos, retirada de quatro rotas provisórias, cenários fictícios, Central e documentação. O exercício funcional abrange Pessoas com autônomo e Encomendas com organização. A Central demonstra interfaces transitórias e persistidas com componentes compartilhados. As análises administrativas continuam restritas a autorizações e casos de contestação. A formalização de RF016 e RF017, backend, pagamentos, GPS real e garantias de produção permanecem fora do incremento.

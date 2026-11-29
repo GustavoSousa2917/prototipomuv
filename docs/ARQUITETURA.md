@@ -1186,3 +1186,7 @@ O serviço distingue cliente, autônomo, motorista no vínculo exato
 e gestor. Reautoriza e reavalia dentro de um único Web Lock e recupera
 repetições sem gravar. O fallback é por aba e não há transação global.
 Abas antigas precisam ser recarregadas antes de operar com novos estados.
+
+## Etapa 23 — Ambiente de demonstração
+
+A Central usa metadados das rotas, dos perfis operacionais e dos identificadores do cenário. Os links funcionais passam por `AppRoutes` e pelas guardas existentes. As prévias carregam o mesmo aplicativo num quadro com roteador em memória e objetos `Storage` exclusivos do quadro. A identidade fictícia é escolhida pelo cenário e a sessão é aberta pelos serviços vigentes dentro do quadro. O provisionamento funcional é disparado pela Central, detecta coleções preexistentes e marca a inicialização concluída.

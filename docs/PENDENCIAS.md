@@ -8,7 +8,7 @@
 - IN-010/011: separar ocorrência/interrupção, acordos e substituições; revisão da exceção do autônomo (fora do MVP).
 - IN-012: RF de contestação (RF017 provisório), RU012, entidade e atividades.
 - IN-013: formalizar avaliações; IN-014: notificações de autorizações e vínculos; IN-015: padronizar menus; IN-016: convites e credenciais; IN-017: unidade territorial definida pela DEC-043. Compatibilidade por origem, destino e trajetos permanece pendente.
-- Atualizar modelo de classes e diagramas de atividades para refletir as 91 decisões; manter IDs novos provisórios até revisão formal.
+- Atualizar modelo de classes e diagramas de atividades para refletir as decisões vigentes; manter IDs novos provisórios até revisão formal.
 
 ## Detalhamento necessário por módulo (não bloqueia a configuração)
 - Campos obrigatórios adicionais de CNH, endereço comercial, termos de uso; detalhes de edição de conta.
@@ -22,8 +22,7 @@
 
 ## Pendências técnicas da Etapa 06.5
 
-- O navegador requisita `/favicon.ico` e recebe HTTP 404. Definir o
-  favicon em tarefa própria.
+- Favicon resolvido na Etapa 23 com o símbolo do MUV referenciado no HTML.
 
 ## Pendências técnicas da Etapa 06.6
 
@@ -407,3 +406,7 @@ escopo de acesso aprovado. O histórico independente de fretes do
 motorista anteriormente designado continua sem autorização. RF016 e
 RF017 permanecem provisórios. A revisão visual geral, os dados
 demonstrativos e a validação final ficam para a Etapa 23.
+
+### Após a implementação da DEC-059
+
+Termos, privacidade, favicon, remoção das rotas provisórias e catálogo foram tratados na Etapa 23. IN-014 possui cobertura demonstrativa para leitura e encaminhamento interno. A atualização dos artefatos originais e a formalização de RF016 e RF017 permanecem pendentes. O diagnóstico transversal está em [ACESSIBILIDADE.md](ACESSIBILIDADE.md). A apresentação de informações de acessibilidade dos veículos e as novas preferências dependem de decisão específica.

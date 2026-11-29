@@ -302,3 +302,9 @@ O encerramento sem conclusão exige uma interrupção aberta. O gestor
 registra interrupção ou encerramento em contingência com autoria
 própria. Antes de qualquer início, cliente ou prestador pode cancelar.
 O resultado operacional não retira o estado comercial Contratada.
+
+## Roteiro de apresentação da Etapa 23
+
+- **Pessoas.** Em Cliente, pesquise Pessoas entre os pontos fictícios de Fortaleza. Use a data civil do ensaio, selecione um autônomo e envie a solicitação. No contexto Autônomo, registre contraproposta. No Cliente, confirme o valor. Volte ao autônomo, designe recursos aptos, inicie e conclua. Em Cliente, avalie a prestação.
+- **Encomendas.** Pesquise Encomendas na mesma área e selecione empresa ou cooperativa autorizada. Confirme a proposta e designe motorista vinculado e veículo. Proponha alteração de acordo no contexto gestor e aceite como cliente. Na atuação do motorista, inicie, registre ocorrência, interrompa e aguarde a substituição pela gestão. No vínculo vigente retome e conclua informando recebedor, data e hora. Abra contestação como cliente e confira como administrador.
+- **Preparação.** Use o catálogo para demonstrar diretamente os estados de frete e pós-serviço. Para executar todos os passos com um novo frete, escolha Preparar cadastros para novas jornadas em um perfil separado. Na jornada de Encomendas, cadastre um segundo veículo apto antes de exercitar a substituição. O acervo persistente inclui fretes em execução e interrompidos que podem ocupar o par. As verificações integradas usaram um contexto limpo e relógio controlado.

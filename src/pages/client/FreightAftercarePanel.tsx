@@ -1,3 +1,4 @@
+import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import Button from '../../components/ui/Button'
@@ -34,7 +35,11 @@ function centsFromInput(value: string) {
 }
 
 export function AftercareCase({ audience, item, refresh }: { audience: Audience; item: Case; refresh: () => void }) {
-  const [draft, setDraft] = useState<Draft>()
+  const variant = useShowcaseVariant()
+  const [draft, setDraft] = useState<Draft | undefined>(() => {
+    if (variant === 'rating-form' && item.canReview) return 'review'
+    if (variant === 'dispute-form' && item.canOpen) return 'open'
+  })
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')

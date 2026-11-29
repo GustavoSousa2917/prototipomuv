@@ -366,3 +366,8 @@ não aos componentes visuais.
 
 SharedComponentsDemo, disponível na rota
 /dev/design-system.
+## 24. Catálogo acadêmico
+
+Em `/dev/design-system`, os exemplos de logotipo, botões, cartões, indicadores, campos, seletores, alertas, modais e estados podem ser abertos pela navegação de seções. A seção de navegação e dados aponta para exemplos reais de cabeçalhos, menus, listas, tabelas, contexto e notificações. O favicon reutiliza o símbolo de percurso e a cor primária do MUV.
+
+O catálogo cobre 25 elementos ou padrões observáveis. São 12 componentes de identidade, dados e entrada (logotipo, botão, link, cartão, indicador, avatar, campo de texto, área de texto, seletor, caixa de seleção, grupo de opções e cabeçalho de página), seis de formulário e feedback (formulário com validação, alerta, modal, confirmação, carregamento e estado vazio) e sete de navegação e exibição (cabeçalho de navegação, menu móvel, menu lateral, seletor de atuação, notificações, lista e tabela semântica). Cores, tipografia, ícones, espaçamento, raios e sombras estão nos fundamentos.

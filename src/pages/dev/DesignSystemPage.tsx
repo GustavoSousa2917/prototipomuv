@@ -4,6 +4,7 @@ import CoreComponentsDemo from './CoreComponentsDemo'
 import FormComponentsDemo from './FormComponentsDemo'
 import SelectionComponentsDemo from './SelectionComponentsDemo'
 import FeedbackComponentsDemo from './FeedbackComponentsDemo'
+import NavigationComponentsDemo from './NavigationComponentsDemo'
 import SharedComponentsDemo from './SharedComponentsDemo'
 
 const brandColors = [
@@ -159,11 +160,11 @@ export default function DesignSystemPage() {
           </div>
 
           <Link
-            to="/"
+            to={import.meta.env.DEV ? '/dev/showcase' : '/'}
             className="flex items-center gap-2 font-medium text-primary hover:text-primary-dark"
           >
             <ArrowLeft size={18} />
-            Voltar ao início
+            {import.meta.env.DEV ? 'Central de Demonstração' : 'Voltar ao início'}
           </Link>
 
         </div>
@@ -395,15 +396,20 @@ export default function DesignSystemPage() {
           </div>
         </section>
 
-        <CoreComponentsDemo />
-
-        <FormComponentsDemo />
-
-        <SelectionComponentsDemo />
-
-        <FeedbackComponentsDemo />
-
-        <SharedComponentsDemo />
+        <nav aria-label="Seções de componentes" className="flex flex-wrap gap-4 font-semibold text-primary underline">
+          <a href="#elementos">Elementos básicos</a>
+          <a href="#formularios">Formulários</a>
+          <a href="#selecao">Seletores</a>
+          <a href="#feedback">Alertas e diálogos</a>
+          <a href="#estados">Estados e componentes compartilhados</a>
+          <a href="#navegacao">Navegação e dados</a>
+        </nav>
+        <div id="elementos"><CoreComponentsDemo /></div>
+        <div id="formularios"><FormComponentsDemo /></div>
+        <div id="selecao"><SelectionComponentsDemo /></div>
+        <div id="feedback"><FeedbackComponentsDemo /></div>
+        <div id="estados"><SharedComponentsDemo /></div>
+        <div id="navegacao"><NavigationComponentsDemo /></div>
 
         <footer className="border-t border-border py-6 text-center text-muv-small text-muted">
           MUV Design System — Versão 0.1.0

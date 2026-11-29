@@ -12,7 +12,6 @@ import {
   ClipboardCheck,
   Star,
   Building2,
-  UserRound,
   Link2,
 } from 'lucide-react'
 
@@ -212,39 +211,11 @@ export const operationalProfiles: readonly OperationalProfileConfig[] = [
         icon: LayoutDashboard,
       },
       {
-        path: 'usuarios',
-        label: 'Usuários',
-        description:
-          'Consulte os usuários cadastrados na plataforma.',
-        icon: UserRound,
-      },
-      {
-        path: 'prestadores',
-        label: 'Prestadores',
-        description:
-          'Acompanhe os prestadores cadastrados no MUV.',
-        icon: Building2,
-      },
-      {
         path: 'autorizacoes',
         label: 'Autorizações',
         description:
           'Analise as solicitações de autorização dos prestadores.',
         icon: ShieldCheck,
-      },
-      {
-        path: 'motoristas',
-        label: 'Motoristas',
-        description:
-          'Consulte os cadastros e vínculos dos motoristas.',
-        icon: Users,
-      },
-      {
-        path: 'fretes',
-        label: 'Fretes',
-        description:
-          'Consulte os serviços de frete registrados.',
-        icon: Truck,
       },
       {
         path: 'contestacoes',

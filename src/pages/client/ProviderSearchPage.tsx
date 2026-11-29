@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { historicalNeedDraft } from '../../domain/freightRequest'
 import { providerKey } from '../../domain/providerReference'
 import { prepareFreightRetry } from '../../services/freightRequests'
@@ -12,6 +12,8 @@ import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import { FreightRequestReceipt, FreightRequestSend } from './FreightRequestSend'
 import type { FreightRequest } from '../../domain/freightRequest'
+import { freightRequestRepository } from '../../repositories/freightRequestRepository'
+import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useAuth } from '../../contexts/authContext'
 import { initialNeedDraft } from '../../domain/freightNeed'
 import type { NeedDraft, NeedErrors } from '../../domain/freightNeed'
@@ -57,22 +59,34 @@ function Endpoint({ label, value, error, onChange }: {
   </fieldset>
 }
 
+function initialShowcaseSearch(userId: string, variant: string | undefined) {
+  if (!variant || !['results', 'compare', 'review', 'send'].includes(variant)) return
+  const draft = { ...initialNeedDraft, originId: 'fortaleza-a', destinationId: 'fortaleza-b', date: localDate(), passengers: '1' }
+  const result = searchProviders(userId, draft)
+  if (result.kind !== 'searched' || !result.candidates.length) return
+  const candidate = result.candidates[0]
+  const step = variant === 'results' ? 'category' : variant === 'compare' ? 'compare' : 'review'
+  return { draft, result, candidate, step, sourcesMatch: captureSearchSources() } as const
+}
+
 function NeedPage({ userId, start, retry }: { userId: string; start: () => void; retry: FreightRequest | null }) {
+  const variant = useShowcaseVariant()
+  const [example] = useState(() => initialShowcaseSearch(userId, variant))
   const [needId] = useState(() => retry?.needId ?? crypto.randomUUID())
   const excludedRecipient = retry && retry.status !== 'closedByClient' ? providerKey(retry.recipient) : null
-  const [preparing, setPreparing] = useState(false)
+  const [preparing, setPreparing] = useState(variant === 'send' && !!example)
   const [receipt, setReceipt] = useState<{ request: FreightRequest; recovered: boolean }>()
-  const [draft, setDraft] = useState(() => retry ? historicalNeedDraft(retry.need) : initialNeedDraft)
+  const [draft, setDraft] = useState(() => retry ? historicalNeedDraft(retry.need) : example?.draft ?? initialNeedDraft)
   const [errors, setErrors] = useState<NeedErrors>({})
-  const [result, setResult] = useState<SearchResult>()
-  const [step, setStep] = useState<'edit' | 'category' | 'compare' | 'review'>('edit')
-  const [category, setCategory] = useState<VehicleType>()
-  const [selected, setSelected] = useState<SearchCandidate>()
+  const [result, setResult] = useState<SearchResult | undefined>(example?.result)
+  const [step, setStep] = useState<'edit' | 'category' | 'compare' | 'review'>(example?.step ?? 'edit')
+  const [category, setCategory] = useState<VehicleType | undefined>(example?.candidate.category)
+  const [selected, setSelected] = useState<SearchCandidate | undefined>(example?.step === 'review' ? example.candidate : undefined)
   const [pending, setPending] = useState<{ candidate: SearchCandidate; review: boolean }>()
   const [stale, setStale] = useState(false)
   const [civilChanged, setCivilChanged] = useState(false)
   const [message, setMessage] = useState('')
-  const [sourcesMatch, setSourcesMatch] = useState<() => boolean>()
+  const [sourcesMatch, setSourcesMatch] = useState<(() => boolean) | undefined>(() => example?.sourcesMatch)
   const stepHeading = useRef<HTMLHeadingElement>(null)
   const previousStep = useRef(step)
   const previousConfirmation = useRef(false)
@@ -348,10 +362,17 @@ function localDate() {
 
 export default function ProviderSearchPage() {
   const { user, access } = useAuth()
+  const variant = useShowcaseVariant()
+  const { state } = useLocation()
   const [journey, setJourney] = useState(0)
   const [params, setParams] = useSearchParams()
   const previousId = params.get('tentativa')
   if (!user || access?.activeContext?.kind !== 'client') return null
+  if (variant === 'receipt') {
+    const request = freightRequestRepository.read().find(({ id, clientId }) => id === state?.receiptId && clientId === user.id)
+    if (request) return <FreightRequestReceipt request={request} recovered={false}
+      start={() => setParams({}, { state: null })} />
+  }
   const retry = previousId ? prepareFreightRetry(user.id, previousId) : null
   if (previousId && !retry) return <Card className="space-y-3">
     <h1 className="text-muv-h1 font-bold">Nova tentativa</h1>
