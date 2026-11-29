@@ -1,6 +1,6 @@
 import { civilDate, isCalendarDate } from '../domain/driverProfessional'
-import { allowsFreightAction, freightActions, isDeliveryTime, isFreightAction, isRequestIdentity, isTerminalFreight, requestContent } from '../domain/freightRequest'
-import type { FreightAction, FreightExecutionEvent, FreightRequest } from '../domain/freightRequest'
+import { allowsFreightAction, freightActionDestination, freightActions, isDeliveryTime, isFreightAction, isOccurrenceCategory, isRequestIdentity, isTerminalFreight, openFreightInterruption, requestContent } from '../domain/freightRequest'
+import type { FreightAction, FreightExecutionEvent, FreightRequest, OccurrenceCategory } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import { activeContextRepository } from '../repositories/activeContextRepository'
 import { freightRequestRepository, hasActiveFreightConflict, InvalidFreightRequests, requestIdentities } from '../repositories/freightRequestRepository'
@@ -17,6 +17,7 @@ export type ExecutionAudience = RequestAudience | 'linkedDriver'
 export type ExecutionOperation = {
   id: string; freightId: string; action: FreightAction; revision: number; assignmentId: string | null
   confirmed: boolean; contingency: boolean; declaration: boolean; reason: string; notes: string
+  occurrenceCategory?: OccurrenceCategory
   delivery: { recipient: string; date: string; time: string } | null
 }
 
@@ -65,7 +66,7 @@ type Role = NonNullable<ReturnType<typeof authorize>>['role']
 function canAct(role: Role, action: FreightAction) {
   if (action === 'cancel') return role !== 'executor'
   if (role === 'client') return false
-  return role !== 'manager' || action === 'interrupt' || action === 'close'
+  return role !== 'manager' || action === 'interrupt' || action === 'close' || action === 'occurrence'
 }
 
 function read(audience: ExecutionAudience, id: string, actor = identity()) {
@@ -80,11 +81,11 @@ function read(audience: ExecutionAudience, id: string, actor = identity()) {
 
 type Current = Extract<ReturnType<typeof read>, { kind: 'ready' }>
 
-function startAssessment(current: Current, now: Date) {
+function executionAssessment(current: Current, now: Date, continuation = false) {
   const { freight, row, rows, access } = current
   const pair = freight.operational?.assignments.at(-1)
   if (!pair?.available) return 'ineligible'
-  if (row.need.date !== civilDate(now)) return 'date'
+  if (!continuation && row.need.date !== civilDate(now)) return 'date'
   let scope: ReadinessScope & { label: string }
   if (access.role === 'autonomous') scope = access.scope
   else if (row.recipient.kind !== 'autonomous') {
@@ -93,7 +94,7 @@ function startAssessment(current: Current, now: Date) {
     scope = { provider: row.recipient, userId: current.actor.userId,
       intendedModalities: organization.intendedModalities, label: organization.tradeName }
   } else return 'ineligible'
-  const result = evaluateAssignment({ row, freight, rows, scope }, pair, now)
+  const result = evaluateAssignment({ row, freight, rows, scope }, pair, now, undefined, continuation ? 'continuation' : 'planned')
   if (result.kind !== 'eligible') return result.kind
   return hasActiveFreightConflict(rows, freight.id, pair) ? 'occupied' : 'eligible'
 }
@@ -113,7 +114,8 @@ export function executionOptions(audience: ExecutionAudience, id: string) {
     return { kind: 'ready', actions, contingency: current.access.role === 'manager',
       revision: current.freight.operational?.revision ?? 0, assignmentId: pair?.id ?? null,
       pair: pair && { driver: pair.snapshot.driverName, vehicle: pair.snapshot.vehicleName, plate: pair.snapshot.plate },
-      assessment: actions.includes('start') ? startAssessment(current, new Date()) : null } as const
+      assessment: actions.includes('start') || actions.includes('resume')
+        ? executionAssessment(current, new Date(), actions.includes('resume')) : null } as const
   } catch (error) {
     return failure(error)
   }
@@ -127,6 +129,8 @@ function normalize(input: ExecutionOperation) {
     || typeof input.reason !== 'string' || typeof input.notes !== 'string') return null
   const reason = input.reason.trim(), notes = input.notes.trim()
   const hasReason = input.action === 'cancel' || input.action === 'interrupt' || input.action === 'close'
+    || input.action === 'resume' || input.action === 'occurrence'
+  if (input.action === 'occurrence' ? !isOccurrenceCategory(input.occurrenceCategory) : input.occurrenceCategory !== undefined) return null
   if (reason.length > 500 || notes.length > 500 || Boolean(reason) !== hasReason
     || (notes && input.action !== 'finish' && input.action !== 'close')
     || input.declaration !== (input.action === 'finish' || input.action === 'close')) return null
@@ -148,7 +152,7 @@ function replay(current: Current, input: ExecutionOperation) {
     if (event.actorId === current.actor.userId && event.context === current.actor.context && event.action === input.action
       && event.revision === input.revision + 1 && event.assignmentId === input.assignmentId
       && event.reason === input.reason && event.notes === input.notes && event.contingency === input.contingency
-      && event.declaration === input.declaration && requestContent(delivery) === requestContent(input.delivery)) {
+      && event.occurrenceCategory === input.occurrenceCategory && event.declaration === input.declaration && requestContent(delivery) === requestContent(input.delivery)) {
       return { kind: 'existing', status: event.to, at: event.at } as const
     }
     return { kind: 'operationConflict' } as const
@@ -186,7 +190,7 @@ export async function executeFreightAction(audience: ExecutionAudience, operatio
       const current = read(audience, input.freightId, actor)
       if (current.kind !== 'ready') return current
       const { access, freight, row, rows } = current
-      if (!canAct(access.role, input.action) || input.contingency !== (access.role === 'manager' && input.action !== 'cancel')) {
+      if (!canAct(access.role, input.action) || input.contingency !== (access.role === 'manager' && (input.action === 'interrupt' || input.action === 'close'))) {
         return { kind: 'denied' } as const
       }
       const key = pendingKey(audience, input.freightId, actor)
@@ -204,10 +208,10 @@ export async function executeFreightAction(audience: ExecutionAudience, operatio
       if (input.revision !== (history?.revision ?? 0) || input.assignmentId !== (pair?.id ?? null)) return { kind: 'stale' } as const
       if (!allowsFreightAction(freight.status, input.action)) return { kind: 'state' } as const
       const now = new Date(), at = now.toISOString()
-      const lastAt = history?.events?.at(-1)?.at ?? pair?.event.at ?? freight.event.at
+      const lastAt = [history?.events?.at(-1)?.at ?? '', pair?.event.at ?? freight.event.at].sort().at(-1)!
       if (at < lastAt) return { kind: 'clock' } as const
-      if (input.action === 'start') {
-        const assessment = startAssessment(current, now)
+      if (input.action === 'start' || input.action === 'resume') {
+        const assessment = executionAssessment(current, now, input.action === 'resume')
         if (assessment !== 'eligible') return { kind: assessment } as const
       }
       if (Boolean(input.delivery) !== (input.action === 'finish' && row.modality === 'ENCOMENDA')) return { kind: 'invalid' } as const
@@ -222,14 +226,15 @@ export async function executeFreightAction(audience: ExecutionAudience, operatio
           || !started || instant < new Date(started.at) || instant > now) return { kind: 'deliveryTime' } as const
         delivery = { ...input.delivery, at: instant.toISOString(), offsetMinutes: instant.getTimezoneOffset() }
       }
-      const interruptionId = input.action === 'close'
-        ? history?.events?.findLast(({ action }) => action === 'interrupt')?.id ?? null : null
-      if (input.action === 'close' && !interruptionId) return { kind: 'state' } as const
+      const needsInterruption = input.action === 'close' || input.action === 'resume'
+      const interruptionId = needsInterruption ? openFreightInterruption(history) : null
+      if (needsInterruption && !interruptionId) return { kind: 'state' } as const
       const event: FreightExecutionEvent = {
         id: crypto.randomUUID(), operationId: input.id, freightId: freight.id, action: input.action,
-        from: freight.status, to: freightActions[input.action].to, revision: input.revision + 1, sequence: input.revision + 5,
+        from: freight.status, to: freightActionDestination(freight.status, input.action), revision: input.revision + 1, sequence: input.revision + 5,
         actorId: actor.userId, context: actor.context, at, assignmentId: input.assignmentId, interruptionId,
         reason: input.reason, notes: input.notes, contingency: input.contingency, declaration: input.declaration, delivery,
+        ...(input.occurrenceCategory ? { occurrenceCategory: input.occurrenceCategory } : {}),
         civilDate: input.action === 'start' ? civilDate(now) : null, contractedDate: input.action === 'start' ? row.need.date : null,
       }
       let writeFailed = false

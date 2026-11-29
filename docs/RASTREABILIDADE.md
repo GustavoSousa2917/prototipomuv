@@ -308,3 +308,13 @@ RF012 cobre conclusão declarada por modalidade. RN011, RN012, RN014–RN016,
 RU005, RU011 e US-005, US-011–US-013 avançam no mesmo recorte.
 RN013 e RF013 preservam comunicação proativa pendente em IN-014.
 RNF003, RF016 provisório, IN-003, IN-004 e IN-017 permanecem.
+
+#### Encerramento demonstrativo da Etapa 20
+
+RF009 cobre designação, substituição equivalente e bloqueio de início
+sem par apto. RF010 inclui ocorrência, interrupção, retomada,
+encerramento sem conclusão e acompanhamento por eventos autorizados.
+RF011 cobre cancelamento pré-início. RF012 mantém
+a conclusão declarada por modalidade. RN011, RN012, RN014–RN016, RU005,
+RU011, US-005 e US-011–US-013 têm cobertura no recorte da DEC-056.
+RN013 e RF013 ainda dependem de comunicação proativa em IN-014.

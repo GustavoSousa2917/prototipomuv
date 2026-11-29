@@ -3,7 +3,7 @@ import { evaluateSpecificFreight, fitsFreightNeed } from '../domain/freightNeed'
 import type { AssignmentSnapshot, ContractedFreight, FreightRequest, ResourcePair } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import { known } from '../domain/providerReadiness'
-import { hasFreightConflict } from '../repositories/freightRequestRepository'
+import { hasActiveFreightConflict, hasFreightConflict } from '../repositories/freightRequestRepository'
 import { readAccountNames } from '../repositories/userRepository'
 import { collectReadiness, readProviderFacts } from './providerFacts'
 import type { ReadinessScope } from './providerFacts'
@@ -35,7 +35,7 @@ export function resources(scope: ReadinessScope & { label: string }, row: Freigh
 
 export function evaluateAssignment(current: {
   scope: ReadinessScope & { label: string }; row: FreightRequest; freight: ContractedFreight; rows: FreightRequest[]
-}, pair: ResourcePair, date: Date, sources = readProviderFacts(false), phase: 'planned' | 'current' = 'planned') {
+}, pair: ResourcePair, date: Date, sources = readProviderFacts(false), phase: 'planned' | 'current' | 'continuation' = 'planned') {
   const { scope, row, freight, rows } = current
   if (phase === 'planned' && !isCnhCurrent(row.need.date, date)) return { kind: 'ineligible', reason: 'date' } as const
   const options = resources(scope, row, sources)
@@ -44,12 +44,13 @@ export function evaluateAssignment(current: {
   const vehicle = options.vehicles.find((item) => item.id === pair.vehicleId)
   if (!driver || !vehicle) return { kind: 'ineligible', reason: !driver ? 'driver' : 'vehicle' } as const
   const { facts, regions } = collectReadiness(scope, options.facts, pair.linkId ?? undefined)
-  const category = evaluateSpecificFreight(phase === 'current' ? { ...row.need, date: civilDate(date) } : row.need, {
+  const category = evaluateSpecificFreight(phase !== 'planned' ? { ...row.need, date: civilDate(date) } : row.need, {
     originMunicipality: row.origin.municipalityCode, destinationMunicipality: row.destination.municipalityCode,
   }, facts, regions, known([vehicle]), date, false).find((item) => item.type === row.category)
   if (category?.state === 'inconclusive') return { kind: 'inconclusive', category } as const
   if (category?.state !== 'satisfied') return { kind: 'ineligible', reason: category ? 'conditions' : 'coverage', category } as const
   if (hasFreightConflict(rows, freight.id, row.need.date, pair)) return { kind: 'conflict' } as const
+  if (phase === 'continuation' && hasActiveFreightConflict(rows, freight.id, pair)) return { kind: 'occupied' } as const
   const verification = pair.linkId && options.facts.decisions.kind === 'known' ? options.facts.decisions.value.get(pair.linkId) : null
   const capacity = row.modality === 'PESSOA' && vehicle.passengers ? { passengers: vehicle.passengers.count }
     : row.modality === 'ENCOMENDA' && vehicle.cargo ? { grams: vehicle.cargo.grams, liters: vehicle.cargo.liters } : null

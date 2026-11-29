@@ -1,5 +1,5 @@
 import { evaluateAssignment, resources } from './assignmentEvaluation'
-import { assignmentChanges, isRequestIdentity } from '../domain/freightRequest'
+import { assignmentChanges, canAssignFreight, isRequestIdentity } from '../domain/freightRequest'
 import type { FreightAssignment, ResourcePair } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import type { ProviderReference } from '../domain/providerReference'
@@ -43,7 +43,7 @@ type Current = Extract<ReturnType<typeof readAuthorized>, { kind: 'ready' }>
 export function assessFreightAssignment(audience: Audience, freightId: string, pair: ResourcePair) {
   try {
     const current = readAuthorized(audience, freightId)
-    return current.kind === 'ready' ? evaluateAssignment(current, pair, new Date()) : current
+    return current.kind === 'ready' ? evaluateAssignment(current, pair, new Date(), undefined, current.freight.status === 'INTERROMPIDO' ? 'continuation' : 'planned') : current
   } catch (error) {
     return failure(error)
   }
@@ -95,7 +95,7 @@ export async function confirmFreightAssignment(audience: Audience, operation: As
       }
       const existing = replay(current, input)
       if (existing.kind !== 'missing') return existing
-      if (current.freight.status !== 'AGUARDANDO_DESIGNACAO' && current.freight.status !== 'PRONTO_INICIO') return { kind: 'impeded' } as const
+      if (!canAssignFreight(current.freight.status)) return { kind: 'impeded' } as const
       const history = current.freight.operational
       const previous = history?.assignments.at(-1)
       if ((history?.revision ?? 0) !== input.revision || (previous?.id ?? null) !== input.previousId) return { kind: 'stale' } as const
@@ -107,7 +107,9 @@ export async function confirmFreightAssignment(audience: Audience, operation: As
         if (!input.reason || input.reason.length > 500) return { kind: 'invalidReason' } as const
       } else if (input.reason) return { kind: 'invalidReason' } as const
       const now = new Date()
-      const evaluation = evaluateAssignment(current, input, now)
+      const lastAt = [previous?.event.at ?? current.freight.event.at, history?.events?.at(-1)?.at ?? ''].sort().at(-1)!
+      if (now.toISOString() < lastAt) return { kind: 'clock' } as const
+      const evaluation = evaluateAssignment(current, input, now, undefined, current.freight.status === 'INTERROMPIDO' ? 'continuation' : 'planned')
       if (evaluation.kind !== 'eligible') return { kind: evaluation.kind } as const
       const assignment: FreightAssignment = {
         id: crypto.randomUUID(), operationId: input.id, freightId: input.freightId,

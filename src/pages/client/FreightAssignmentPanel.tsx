@@ -18,6 +18,8 @@ const messages = {
   impeded: 'Altere pelo menos um recurso permitido para substituir.',
   ineligible: 'O par selecionado não atende às condições do frete.',
   inconclusive: 'A compatibilidade ficou inconclusiva. Confira as fontes operacionais.',
+  clock: 'Confira data e horário no dispositivo.',
+  occupied: 'Um recurso está ocupado em outro frete iniciado.',
   conflict: 'O motorista ou o veículo já tem designação vigente na data contratada.',
   declarationMissing: 'Confirme a declaração de disponibilidade deste par.',
   invalidReason: 'Informe uma justificativa de até 500 caracteres.',
@@ -35,6 +37,7 @@ type PanelProps = {
 }
 
 export default function FreightAssignmentPanel({ audience, freight, refresh, pending, setPending }: PanelProps) {
+  const interrupted = freight.status === 'INTERROMPIDO'
   const history = freight.assignments ?? []
   const current = history.at(-1)
   const revision = freight.operationalRevision ?? 0
@@ -81,7 +84,8 @@ export default function FreightAssignmentPanel({ audience, freight, refresh, pen
     const result = assessFreightAssignment(audience, freight.id, pair)
     setAssessment(result)
     setNotice(result.kind === 'eligible'
-      ? 'Condições demonstrativas atendidas. Sem conflito conhecido na data.'
+      ? interrupted ? 'Par apto no recorte demonstrativo, sem conflito de data ou ocupação ativa conhecida.'
+        : 'Condições demonstrativas atendidas. Sem conflito conhecido na data.'
       : messages[result.kind])
     region.current?.focus()
   }
@@ -173,10 +177,13 @@ export default function FreightAssignmentPanel({ audience, freight, refresh, pen
         <Button variant="outline" disabled={busy} onClick={check}>Avaliar par</Button>
         {assessment?.kind === 'eligible' && <>
           <p>{assessment.snapshot.driverName} · {assessment.snapshot.vehicleName} · {assessment.snapshot.plate}</p>
-          <Checkbox name="assignment-availability" label="Declaro a disponibilidade deste motorista e veículo para a data contratada."
+          <Checkbox name="assignment-availability" label={interrupted
+            ? 'Declaro a disponibilidade deste motorista e veículo para a continuidade do frete.'
+            : 'Declaro a disponibilidade deste motorista e veículo para a data contratada.'}
             checked={available} disabled={busy} error={errorField === 'availability' ? notice : undefined}
             onChange={(event) => setAvailable(event.target.checked)} />
-          <p>A confirmação registra o par. A execução permanece pendente.</p>
+          <p>{interrupted ? 'O frete permanece interrompido até o executor confirmar a retomada.'
+            : 'A confirmação registra o par. A execução permanece pendente.'}</p>
           <Button type="submit" loading={busy}>{current ? 'Confirmar substituição' : 'Confirmar designação'}</Button>
         </>}
       </form>}

@@ -1,5 +1,5 @@
 import { isCommercialFreightRequest, isFreightRequest, legacySnapshot, requestContent, upgradeFreightRequest } from '../domain/freightRequest'
-import { assignmentAtConflict, isTerminalFreight, occupiesResources, retryableStatuses } from '../domain/freightRequest'
+import { assignmentAtConflict, canAssignFreight, isTerminalFreight, occupiesResources, retryableStatuses } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import type { FreightAssignment, FreightExecutionEvent, FreightRequest } from '../domain/freightRequest'
 
@@ -152,13 +152,13 @@ export const freightRequestRepository = {
       throw new InvalidFreightRequests('A coleção comercial mudou durante a operação.')
     }
     const row = current.rows.find((item) => item.freight?.id === freightId)
-    if (!row?.freight || (row.freight.status !== 'AGUARDANDO_DESIGNACAO' && row.freight.status !== 'PRONTO_INICIO')) {
+    if (!row?.freight || !canAssignFreight(row.freight.status)) {
       throw new InvalidFreightRequests('Frete indisponível para designação.')
     }
     const history = row.freight.operational
     const next: FreightRequest = { ...row, freight: {
-      ...row.freight, status: 'PRONTO_INICIO',
-      operational: { revision: (history?.revision ?? 0) + 1, assignments: [...(history?.assignments ?? []), assignment] },
+      ...row.freight, status: row.freight.status === 'INTERROMPIDO' ? 'INTERROMPIDO' : 'PRONTO_INICIO',
+      operational: { ...history, revision: (history?.revision ?? 0) + 1, assignments: [...(history?.assignments ?? []), assignment] },
     } }
     const rows = validate(current.rows.map((item) => item.id === row.id ? next : item))
     localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))

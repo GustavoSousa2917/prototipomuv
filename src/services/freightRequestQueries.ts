@@ -1,4 +1,4 @@
-import { operationalFreightProjection } from './operationalFreightQueries'
+import { freightTimeline, operationalFreightProjection } from './operationalFreightQueries'
 import { driverLinkStorageKey } from '../repositories/driverLinkRepository'
 import { driverVerificationStorageKey } from '../repositories/driverVerificationRepository'
 import { providerAuthorizationStorageKey } from '../repositories/providerAuthorizationRepository'
@@ -91,6 +91,7 @@ function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], col
             color: snapshot.color, capacity: snapshot.capacity },
         })) } : {}),
     },
+    timeline: collection && row.freight && freightTimeline(row.freight, scope.kind),
     operationalResult: operationalEvent && {
       action: operationalEvent.action, at: operationalEvent.at,
       ...(scope.kind === 'provider' && operationalEvent.reason ? { reason: operationalEvent.reason } : {}),

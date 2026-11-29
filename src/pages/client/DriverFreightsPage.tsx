@@ -1,4 +1,4 @@
-import FreightExecutionPanel, { FreightExecutionSummary } from './FreightExecutionPanel'
+import FreightExecutionPanel, { FreightExecutionSummary, FreightTimeline } from './FreightExecutionPanel'
 import { useAuth } from '../../contexts/authContext'
 import { contextKey } from '../../domain/accountAccess'
 import { useEffect, useReducer, useRef, useState } from 'react'
@@ -52,6 +52,7 @@ export default function DriverFreightsPage() {
             <FreightExecutionSummary execution={item.execution} />
             {!freteId && <Link className={linkStyle} to={driverFreightRoute + '/' + item.id}>Ver detalhe do frete</Link>}
           </Card>
+          {item.timeline && <FreightTimeline events={item.timeline} />}
           <FreightNeedSummary need={item.need} meters={item.meters} endpoints={endpoints} />
           <p>A acomodação física depende de confirmação.</p>
           {freteId && (['origin', 'destination'] as const).map((key, index) => {

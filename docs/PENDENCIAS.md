@@ -372,3 +372,13 @@ Retomada, ocorrências, substituição em interrupção e acompanhamento
 ampliado permanecem para 20.5–20.7. A validação integrada da Etapa 20
 segue posterior. IN-014 permanece pendente para comunicação proativa.
 Casos sem titular ou responsável autenticável aguardam governança.
+
+### Após 20.5–20.8
+
+A Etapa 20 está encerrada no escopo demonstrativo da DEC-056. Permanecem
+pendentes alteração de acordo, contestação, pagamentos, rastreamento
+real, comunicação proativa (IN-014) e governança quando inexiste titular
+ou responsável autenticável. Compatibilidade e disponibilidade são
+demonstrativas. O controle por data e ocupação ativa não constitui
+agenda ou reserva. Web Locks coordenam abas cooperantes, com fallback
+restrito à aba e sem transação global. Abas antigas devem ser recarregadas.

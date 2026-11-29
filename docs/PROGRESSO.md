@@ -2529,3 +2529,29 @@ Build e lint passaram. Em kB, entrada 470,49, jornada 24,57, consulta 37,78,
 motorista 3,33, atualização e consultas compartilhadas 24,69 e repositório
 comercial 22,17. As ações e os formulários ampliam o compartilhado
 carregado sob demanda. A validação integrada da Etapa 20 permanece aberta.
+
+### Etapas 20.5–20.8 — Continuidade e encerramento demonstrativo
+
+Com 20.1–20.4 sincronizadas em `12b219e683b59fa48002f43fe226756bc28c412b`,
+o ciclo da DEC-056 foi completado no protótipo. Ocorrências mantêm o
+estado. A retomada explícita revalida o par na data civil atual e encerra
+a interrupção aberta, preservando o início original. A substituição em
+interrupção transfere ocupação e acesso em uma única publicação em v2.
+As consultas exibem a sequência registrada, com a projeção de cada
+participante.
+
+Dois executores Chromium encerraram com código zero. A jornada de Pessoas
+exercitou ocorrência concorrente em abas com a mesma sessão, bloqueio por
+inaptidão, substituição de veículo, retomada após virada civil e conclusão.
+A jornada de Encomendas alternou sessões e combinou interface e contratos
+para ocorrência do gestor, substituição na cooperativa, transferência de
+acesso, retomada e encerramento sem conclusão. Houve comparação de
+LocalStorage e SessionStorage, recuperação idempotente e verificação de
+preservação comercial e histórica. O executor complementar usou fixture
+controlada para o bloqueio de retomada por ocupação e registros válidos
+para o bloqueio de substituição e a liberação dos recursos.
+
+Foram medidas três situações nas seis resoluções do projeto, com 18
+capturas. O teste conferiu largura, primeiro erro e retorno de foco com
+Escape. As evidências de 20.1–20.4 complementam as verificações de início,
+saídas terminais e compatibilidade com v1. Build e lint aprovados.

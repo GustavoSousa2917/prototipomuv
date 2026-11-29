@@ -1,5 +1,5 @@
-import { freightExecutionSummary, isRequestIdentity, isTerminalFreight } from '../domain/freightRequest'
-import type { FreightRequest } from '../domain/freightRequest'
+import { freightEventLabels, freightExecutionSummary, isRequestIdentity, occurrenceLabels, isTerminalFreight } from '../domain/freightRequest'
+import type { ContractedFreight, FreightRequest } from '../domain/freightRequest'
 import { providerKey } from '../domain/providerReference'
 import { activeContextRepository } from '../repositories/activeContextRepository'
 import { driverLinkRepository } from '../repositories/driverLinkRepository'
@@ -62,6 +62,28 @@ export function operationalFreightProjection(row: FreightRequest, rows: FreightR
 
 export type OperationalFreightProjection = NonNullable<ReturnType<typeof operationalFreightProjection>>
 
+export function freightTimeline(freight: ContractedFreight, audience: 'client' | 'provider' | 'linkedDriver', driverId?: string) {
+  const history = freight.operational
+  const currentId = history?.assignments.at(-1)?.id
+  return [
+    ...(history?.assignments.map(({ id, event, snapshot, reason }) => ({
+      id: event.id, sequence: event.sequence, at: event.at,
+      label: event.kind === 'assigned' ? 'Designação registrada' : 'Recursos substituídos',
+      resources: audience !== 'linkedDriver' || id === currentId
+        ? [snapshot.driverName, snapshot.vehicleName, snapshot.plate].join(' · ') : undefined,
+      description: audience === 'provider' ? reason : undefined,
+    })) ?? []),
+    ...(history?.events?.map((event) => ({
+      id: event.id, sequence: event.sequence, at: event.at,
+      label: event.occurrenceCategory ? freightEventLabels[event.action] + ' · ' + occurrenceLabels[event.occurrenceCategory]
+        : freightEventLabels[event.action],
+      resources: undefined,
+      description: audience === 'provider' || (audience === 'linkedDriver' && event.actorId === driverId
+        && event.assignmentId === currentId) ? [event.reason, event.notes].filter(Boolean).join(' · ') : undefined,
+    })) ?? []),
+  ].sort((left, right) => left.sequence - right.sequence)
+}
+
 export function linkedFreightActor() {
   const session = sessionRepository.read()
   const selection = activeContextRepository.read()
@@ -93,7 +115,7 @@ export function queryDriverFreights(id?: string) {
         operational: row.operational, vehicle: resource.vehicle, historicalVehicle: {
           vehicleName: resource.historical.vehicleName, plate: resource.historical.plate, color: resource.historical.color },
         assessment: resource.assessment.kind, availabilityAt: item.event.at,
-        execution: freightExecutionSummary(freight), revision: freight.operational?.revision ?? 0, assignmentId: item.id }]
+        execution: freightExecutionSummary(freight), timeline: id && freightTimeline(freight, 'linkedDriver', actor.userId), revision: freight.operational?.revision ?? 0, assignmentId: item.id }]
     }).sort((a, b) => a.need.date.localeCompare(b.need.date) || a.id.localeCompare(b.id))
     return id && !data.length ? { kind: 'notFound' } as const
       : { kind: 'ready', data } as const

@@ -1,6 +1,6 @@
 import { pendingFreightExecution } from '../../services/freightExecution'
-import { isTerminalFreight } from '../../domain/freightRequest'
-import FreightExecutionPanel, { FreightExecutionSummary } from './FreightExecutionPanel'
+import { canAssignFreight, isTerminalFreight } from '../../domain/freightRequest'
+import FreightExecutionPanel, { FreightExecutionSummary, FreightTimeline } from './FreightExecutionPanel'
 import { useFreightRefresh } from './useFreightRefresh'
 import OperationalResources from './OperationalResources'
 import { vehicleRoutes, serviceRegionRoutes, driverProfessionalRoute, environmentRoutes } from '../../constants/environmentRoutes'
@@ -185,11 +185,11 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
         {freightOnly && result.data.freight && result.data.operationalResult && <Card className="space-y-2">
           <h2 className="font-semibold">Registro operacional</h2>
           <FreightExecutionSummary execution={result.data.freight.execution} />
-          {result.data.operationalResult.reason && <p>Justificativa: {result.data.operationalResult.reason}</p>}
           {result.data.operationalResult.recipient && <p>Entrega declarada a {result.data.operationalResult.recipient}
             {' em '}{result.data.operationalResult.deliveryDate?.split('-').reverse().join('/')}
             {' às '}{result.data.operationalResult.deliveryTime}.</p>}
         </Card>}
+        {result.data.timeline && <FreightTimeline events={result.data.timeline} />}
         {freightOnly && result.data.resource && <Card className="space-y-2">
           <h2 className="font-semibold">Identificação dos recursos</h2>
           <OperationalResources resource={result.data.resource} provider={!isClient} status={result.data.freight?.status} />
@@ -203,7 +203,7 @@ export default function FreightRequestsPage({ audience, freightOnly = false }: {
         </Card>}
         {freightOnly && audience !== 'client' && result.data.freight
           && executionPending !== assignmentKey && (!freteId || !pendingFreightExecution(audience, freteId))
-          && (result.data.freight.status === 'PRONTO_INICIO' || result.data.freight.status === 'AGUARDANDO_DESIGNACAO') &&
+          && canAssignFreight(result.data.freight.status) &&
           <FreightAssignmentPanel key={assignmentKey} audience={audience} freight={result.data.freight} refresh={refresh}
             pending={pendingAssignments[assignmentKey]}
             setPending={(operation) => setPendingAssignments((current) => ({ ...current, [assignmentKey]: operation }))} />}

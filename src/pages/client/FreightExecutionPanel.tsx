@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import Select from '../../components/ui/Select'
 import Modal from '../../components/feedback/Modal'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
 import Textarea from '../../components/ui/Textarea'
-import { freightActions, freightEventLabels, freightOperationalStatusLabels, isTerminalFreight } from '../../domain/freightRequest'
+import { freightActions, freightEventLabels, freightOperationalStatusLabels, isOccurrenceCategory, isTerminalFreight, occurrenceLabels } from '../../domain/freightRequest'
 import type { FreightAction, FreightStatus } from '../../domain/freightRequest'
 import { executeFreightAction, executionOptions, pendingFreightExecution, recoverFreightExecution } from '../../services/freightExecution'
 import type { ExecutionAudience, ExecutionOperation } from '../../services/freightExecution'
@@ -41,6 +42,23 @@ export function FreightExecutionSummary({ execution }: {
   </>
 }
 
+export function FreightTimeline({ events }: {
+  events: { id: string; label: string; at: string; resources?: string; description?: string }[]
+}) {
+  if (!events.length) return null
+  return <Card className="space-y-3">
+    <h2 className="font-semibold">Linha do tempo operacional</h2>
+    <ol className="space-y-3">
+      {events.map((event) => <li key={event.id} className="border-s-2 border-primary/30 ps-3">
+        <p className="font-semibold">{event.label}</p>
+        <time dateTime={event.at}>{new Date(event.at).toLocaleString('pt-BR')}</time>
+        {event.resources && <p>{event.resources}</p>}
+        {event.description && <p>{event.description}</p>}
+      </li>)}
+    </ol>
+  </Card>
+}
+
 type Props = {
   audience: ExecutionAudience; id: string; modality?: 'PESSOA' | 'ENCOMENDA'; date?: string
   refresh: () => void; disabled?: boolean; onPending?: (pending: boolean) => void
@@ -58,7 +76,7 @@ export default function FreightExecutionPanel({ audience, id, modality, date, re
   const options = executionOptions(audience, id)
   const actions = options.kind === 'ready' ? options.actions : []
   const action = draft?.action
-  const requiresReason = action === 'interrupt' || action === 'cancel' || action === 'close'
+  const requiresReason = action === 'interrupt' || action === 'cancel' || action === 'close' || action === 'resume' || action === 'occurrence'
   const cargo = action === 'finish' && modality === 'ENCOMENDA'
   const pair = options.kind === 'ready' ? options.pair : undefined
   const assessment = options.kind === 'ready' ? options.assessment : null
@@ -124,17 +142,17 @@ export default function FreightExecutionPanel({ audience, id, modality, date, re
   }
 
   if (!actions.length && !draft && !pending && !notice && !receipt) return null
-  const contingency = options.kind === 'ready' && options.contingency && action !== 'cancel'
+  const contingency = options.kind === 'ready' && options.contingency && (action === 'interrupt' || action === 'close')
   return <Card className="space-y-3">
     <h2 className="font-semibold">Ações do frete</h2>
-    {actions.includes('start') && assessment && <p role="status">{assessment === 'eligible'
+    {(actions.includes('start') || actions.includes('resume')) && assessment && <p role="status">{assessment === 'eligible'
       ? 'Par apto no recorte demonstrativo. Sem conflito de data ou ocupação ativa conhecida.' : messages[assessment]}</p>}
     <p role="status" ref={feedback} tabIndex={-1}>{!draft && (notice || (pending ? messages.indeterminate : ''))}</p>
     {pending ? <Button onClick={recover}>Consultar publicação</Button> :
       <div className="flex flex-wrap gap-2">{actions.map((kind) => <Button key={kind}
         variant={kind === 'start' || kind === 'finish' ? 'primary' : 'secondary'}
-        disabled={disabled || (kind === 'start' && assessment !== 'eligible')} onClick={() => open(kind)}>
-        {freightActions[kind].label}{options.kind === 'ready' && options.contingency && kind !== 'cancel' && ' em contingência'}
+        disabled={disabled || ((kind === 'start' || kind === 'resume') && assessment !== 'eligible')} onClick={() => open(kind)}>
+        {freightActions[kind].label}{options.kind === 'ready' && options.contingency && (kind === 'interrupt' || kind === 'close') && ' em contingência'}
       </Button>)}</div>}
     <Modal open={!!draft} onClose={() => setDraft(undefined)} closeDisabled={busy} title={action ? freightActions[action].label : ''}>
       {draft && <form onSubmit={(event) => void submit(event)} className="space-y-3 [overflow-wrap:anywhere]">
@@ -145,7 +163,15 @@ export default function FreightExecutionPanel({ audience, id, modality, date, re
             ? 'Par apto no recorte demonstrativo. Sem conflito de data ou ocupação ativa conhecida.'
             : assessment ? messages[assessment] : 'A avaliação atual está indisponível.'}</p>
         </>}
-        {requiresReason && <Textarea label="Justificativa" required maxLength={500} disabled={busy}
+        {action === 'occurrence' && <Select label="Categoria da ocorrência" required disabled={busy}
+          value={draft.occurrenceCategory ?? ''} onChange={(e) => {
+            const value = e.target.value
+            setDraft({ ...draft, occurrenceCategory: isOccurrenceCategory(value) ? value : undefined })
+          }}>
+          <option value="">Selecione a categoria</option>
+          {Object.entries(occurrenceLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </Select>}
+        {requiresReason && <Textarea label={action === 'occurrence' ? 'Descrição' : 'Justificativa'} required maxLength={500} disabled={busy}
           value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />}
         {cargo && draft.delivery && <fieldset disabled={busy} className="space-y-2">
           <legend className="font-semibold">Entrega declarada</legend>
@@ -171,7 +197,7 @@ export default function FreightExecutionPanel({ audience, id, modality, date, re
         {notice && <p role="alert">{notice}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setDraft(undefined)} disabled={busy} data-modal-initial-focus>Voltar</Button>
-          <Button type="submit" loading={busy} disabled={disabled || (action === 'start' && assessment !== 'eligible')}>Confirmar</Button>
+          <Button type="submit" loading={busy} disabled={disabled || ((action === 'start' || action === 'resume') && assessment !== 'eligible')}>Confirmar</Button>
         </div>
       </form>}
     </Modal>

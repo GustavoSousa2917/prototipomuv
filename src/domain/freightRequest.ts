@@ -227,17 +227,46 @@ export type FreightAssignment = ResourcePair & {
 }
 export type FreightStatus = keyof typeof freightOperationalStatusLabels
 export const freightActions = {
+  occurrence: { label: 'Registrar ocorrência', from: ['EM_EXECUCAO', 'INTERROMPIDO'], to: null },
+  resume: { label: 'Retomar execução', from: ['INTERROMPIDO'], to: 'EM_EXECUCAO' },
   start: { label: 'Iniciar frete', from: ['PRONTO_INICIO'], to: 'EM_EXECUCAO' },
   interrupt: { label: 'Interromper execução', from: ['EM_EXECUCAO'], to: 'INTERROMPIDO' },
   finish: { label: 'Concluir frete', from: ['EM_EXECUCAO'], to: 'CONCLUIDO' },
   cancel: { label: 'Cancelar frete', from: ['AGUARDANDO_DESIGNACAO', 'PRONTO_INICIO'], to: 'CANCELADO' },
   close: { label: 'Encerrar sem conclusão', from: ['INTERROMPIDO'], to: 'ENCERRADO_SEM_CONCLUSAO' },
-} as const satisfies Record<string, { label: string; from: readonly FreightStatus[]; to: FreightStatus }>
+} as const satisfies Record<string, { label: string; from: readonly FreightStatus[]; to: FreightStatus | null }>
 export type FreightAction = keyof typeof freightActions
 
 export function allowsFreightAction(status: FreightStatus, action: FreightAction) {
   const origins: readonly FreightStatus[] = freightActions[action].from
   return origins.includes(status)
+}
+
+export function freightActionDestination(status: FreightStatus, action: FreightAction): FreightStatus {
+  return freightActions[action].to ?? status
+}
+
+export const occurrenceLabels = {
+  vehicle: 'Problema com o veículo',
+  driver: 'Imprevisto com o motorista',
+  route: 'Condições do percurso',
+  pickup: 'Imprevisto com embarque ou coleta',
+  dropoff: 'Imprevisto com desembarque ou entrega',
+  other: 'Outros',
+} as const
+export type OccurrenceCategory = keyof typeof occurrenceLabels
+
+export function isOccurrenceCategory(value: unknown): value is OccurrenceCategory {
+  return typeof value === 'string' && Object.hasOwn(occurrenceLabels, value)
+}
+
+export function canAssignFreight(status: FreightStatus) {
+  return status === 'AGUARDANDO_DESIGNACAO' || status === 'PRONTO_INICIO' || status === 'INTERROMPIDO'
+}
+
+export function openFreightInterruption(history?: FreightOperationHistory) {
+  const transition = history?.events?.findLast(({ action }) => action === 'interrupt' || action === 'resume' || action === 'close')
+  return transition?.action === 'interrupt' ? transition.id : null
 }
 
 export function isTerminalFreight(status: FreightStatus) {
@@ -255,11 +284,13 @@ export type FreightExecutionEvent = {
   interruptionId: string | null; reason: string; notes: string; contingency: boolean
   civilDate: string | null; contractedDate: string | null
   declaration: boolean
+  occurrenceCategory?: OccurrenceCategory
   delivery: { recipient: string; date: string; time: string; at: string; offsetMinutes: number } | null
 }
 export type FreightOperationHistory = { revision: number; assignments: FreightAssignment[]; events?: FreightExecutionEvent[] }
 
 export const freightEventLabels: Record<FreightAction, string> = {
+  occurrence: 'Ocorrência registrada', resume: 'Retomada registrada',
   start: 'Início registrado', interrupt: 'Interrupção registrada', finish: 'Conclusão declarada',
   cancel: 'Cancelamento registrado', close: 'Encerramento sem conclusão registrado',
 }
@@ -283,22 +314,39 @@ function operationalText(value: unknown): value is string {
 }
 
 function validExecutionEvents(events: unknown[], freight: Record<string, unknown>, need: FreightNeed,
-  recipient: ProviderReference, assignment: FreightAssignment | undefined, count: number, contractedAt: string) {
-  let status: FreightStatus = assignment ? 'PRONTO_INICIO' : 'AGUARDANDO_DESIGNACAO'
+  recipient: ProviderReference, assignments: FreightAssignment[], contractedAt: string) {
+  let status: FreightStatus = 'AGUARDANDO_DESIGNACAO'
+  let assignment: FreightAssignment | undefined
   let startedAt: string | undefined
-  let startedBy: string | undefined
-  let lastAt = assignment?.event.at ?? contractedAt
+  let executorId: string | undefined
+  let lastAt = contractedAt
   let interruptionId: string | null = null
-  for (const [index, event] of events.entries()) {
+  let assignmentIndex = 0
+  let eventIndex = 0
+  while (assignmentIndex < assignments.length || eventIndex < events.length) {
+    const sequence = assignmentIndex + eventIndex + 5
+    const next = assignments[assignmentIndex]
+    if (next?.event.sequence === sequence) {
+      if (!canAssignFreight(status) || next.event.at < lastAt) return false
+      assignment = next
+      assignmentIndex++
+      lastAt = next.event.at
+      executorId = undefined
+      if (status === 'AGUARDANDO_DESIGNACAO') status = 'PRONTO_INICIO'
+      continue
+    }
+    const event = events[eventIndex++]
+
     if (!shape(event, ['id', 'operationId', 'freightId', 'action', 'from', 'to', 'revision', 'sequence', 'actorId',
       'context', 'at', 'assignmentId', 'interruptionId', 'reason', 'notes', 'contingency', 'civilDate', 'contractedDate',
-      'declaration', 'delivery'])
+      'declaration', 'delivery',
+      ...(record(event) && event.action === 'occurrence' ? ['occurrenceCategory'] : [])])
       || !isRequestIdentity(event.id) || !isRequestIdentity(event.operationId) || event.freightId !== freight.id
       || !isFreightAction(event.action) || !allowsFreightAction(status, event.action)
-      || event.from !== status || event.to !== freightActions[event.action].to
-      || event.revision !== count + index + 1 || event.sequence !== count + index + 5
+      || event.from !== status || event.to !== freightActionDestination(status, event.action)
+      || event.revision !== sequence - 4 || event.sequence !== sequence
       || !label(event.actorId) || !isoInstant(event.at) || event.at < lastAt
-      || event.assignmentId !== (assignment?.id ?? null) || event.interruptionId !== (event.action === 'close' ? interruptionId : null)
+      || event.assignmentId !== (assignment?.id ?? null) || event.interruptionId !== (event.action === 'close' || event.action === 'resume' ? interruptionId : null)
       || !operationalText(event.reason) || !operationalText(event.notes) || typeof event.contingency !== 'boolean'
       || event.declaration !== (event.action === 'finish' || event.action === 'close')) return false
     const context = recipient.kind === 'autonomous' ? 'autonomous' : recipient.kind + ':' + recipient.organizationId
@@ -308,16 +356,20 @@ function validExecutionEvents(events: unknown[], freight: Record<string, unknown
       if ((!provider && !(event.context === 'client' && event.actorId === freight.clientId)) || event.contingency) return false
     } else if (event.contingency) {
       if (recipient.kind === 'autonomous' || !provider || (event.action !== 'interrupt' && event.action !== 'close')) return false
-    } else if (!executor || (startedBy && startedBy !== event.actorId)) return false
-    if (Boolean(event.reason) !== (event.action === 'cancel' || event.action === 'interrupt' || event.action === 'close')
+    } else if (!(event.action === 'occurrence' && provider) && (!executor || (executorId && executorId !== event.actorId))) return false
+    if (executor && !event.contingency && event.action !== 'cancel') executorId = event.actorId
+    if (event.action === 'occurrence' && !isOccurrenceCategory(event.occurrenceCategory)) return false
+    if (Boolean(event.reason) !== (event.action === 'cancel' || event.action === 'interrupt' || event.action === 'close' || event.action === 'resume' || event.action === 'occurrence')
       || (event.notes && event.action !== 'close' && event.action !== 'finish')) return false
     if (event.action === 'start') {
       if (!assignment || event.civilDate !== need.date || event.contractedDate !== need.date) return false
       startedAt = event.at
-      startedBy = event.actorId
     } else if (event.civilDate !== null || event.contractedDate !== null) return false
     if (event.action === 'interrupt') interruptionId = event.id as string
-    if (event.action === 'close' && !interruptionId) return false
+    if (event.action === 'close' || event.action === 'resume') {
+      if (!interruptionId) return false
+      interruptionId = null
+    }
     if (event.action === 'finish' && need.modality === 'ENCOMENDA') {
       const delivery = event.delivery
       if (!shape(delivery, ['recipient', 'date', 'time', 'at', 'offsetMinutes']) || !operationalText(delivery.recipient) || !delivery.recipient
@@ -329,7 +381,7 @@ function validExecutionEvents(events: unknown[], freight: Record<string, unknown
       if (!local.startsWith(delivery.date + 'T' + delivery.time)) return false
     } else if (event.delivery !== null) return false
     lastAt = event.at
-    status = freightActions[event.action].to
+    status = freightActionDestination(status, event.action)
   }
   return status === freight.status
 }
@@ -368,7 +420,7 @@ function validFreightOperations(freight: Record<string, unknown>, need: FreightN
       || event.kind !== (previous ? 'replaced' : 'assigned') || !label(event.actorId)
       || (recipient.kind === 'autonomous' && event.actorId !== freight.autonomousResponsibleId)
       || !isoInstant(event.at) || event.at < (previous?.event.at ?? createdAt)
-      || event.sequence !== (previous?.event.sequence ?? 4) + 1) return false
+      || typeof event.sequence !== 'number' || !Number.isSafeInteger(event.sequence) || event.sequence <= (previous?.event.sequence ?? 4)) return false
     const snap = row.snapshot
     if (!shape(snap, ['driverName', 'plate', 'vehicleName', 'color', 'modality', 'category', 'capacity', 'verificationId'])
       || !label(snap.driverName) || !label(snap.plate) || !label(snap.vehicleName) || !label(snap.color)
@@ -381,7 +433,7 @@ function validFreightOperations(freight: Record<string, unknown>, need: FreightN
         || capacity.grams < need.grams || capacity.liters < need.liters) return false
     previous = row as unknown as FreightAssignment
   }
-  return validExecutionEvents(events, freight, need, recipient, previous, operations.assignments.length, createdAt)
+  return validExecutionEvents(events, freight, need, recipient, operations.assignments as FreightAssignment[], createdAt)
 }
 
 export const retryableStatuses = new Set<FreightRequest['status']>(['declinedByProvider', 'declinedByClient', 'closedByClient'])
