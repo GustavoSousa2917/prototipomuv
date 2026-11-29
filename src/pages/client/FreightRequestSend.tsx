@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router'
+import { freightRequestRoutes } from '../../constants/environmentRoutes'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Textarea from '../../components/ui/Textarea'
@@ -174,6 +176,10 @@ export function FreightRequestReceipt({ request, recovered, start }: {
         {instructions && <p className="whitespace-pre-wrap">Instruções: {instructions}</p>}
       </Card>
     })}
-    <Button onClick={start}>Iniciar nova necessidade</Button>
+    <div className="flex flex-wrap items-center gap-4">
+      <Link className="font-semibold text-primary underline" to={freightRequestRoutes.client + '/' + request.id}>Ver solicitação</Link>
+      <Link className="font-semibold text-primary underline" to={freightRequestRoutes.client}>Minhas solicitações</Link>
+      <Button onClick={start}>Iniciar nova necessidade</Button>
+    </div>
   </div>
 }

@@ -1986,3 +1986,67 @@ de 26,04 para 41,80 kB com interface, validação, persistência e
 recuperação. As evidências anteriores de prontidão, compatibilidade
 e simulação tarifária privada foram reaproveitadas. Listas, detalhes
 e recebimento permanecem em 17.4–17.5.
+
+## Etapas 17.4–17.5 — Consulta e recebimento de solicitações
+
+17.1–17.3 foram sincronizadas no commit
+`b688a1c85efff1a231ea752342a5d085cb83719f`. O cliente e o
+destinatário passam a consultar listas e detalhes sob demanda.
+As quatro listas e quatro rotas de detalhe usam a mesma coleção
+`muv.freightRequests.v1`. O nome histórico do cliente aparece
+somente no detalhe do destinatário. A confirmação usa links para
+o registro persistido e a lista do cliente.
+
+Os serviços filtram a lista e o detalhe pela sessão, contexto
+explícito e identidade ou responsabilidade atuais. A consulta
+preserva o retrato, mesmo após perda de elegibilidade operacional.
+A UI reage a eventos de armazenamento, foco, retorno e visibilidade,
+sem polling. Ausência ou falta de acesso ao registro usa uma mensagem
+única. Coleção inválida e fonte indisponível recebem mensagens
+distintas e nova tentativa. Não há escritas ou reparo automático.
+
+| Jornada Chromium | Resultado |
+|---|---|
+| A — Cliente | Envio real, detalhe pela confirmação, lista, teclado, recarga, novo login, retorno direto e isolamento entre contas. |
+| B — Autônomo | Recebimento pelo destinatário, retrato comum às duas pontas, nome de cliente só no detalhe e exclusão de outro autônomo. |
+| C — Organizações | Dois contextos de empresa e um de cooperativa, acesso exclusivo, troca explícita e atualização em segunda aba por republicação controlada da coleção. |
+| D — Histórico | Tarifa, nome, região, intenção e veículo alterados pelos serviços. Mudança de data controlada sem expiração. Responsabilidade trocada por fixture, com perda e aquisição de acesso e preservação do registro. |
+| E — Acesso | Atualização da lista do cliente após envio real em outra aba, logout compartilhado, visitante, administração exclusiva, motorista vinculado, contexto demonstrativo e retorno após login. |
+| F — Falhas | Lista vazia, coleção inválida e leitura indisponível, recuperação, repetição idempotente e comparação integral dos armazenamentos. |
+
+O executor fechou o Chromium 159.0.8154.6 e retornou código zero.
+Testes isolados das consultas verificaram todos os escopos,
+ordenação e desempate por ID, ausência de campos privados, coleção
+inválida, responsabilidade atual, nomes alterados, CNH vencida e
+independência de fontes operacionais como autorização, vínculos e
+frota. Comparações integrais de LocalStorage e SessionStorage
+confirmaram consultas sem gravações e preservação do evento.
+As escritas de preparação e a alteração de responsabilidade foram
+feitas separadamente. O comportamento de envio e idempotência
+reaproveita evidências anteriores, com regressão pelo envio real e
+pela repetição da operação. As ressalvas históricas de SIGTERM
+permanecem preservadas.
+
+Oito estados foram medidos nas seis resoluções sem rolagem horizontal
+indevida. A inspeção direta foi representativa e incluiu nomes
+longos, instruções extensas, listas, detalhe, acesso impedido e
+indisponibilidade. Teclado, foco visível, hierarquia e regiões de
+status foram verificados. A inspeção complementar do envio em
+1280 × 720 foi realizada. As 49 capturas ficam em
+`/workspaces/muv-test-tools/screenshots/etapa-17.4-17.5/`.
+A alteração tarifária integral pela interface do prestador seguida
+de envio por cliente em outra aba fica prevista para 17.6.
+A sessão é compartilhada entre abas do mesmo armazenamento, por
+isso o recebimento em outra aba foi verificado com fonte controlada
+e o envio real entre abas foi verificado na lista do cliente.
+
+Build e lint passaram. O JavaScript inicial passou de 466,87 para
+467,94 kB com rotas e referências de carregamento. A jornada ficou
+em 32,79 kB, a consulta em 8,68 kB e o trecho compartilhado de
+resumo, domínio e repositório em 9,97 kB. Os chunks da coleta e do
+domínio de prontidão somam 11,60 kB. Consulta e envio permanecem sob
+demanda, com grafo estático inicial livre desses módulos.
+
+P17-10 e P17-11 têm cobertura demonstrativa em ambas as pontas.
+US-003 inclui envio e consulta, e RF006 inclui recebimento exclusivo
+da DEC-038. A validação integrada do incremento permanece em 17.6.

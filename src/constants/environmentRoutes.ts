@@ -11,6 +11,13 @@ export const environmentRoutes = {
   admin: '/admin',
 } as const satisfies Record<ActingContext['kind'], string>
 
+export const freightRequestRoutes = {
+  client: environmentRoutes.client + '/solicitacoes',
+  autonomous: environmentRoutes.autonomous + '/solicitacoes',
+  company: environmentRoutes.company + '/solicitacoes',
+  cooperative: environmentRoutes.cooperative + '/solicitacoes',
+} as const
+
 const clientRoutes = ['', '/solicitar-frete', '/prestadores', '/solicitacoes', '/fretes', '/historico', '/notificacoes', '/conta', '/seja-prestador']
   .map((suffix) => environmentRoutes.client + suffix)
 export const accountRoute = '/conta'
@@ -49,6 +56,7 @@ export const adminAuthorizationRoute = environmentRoutes.admin + '/autorizacoes'
 const protectedPaths = [
   adminAuthorizationRoute + '/:id',
   ...Object.values(serviceRegionRoutes),
+  ...Object.values(freightRequestRoutes).map((base) => base + '/:solicitacaoId'),
   ...Object.values(vehicleRoutes).flatMap((base) => [base + '/novo', base + '/:vehicleId', base + '/:vehicleId/editar']),
   ...Object.values(tariffRoutes).flatMap((base) => [base + '/novo', base + '/:tariffId', base + '/:tariffId/editar']),
   ...Object.values(organizationRegistrationRoutes),

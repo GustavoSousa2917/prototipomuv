@@ -244,3 +244,13 @@ instruções fictícias e enviar explicitamente. Mudança de preço ou
 distância suspende a publicação. O aceite habilita nova ação de
 envio. A confirmação apresenta a solicitação persistida ao cliente,
 com estado Aguardando resposta do prestador.
+
+### Consultar solicitações enviadas e recebidas
+
+A confirmação oferece Ver solicitação, Minhas solicitações e Iniciar
+nova necessidade. O cliente consulta sua lista em `/cliente/solicitacoes`.
+Cada contexto de prestador consulta `/prestador/{autonomo,empresa,cooperativa}/solicitacoes`.
+Todos os detalhes usam o sufixo `/:solicitacaoId`. Links diretos podem
+retornar após login, com troca de contexto sempre sujeita à ação explícita.
+O destinatário consulta histórico mesmo após perder elegibilidade operacional,
+desde que ainda possa representar o destinatário exato.

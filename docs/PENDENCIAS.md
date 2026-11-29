@@ -293,3 +293,12 @@ consulta do destinatário e sincronização das consultas ficam em
 voluntário, recusa, tentativa posterior e contratação ficam
 para a Etapa 18. IN-003 e RF016 provisório seguem em aberto.
 IN-004 aberto, IN-014 pendente e IN-017 parcial.
+
+### Após 17.4–17.5
+
+P17-10 e P17-11 têm cobertura de consulta e histórico em ambas as
+pontas no recorte demonstrativo. A validação integrada permanece em
+17.6. A alteração tarifária integral pela interface do prestador,
+seguida por envio em outra aba, permanece prevista para 17.6.
+RF016 segue provisório em IN-003. IN-004 permanece aberto, IN-014
+pendente e IN-017 parcial. A resposta comercial fica para a Etapa 18.

@@ -207,3 +207,10 @@ transitória. A finalidade de `/cliente/prestadores` permanece futura.
 T07 recebe no fluxo existente a preparação operacional e a
 confirmação de envio. T10, T25 e T26 permanecem referências
 das listas e detalhes funcionais de 17.4–17.5.
+
+### Etapas 17.4–17.5
+
+T10 fundamenta Minhas solicitações. T26 é adaptada à lista privada
+do destinatário, e T25 fundamenta o detalhe histórico. O nome do
+cliente aparece apenas no detalhe do destinatário. Ações de resposta
+não fazem parte deste incremento.

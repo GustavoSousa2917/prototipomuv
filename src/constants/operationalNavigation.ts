@@ -53,7 +53,7 @@ const providerPages: OperationalPageDefinition[] = [
     path: 'solicitacoes',
     label: 'Solicitações',
     description:
-      'Acompanhe as solicitações direcionadas a você e gerencie suas respostas.',
+      'Consulte as solicitações direcionadas a este contexto.',
     icon: ClipboardList,
   },
   {

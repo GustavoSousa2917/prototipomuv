@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { ReactNode } from 'react'
+import { Detail, FreightNeedSummary } from './FreightNeedSummary'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { formatTariffAmount } from '../../domain/tariff'
@@ -8,13 +8,6 @@ import type { VehicleType } from '../../domain/vehicle'
 import { selectionKey } from '../../services/providerSearch'
 import type { SearchCandidate, SearchResult } from '../../services/providerSearch'
 import { simulatedPoints } from '../../services/simulatedDistance'
-
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="min-w-0">
-    <dt className="font-semibold">{label}</dt>
-    <dd className="whitespace-pre-wrap">{children}</dd>
-  </div>
-}
 
 const money = (cents: number) => 'R$ ' + formatTariffAmount(cents)
 const distanceKm = (meters: number) => formatMeasure(meters, 3) + ' km'
@@ -29,31 +22,10 @@ export function NeedSummary({ result, endpoints, heading: Heading = 'h3' }: {
   endpoints?: { origin: string; destination: string }; heading?: 'h2' | 'h3'
 }) {
   const { need, route } = result
-  return <Card className="space-y-3">
-    <Heading className="font-semibold">Resumo da necessidade</Heading>
-    <dl className="grid gap-3 sm:grid-cols-2">
-      <Detail label="Modalidade">{need.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</Detail>
-      <Detail label="Distância simulada">{distanceKm(route.meters)}</Detail>
-      <Detail label="Origem">{endpoints?.origin ?? endpointLabel(need.originId)}</Detail>
-      <Detail label="Destino">{endpoints?.destination ?? endpointLabel(need.destinationId)}</Detail>
-      <Detail label="Data pretendida">{need.date.split('-').reverse().join('/')}</Detail>
-      {need.time && <Detail label="Horário na origem">{need.time}</Detail>}
-      {need.modality === 'PESSOA' ? <>
-        <Detail label="Passageiros">{need.passengers}</Detail>
-        {need.luggage && <Detail label="Bagagem">{need.luggage}</Detail>}
-      </> : <>
-        <Detail label="Descrição">{need.description}</Detail>
-        <Detail label="Quantidade de volumes">{need.packages}</Detail>
-        <Detail label="Peso total">{formatMeasure(need.grams, 3)} kg</Detail>
-        <Detail label="Volume total">{formatMeasure(need.liters, 3)} m³</Detail>
-        {need.dimensions && <Detail label="Dimensões informativas">
-          {need.dimensions.item} · {[need.dimensions.length, need.dimensions.width, need.dimensions.height]
-            .map((value) => formatMeasure(value, 1)).join(' × ')} cm (comprimento × largura × altura)
-        </Detail>}
-      </>}
-      {need.notes && <Detail label="Observações">{need.notes}</Detail>}
-    </dl>
-  </Card>
+  return <FreightNeedSummary need={need} meters={route.meters} heading={Heading} endpoints={{
+    origin: endpoints?.origin ?? endpointLabel(need.originId),
+    destination: endpoints?.destination ?? endpointLabel(need.destinationId),
+  }} />
 }
 
 export function SearchCategories({ result, disabled, choose }: {

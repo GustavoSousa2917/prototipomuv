@@ -11,8 +11,8 @@ As rotas abaixo são referências de planejamento. A linha de RF001, RU001 e US-
 | RF003,RU009,US-010,RN005,RN012,DEC-045,DEC-046,DEC-047 | Gestor/motorista | RF003 parcial. Perfil compartilhado, convites, vínculos, verificação e encerramento demonstrativos entregues. Validação integrada concluída em 12.7. Critérios operacionais pendentes. | T28,T29,A21 | /conta/motorista, /conta/motorista/convites, /prestador/{empresa,cooperativa}/motoristas/:linkId e /conta/motorista/vinculos | Titularidade, aceite atômico, isolamento, verificação, histórico e encerramento. |
 | RF004,RU009,US-009,DEC-019,DEC-048 | Prestador | Gerenciamento cadastral demonstrativo, com capacidades, correção de placa, histórico, inativação e reativação. Validação integrada em 13.5. | T19,T20,T23,T24,A26 | /prestador/{autonomo,empresa,cooperativa}/veiculos | Jornadas A–F de 13.5. Disponibilidade, compatibilidade e designação pendentes. |
 | RF005,RU002,US-002 | Cliente | Cobertura demonstrativa de formulário, elegibilidade, comparação, seleção e revisão em 16.1–16.5. Validação integrada em 16.6 no recorte aprovado. | T08,T09,A01,A02 | /cliente/solicitar-frete | Compatibilidade por modalidade, região e condições; apenas elegíveis, filtros e estado vazio |
-| US-003,RN001,RN006–008,DEC-038 (RF a formalizar) | Cliente | Criar e encerrar solicitação direcionada | T07,A03,A05 | /cliente/solicitar-frete, /cliente/solicitacoes/:id | Prestador único antes do envio, encerramento após recusa, nova solicitação com histórico preservado, bloqueio de simultaneidade e ausência de reenvio automático |
-| RF006,RU010,US-006 | Prestador | Consultar solicitações direcionadas | T25,T26,A06 | /prestador/solicitacoes | Somente solicitações destinadas ao prestador; incluir as que aguardam resposta |
+| US-003,RN001,RN006–008,DEC-038 (RF a formalizar) | Cliente | Envio e consulta histórica demonstrativos em 17.1–17.5. Encerramento futuro. | T07,T10,A03,A05 | /cliente/solicitar-frete, /cliente/solicitacoes e /cliente/solicitacoes/:solicitacaoId | Prestador único antes do envio, encerramento após recusa, nova solicitação com histórico preservado, bloqueio de simultaneidade e ausência de reenvio automático |
+| RF006,RU010,US-006 | Prestador | Recebimento e consulta direcionados demonstrativos em 17.5. | T25,T26,A06 | /prestador/{autonomo,empresa,cooperativa}/solicitacoes e /:solicitacaoId | Somente solicitações destinadas ao prestador; incluir as que aguardam resposta |
 | RF007,RN009,US-007,RU010 | Prestador | Propostas | T25,T27,A07,A08 | /prestador/solicitacoes/:id | Autorização, resposta exclusiva do prestador escolhido, concordância, contraproposta justificada ou recusa |
 | DEC-003.2, DEC-003.6, DEC-003.9, DEC-003.14, DEC-003.15, DEC-038.3, DEC-049 | Prestador | Tarifas próprias e simulação manual entregues em 14.1–14.4. Seleção comercial pendente. | A25,T19,T20,T08 | /prestador/{autonomo,empresa,cooperativa}/tarifas | Jornadas A–F de 14.5 e evidências isoladas e concorrentes de 14.1–14.4. RF a formalizar em IN-004. |
 | RF008,RN010,RU003,US-008 | Cliente | Contratação | T12,T14 | /cliente/solicitacoes/:id/propostas | Confirmar uma vez e criar um frete, ou recusar e encerrar a solicitação |
@@ -222,3 +222,12 @@ recebimento completo. RF007 e RF008 dependem do fluxo comercial
 posterior. RF009 e RNF003 seguem pendentes, RN012 e US-011 parciais
 e IN-003 conserva RF016 provisório. IN-004 permanece aberto,
 IN-014 pendente e IN-017 parcial.
+
+#### Consulta e recebimento em 17.4–17.5
+
+US-003 inclui envio e consulta histórica pelo cliente. RF006 tem
+cobertura demonstrativa da lista e detalhe pelo destinatário, no
+recorte exclusivo da DEC-038. As projeções aplicam P17-10 e P17-11
+e preservam o retrato após mudanças operacionais. RF005 conserva
+sua cobertura demonstrativa. RF007 e RF008 dependem da Etapa 18,
+RF009 e RNF003 seguem pendentes, e RN012 e US-011 parciais.

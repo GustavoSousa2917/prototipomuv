@@ -1,0 +1,114 @@
+import { contextKey, isAccessAssignment, resolveContexts } from '../domain/accountAccess'
+import { isRequestIdentity } from '../domain/freightRequest'
+import type { FreightRequest, RequestPoint } from '../domain/freightRequest'
+import { providerKey } from '../domain/providerReference'
+import type { ProviderReference } from '../domain/providerReference'
+import { readAccessAssignments, accessAssignmentStorageKey } from '../repositories/accessAssignmentRepository'
+import { activeContextRepository } from '../repositories/activeContextRepository'
+import { autonomousProviderRepository } from '../repositories/autonomousProviderRepository'
+import { autonomousProviderStorageKey, driverProfessionalStorageKey } from '../repositories/driverProfessionalRepository'
+import { InvalidFreightRequests, freightRequestRepository, freightRequestStorageKey } from '../repositories/freightRequestRepository'
+import { organizationRepository, organizationStorageKey } from '../repositories/organizationRepository'
+import { sessionRepository, sessionStorageKey } from '../repositories/sessionRepository'
+import { readAccountNames, userStorageKey } from '../repositories/userRepository'
+
+export const requestQueryStorageKeys: ReadonlySet<string> = new Set([
+  freightRequestStorageKey, sessionStorageKey, userStorageKey, accessAssignmentStorageKey,
+  organizationStorageKey, autonomousProviderStorageKey, driverProfessionalStorageKey,
+])
+
+export type RequestAudience = 'client' | ProviderReference['kind']
+
+type Scope = { kind: 'client'; id: string } | { kind: 'provider'; provider: ProviderReference; label: string }
+
+function resolveScope(audience: RequestAudience): Scope | null {
+  const session = sessionRepository.read()
+  if (!session) return null
+  const selection = activeContextRepository.read()
+  if (!selection || selection.userId !== session.userId) return null
+  const assignments = readAccessAssignments()
+  if (!Array.isArray(assignments) || !assignments.every(isAccessAssignment)) throw new Error('Atribuições indisponíveis.')
+  if (!resolveContexts(session.userId, assignments).some(({ kind }) => kind === 'client')) return null
+  const name = readAccountNames().get(session.userId)
+  if (!name) return null
+  if (audience === 'client') return selection.contextKey === 'client' ? { kind: 'client', id: session.userId } : null
+  if (audience === 'autonomous') {
+    if (selection.contextKey !== 'autonomous') return null
+    const registration = autonomousProviderRepository.findByUserId(session.userId)
+    return registration ? { kind: 'provider', provider: { kind: 'autonomous', providerId: registration.id }, label: name } : null
+  }
+  if (!selection.contextKey.startsWith(audience + ':')) return null
+  const { organizations, responsibilities } = organizationRepository.read()
+  const organization = organizations.find(({ kind, id }) => kind === audience
+    && contextKey({ kind, organizationId: id }) === selection.contextKey)
+  if (!organization || !responsibilities.some(({ organizationId, userId }) => organizationId === organization.id
+    && userId === session.userId)) return null
+  return {
+    kind: 'provider', provider: { kind: organization.kind, organizationId: organization.id },
+    label: organization.tradeName || organization.legalName,
+  }
+}
+
+function point({ label, municipality, uf }: RequestPoint) {
+  return { label, municipality, uf }
+}
+
+function summarize(row: FreightRequest, scope: Scope) {
+  return {
+    id: row.id, modality: row.modality, category: row.category, status: row.status,
+    origin: point(row.origin), destination: point(row.destination),
+    requestedDate: row.need.date, sentAt: row.createdAt, cents: row.estimate.cents,
+    recipient: scope.kind === 'client' ? { name: row.recipientName, kind: row.recipient.kind } : undefined,
+  }
+}
+
+function describe(row: FreightRequest, scope: Scope) {
+  const { date, time, notes } = row.need
+  const need = row.need.modality === 'PESSOA'
+    ? { modality: row.need.modality, date, time, notes, passengers: row.need.passengers, luggage: row.need.luggage }
+    : { modality: row.need.modality, date, time, notes, description: row.need.description, packages: row.need.packages,
+        grams: row.need.grams, liters: row.need.liters, commonService: row.need.commonService, dimensions: row.need.dimensions }
+  return {
+    ...summarize(row, scope), need, operational: row.operational,
+    clientName: scope.kind === 'provider' ? row.clientName : undefined,
+    estimate: { meters: row.estimate.meters, minimumFareCents: row.estimate.minimumFareCents,
+      ratePerKilometerCents: row.estimate.ratePerKilometerCents },
+    sentEventAt: row.initialEvent.at,
+  }
+}
+
+function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], scope: Scope) => T) {
+  try {
+    const scope = resolveScope(audience)
+    if (!scope) return { kind: 'denied' } as const
+    const recipientKey = scope.kind === 'provider' ? providerKey(scope.provider) : null
+    const rows = freightRequestRepository.read().filter((row) => scope.kind === 'client'
+      ? row.clientId === scope.id : providerKey(row.recipient) === recipientKey)
+    return { kind: 'ready', data: project(rows, scope), contextLabel: scope.kind === 'provider' ? scope.label : undefined } as const
+  } catch (error) {
+    return error instanceof InvalidFreightRequests ? { kind: 'inconsistent' } as const : { kind: 'unavailable' } as const
+  }
+}
+
+function list(audience: RequestAudience) {
+  return query(audience, (rows, scope) => rows
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+    .map((row) => summarize(row, scope)))
+}
+
+function detail(audience: RequestAudience, id: string) {
+  const result = query(audience, (rows, scope) => {
+    const row = isRequestIdentity(id) ? rows.find((item) => item.id === id) : undefined
+    return row && describe(row, scope)
+  })
+  if (result.kind !== 'ready') return result
+  return result.data ? { ...result, data: result.data } : { kind: 'notFound' } as const
+}
+
+export const listClientFreightRequests = () => list('client')
+export const readClientFreightRequest = (id: string) => detail('client', id)
+export const listProviderFreightRequests = (profile: ProviderReference['kind']) => list(profile)
+export const readProviderFreightRequest = (profile: ProviderReference['kind'], id: string) => detail(profile, id)
+
+export type FreightRequestListItem = ReturnType<typeof summarize>
+export type FreightRequestDetail = ReturnType<typeof describe>

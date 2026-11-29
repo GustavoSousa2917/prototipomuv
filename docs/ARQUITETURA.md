@@ -1088,3 +1088,14 @@ autocontratação e revalidação comercial. Publica o retrato imutável
 e o evento conjuntamente em `muv.freightRequests.v1`. A recuperação
 é somente leitura. A jornada, o rascunho e a operação pendente
 continuam em memória. As coleções anteriores permanecem intactas.
+
+### Consulta histórica de solicitações
+
+`freightRequestQueries` resolve sessão, seleção explícita de contexto e
+titularidade ou responsabilidade atuais. O resolvedor histórico evita
+a escolha de contexto padrão quando a seleção armazenada é inválida.
+Projeções de lista e detalhe são filtradas antes de chegar à interface.
+Lista e detalhe leem `muv.freightRequests.v1`; coleção inconsistente
+e fonte indisponível têm estados distintos. A consulta não grava dados.
+A página sob demanda relê após eventos de armazenamento pertinentes,
+foco, retorno ou visibilidade, com limpeza das assinaturas.

@@ -162,3 +162,10 @@ Complementação opcional dos pontos fictícios e envio explícito a
 um destinatário, com confirmação e recuperação mínima. Listas,
 detalhes e recebimento funcional ficam em 17.4–17.5. Resposta
 comercial e contratação pertencem à Etapa 18.
+
+## Etapas 17.4–17.5 — Consulta e recebimento
+
+Listas e detalhes para o cliente e o prestador destinatário exato,
+incluindo estimativa e dados históricos. O recebimento é a presença do
+registro na área autorizada. Nenhuma consulta altera estado, evento ou
+retrato. A resposta comercial permanece na Etapa 18.
