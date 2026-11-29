@@ -24,15 +24,18 @@ function endpointLabel(id: string) {
   return point ? `${point.label} · ${point.municipality}/${point.uf}` : id
 }
 
-export function NeedSummary({ result }: { result: SearchResult }) {
+export function NeedSummary({ result, endpoints, heading: Heading = 'h3' }: {
+  result: { need: SearchResult['need']; route: Pick<SearchResult['route'], 'meters'> }
+  endpoints?: { origin: string; destination: string }; heading?: 'h2' | 'h3'
+}) {
   const { need, route } = result
   return <Card className="space-y-3">
-    <h3 className="font-semibold">Resumo da necessidade</h3>
+    <Heading className="font-semibold">Resumo da necessidade</Heading>
     <dl className="grid gap-3 sm:grid-cols-2">
       <Detail label="Modalidade">{need.modality === 'PESSOA' ? 'Pessoas' : 'Encomendas'}</Detail>
       <Detail label="Distância simulada">{distanceKm(route.meters)}</Detail>
-      <Detail label="Origem">{endpointLabel(need.originId)}</Detail>
-      <Detail label="Destino">{endpointLabel(need.destinationId)}</Detail>
+      <Detail label="Origem">{endpoints?.origin ?? endpointLabel(need.originId)}</Detail>
+      <Detail label="Destino">{endpoints?.destination ?? endpointLabel(need.destinationId)}</Detail>
       <Detail label="Data pretendida">{need.date.split('-').reverse().join('/')}</Detail>
       {need.time && <Detail label="Horário na origem">{need.time}</Detail>}
       {need.modality === 'PESSOA' ? <>
@@ -109,8 +112,8 @@ export function ProviderComparison({ result, category, selected, stale, disabled
   </ul>
 }
 
-export function QuoteConfirmation({ previous, current, confirm, cancel }: {
-  previous: SearchCandidate; current: SearchCandidate; confirm: () => void; cancel: () => void
+export function QuoteConfirmation({ previous, current, confirm, cancel, cancelLabel = 'Desistir da alteração' }: {
+  previous: SearchCandidate; current: SearchCandidate; confirm: () => void; cancel: () => void; cancelLabel?: string
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -127,7 +130,7 @@ export function QuoteConfirmation({ previous, current, confirm, cancel }: {
     <p>Valor a confirmar {money(current.estimate.cents)} · {distanceKm(current.estimate.meters)}.</p>
     <div className="flex flex-wrap gap-2">
       <Button onClick={confirm}>Confirmar alteração</Button>
-      <Button variant="outline" onClick={cancel}>Desistir da alteração</Button>
+      <Button variant="outline" onClick={cancel}>{cancelLabel}</Button>
     </div>
   </Card>
 }

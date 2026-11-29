@@ -1915,3 +1915,74 @@ registros veiculares estendidos.
 
 Próxima atividade prevista: diagnóstico da Etapa 17, Solicitações
 direcionadas, com decisões pendentes registradas em PENDENCIAS.md.
+
+## Etapas 17.1–17.3 — Envio de solicitações direcionadas
+
+O encerramento da Etapa 16 foi sincronizado em
+`42747bcc6d80b45a25c40853438cc3265497d47f`. A DEC-053 registra
+P17-01 a P17-11. A revisão comercial agora permite preparar o envio
+a um único destinatário. Referências e instruções fictícias são
+opcionais e limitadas a 120 e 300 caracteres por ponto.
+
+O envio reautoriza a sessão Cliente e verifica titularidade, responsabilidade,
+idempotência e tentativa ativa dentro de `withAuthMutation`. A cada
+envio explícito, revalida a necessidade, a seleção e os termos comerciais.
+Alterar preço ou distância exige aceite e uma nova ação de envio.
+Revisão tarifária com os mesmos termos usa a referência vigente.
+A necessidade mantém o ID durante toda a jornada. ID de operação
+identifica o conteúdo aceito e ID de solicitação identifica a publicação.
+Em caso de resultado indeterminado, a recuperação usa a operação
+congelada e suspende novos envios até confirmação.
+
+O agregado em `muv.freightRequests.v1` contém o retrato da necessidade,
+dos pontos e da estimativa, a identidade do cliente e destinatário,
+o estado Aguardando resposta do prestador e o evento inicial.
+A confirmação depende de leitura do registro publicado. Recuperação
+autorizada é somente leitura e independe da elegibilidade atual.
+O Web Lock coordena abas cooperantes, com fallback restrito à aba.
+A sessão simulada não distingue necessariamente logins sucessivos
+da mesma conta. LocalStorage não fornece transação global.
+
+### Validação de 17.1–17.3
+
+| Jornada | Evidência executada no Chromium |
+|---|---|
+| A — Pessoas | Envio a autônomo, complementos normalizados, duplo clique, confirmação e um único evento. |
+| B — Encomendas | Envios a empresa e cooperativa, capacidade no limite e retrato com unidades inteiras. |
+| C — Autocontratação | Titular e responsáveis impedidos sem retirar opções da busca. Vínculo ativo sem responsabilidade permitiu envio. |
+| D — Concorrência | Duas abas reais sob Web Locks, operações repetidas e conflitantes, tentativa ativa e contexto trocado durante a espera. |
+| E — Revalidação | Mudança de tarifa, nova alteração depois do aceite, nova ação explícita, revisão equivalente e perda de elegibilidade. A tarifa foi editada pelo serviço em perfil isolado e transferida pela segunda aba. |
+| F — Falhas | Coleção inválida, falha confirmada, resultado indeterminado, recuperação autorizada, histórico após mudança de fontes e acesso indevido rejeitado. |
+
+Os testes isolados cobriram Pessoas e Encomendas, os três tipos de
+destinatário, IDs, estrutura, evento, duplicidade e falhas de leitura
+e escrita. O Chromium complementar confirmou identidade após edição,
+necessidades independentes com campos iguais, mudança de distância
+com preço igual em catálogo controlado, percurso ausente, data
+passada, sessão trocada durante o lock, administração exclusiva,
+responsabilidade adquirida antes do envio e fonte indisponível. O
+executor de guardas e acessibilidade cobriu convite pendente,
+vínculo encerrado, foco no primeiro erro e espera pelo lock.
+
+Os três executores fecharam o Chromium 159.0.8154.6 e retornaram
+código zero. As comparações integrais de LocalStorage e SessionStorage
+confirmaram pesquisa e revisão sem gravações, publicação exclusiva
+do agregado aprovado e preservação dos registros anteriores.
+As comparações de registros e evento também cobriram repetição e
+recuperação. Cenários de preparação e falha usaram dados fictícios
+em armazenamento isolado. As ressalvas históricas de SIGTERM
+permanecem preservadas.
+
+Foram medidas seis resoluções de 320 × 568 a 1440 × 900 em sete
+estados, sem rolagem horizontal indevida. Inspeção visual direta
+amostral abrangeu 320 × 568, 390 × 844, 768 × 1024, 1024 × 768
+e 1440 × 900. A inspeção direta de 1280 × 720 fica para próximo incremento.
+Teclado, foco, primeiro erro, processamento e regiões de status foram verificados.
+As 42 capturas ficam em `/workspaces/muv-test-tools/screenshots/etapa-17.1-17.3/`.
+
+Build e lint passaram. O JavaScript inicial permanece em 466,87 kB
+e a coleta compartilhada em 11,39 kB. A jornada sob demanda passou
+de 26,04 para 41,80 kB com interface, validação, persistência e
+recuperação. As evidências anteriores de prontidão, compatibilidade
+e simulação tarifária privada foram reaproveitadas. Listas, detalhes
+e recebimento permanecem em 17.4–17.5.

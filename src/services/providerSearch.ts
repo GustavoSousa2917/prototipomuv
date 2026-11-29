@@ -38,7 +38,9 @@ export function selectionKey(reference: SelectionReference) {
   return JSON.stringify([providerKey(reference.provider), reference.modality, reference.category])
 }
 
-export function sameQuotedTerms(left: SearchCandidate['estimate'], right: SearchCandidate['estimate']) {
+type QuotedTerms = Pick<SearchCandidate['estimate'], 'meters' | 'cents' | 'currency'>
+
+export function sameQuotedTerms(left: QuotedTerms, right: QuotedTerms) {
   return left.meters === right.meters && left.cents === right.cents && left.currency === right.currency
 }
 
@@ -51,22 +53,39 @@ export function sameQuoteReference(left: SearchCandidate['estimate'], right: Sea
     && left.source === right.source && left.rule === right.rule
 }
 
+function readCommercialClient(expectedUserId: string) {
+  const session = sessionRepository.read()
+  if (session?.userId !== expectedUserId) return { kind: 'denied' } as const
+  const accounts = readAccountNames()
+  const assignments = readAccessAssignments()
+  if (!Array.isArray(assignments)) return { kind: 'unavailable' } as const
+  const selection = activeContextRepository.read()
+  const contexts = resolveContexts(expectedUserId, assignments)
+  const activeContext = selection?.userId === expectedUserId && selection.contextKey === 'client'
+    ? contexts.find(({ kind }) => kind === 'client') ?? null
+    : null
+  const name = accounts.get(expectedUserId)
+  const user = name === undefined ? null : { id: expectedUserId }
+  if (name === undefined || decideAccess({ user, access: { contexts, activeContext } }, { capabilities: ['accessClient'] }).kind !== 'allowed') {
+    return { kind: 'denied' } as const
+  }
+  return { kind: 'authorized', name, accounts, assignments } as const
+}
+
+export function authorizeCommercialClient(expectedUserId: string) {
+  try {
+    const access = readCommercialClient(expectedUserId)
+    return access.kind === 'authorized' ? { kind: 'authorized', name: access.name } as const : access
+  } catch {
+    return { kind: 'unavailable' } as const
+  }
+}
+
 function evaluateSearch(expectedUserId: string, draft: NeedDraft, date: Date, target?: SelectionReference) {
   try {
-    const session = sessionRepository.read()
-    if (session?.userId !== expectedUserId) return { kind: 'denied' } as const
-    const accounts = readAccountNames()
-    const assignments = readAccessAssignments()
-    if (!Array.isArray(assignments)) return { kind: 'unavailable' } as const
-    const selection = activeContextRepository.read()
-    const contexts = resolveContexts(expectedUserId, assignments)
-    const activeContext = selection?.userId === expectedUserId && selection.contextKey === 'client'
-      ? contexts.find(({ kind }) => kind === 'client') ?? null
-      : null
-    const user = accounts.has(expectedUserId) ? { id: expectedUserId } : null
-    if (decideAccess({ user, access: { contexts, activeContext } }, { capabilities: ['accessClient'] }).kind !== 'allowed') {
-      return { kind: 'denied' } as const
-    }
+    const access = readCommercialClient(expectedUserId)
+    if (access.kind !== 'authorized') return access
+    const { accounts, assignments } = access
     const validated = validateFreightNeed(draft, date)
     if (validated.kind === 'invalid') return validated
     const { need } = validated

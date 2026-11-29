@@ -236,3 +236,11 @@ completo. Pode-se voltar à comparação ou editar a necessidade. Alterar
 um campo invalida os resultados anteriores. Alterações de distância ou
 preço exigem confirmação com nova revalidação. Perda conclusiva invalida
 a seleção e incerteza suspende a conclusão.
+
+### Preparar e enviar
+
+A revisão permite preparar o envio, informar referências e
+instruções fictícias e enviar explicitamente. Mudança de preço ou
+distância suspende a publicação. O aceite habilita nova ação de
+envio. A confirmação apresenta a solicitação persistida ao cliente,
+com estado Aguardando resposta do prestador.

@@ -571,3 +571,57 @@ resolução de distância, políticas e consulta comercial resumida.
 P16-15, P16-18 e P16-19 têm cobertura parcial. Apresentação completa,
 escolha, revisão e suas revalidações ficam em 16.4–16.5, com envio e
 revalidação final na Etapa 17.
+
+## DEC-053 — Envio e consulta de solicitações direcionadas
+
+| Proposta | Decisão aprovada |
+|---|---|
+| P17-01 | Complementação operacional, envio explícito, revalidação, persistência e consulta nas duas pontas. Resposta comercial reservada à Etapa 18. |
+| P17-02 | Bloquear envio ao próprio autônomo e às organizações sob responsabilidade ativa da conta. Vínculos de motorista e convites não bloqueiam isoladamente. |
+| P17-03 | Identificador estável da necessidade, tentativas identificadas e uma única tentativa ativa por necessidade identificada. Não presumir equivalência por conteúdo. |
+| P17-04 | Identificador próprio da operação, idempotência, recuperação de registro publicado e tratamento explícito de conflitos e falhas. |
+| P17-05 | Pontos fictícios obrigatórios e referências e instruções operacionais opcionais por ponto. |
+| P17-06 | Solicitação com identidade estável, retrato imutável da necessidade e estimativa, destinatário, autoria, data, estado e evento inicial. |
+| P17-07 | Estado inicial Aguardando resposta do prestador. Somente criação e consulta nesta etapa. Transições comerciais e encerramento voluntário reservados à Etapa 18. |
+| P17-08 | Revalidação dentro do envio. Mudanças de preço ou distância exigem aceite e nova ação explícita de envio. |
+| P17-09 | Coleção versionada única, publicação conjunta, validação estrutural e exclusão mútua pelos mecanismos existentes. |
+| P17-10 | Consulta privada do cliente e destinatário exato, projeção mínima, listas, detalhes e sincronização entre abas. |
+| P17-11 | Preservação dos retratos históricos diante de alterações posteriores e autorização de consulta baseada nas relações atuais. |
+
+A DEC-038 mantém o envio restrito a um único destinatário. As
+solicitações abertas e a comparação de propostas concorrentes do
+fluxo original ficam fora do escopo. A pesquisa da DEC-052 conserva
+as opções existentes, e a autocontratação é verificada na preparação
+e novamente no envio, pela titularidade ou responsabilidade atual
+sobre o destinatário exato.
+
+O ID da necessidade é transitório até a publicação e permanece ao
+editar, pesquisar novamente e trocar categoria ou prestador. Uma
+nova necessidade independente exige ação explícita após o envio.
+Jornadas independentes podem ter campos iguais. A tentativa ativa
+é única para a combinação de cliente e ID de necessidade. O encadeamento
+de tentativas futuras fica para as transições posteriores.
+
+O ID da operação vincula conta, necessidade, destinatário, categoria,
+conteúdo normalizado e termos aceitos. Uma repetição equivalente
+recupera o retrato autorizado, sem nova avaliação de elegibilidade
+ou novo evento. Conteúdo diferente com a mesma identidade gera
+conflito. Mudança de termos exige novo aceite e novo envio explícito,
+com outra identidade de operação. Mudança apenas da referência
+usa a revisão vigente. Resultado de gravação indeterminado mantém
+a operação congelada até a consulta correspondente.
+
+A única coleção é `muv.freightRequests.v1`. Cada publicação inclui
+identidades, retrato da necessidade e da estimativa simulada, estado
+`awaitingProviderResponse`, autoria e evento inicial. Os complementos
+são opcionais e normalizados, com referência de até 120 caracteres
+e instruções de até 300 por ponto. Não alteram distância ou cobertura.
+Histórico e recuperação não dependem de fontes comerciais ainda
+vigentes. Web Locks coordena abas cooperantes, e o fallback fica
+restrito à aba. LocalStorage não oferece transação global.
+
+17.1–17.3 entregam preparação, envio, confirmação e recuperação mínima
+autorizada na jornada. P17-10 permanece parcial até listas, detalhes
+e recebimento exclusivo em 17.4–17.5. A consulta posterior seguirá
+sessão e relações atuais. A Etapa 18 reserva as transições de
+resposta, recusa, encerramento, confirmação e contratação.

@@ -284,3 +284,12 @@ revalidação final, referência histórica da necessidade e estimativa,
 persistência da solicitação, estados iniciais e transições autorizadas.
 Definir consulta pelo cliente, recebimento exclusivo pelo destinatário,
 privacidade operacional, concorrência e falhas de gravação.
+
+### Após 17.1–17.3
+
+P17-10 tem recuperação mínima pelo cliente. Listas, detalhes,
+consulta do destinatário e sincronização das consultas ficam em
+17.4–17.5, com validação integrada em 17.6. Resposta, encerramento
+voluntário, recusa, tentativa posterior e contratação ficam
+para a Etapa 18. IN-003 e RF016 provisório seguem em aberto.
+IN-004 aberto, IN-014 pendente e IN-017 parcial.

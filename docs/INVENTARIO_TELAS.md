@@ -201,3 +201,9 @@ para finalidade posterior.
 T08 e T09 passam a ter cobertura de comparação, seleção e revisão na
 mesma página progressiva de T07. A revisão confirma apenas a seleção
 transitória. A finalidade de `/cliente/prestadores` permanece futura.
+
+### Etapas 17.1–17.3
+
+T07 recebe no fluxo existente a preparação operacional e a
+confirmação de envio. T10, T25 e T26 permanecem referências
+das listas e detalhes funcionais de 17.4–17.5.

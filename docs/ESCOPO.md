@@ -155,3 +155,10 @@ comparação, seleção explícita e revisão revalidada. O estado comercial
 local de percursos. A avaliação territorial cobre as duas extremidades
 municipais sem avaliar os municípios intermediários. A disponibilidade
 e a acomodação física permanecem sem verificação.
+
+## Etapas 17.1–17.3 — Envio direcionado
+
+Complementação opcional dos pontos fictícios e envio explícito a
+um destinatário, com confirmação e recuperação mínima. Listas,
+detalhes e recebimento funcional ficam em 17.4–17.5. Resposta
+comercial e contratação pertencem à Etapa 18.

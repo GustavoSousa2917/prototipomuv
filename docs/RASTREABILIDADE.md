@@ -213,3 +213,12 @@ específica de pares e permanecem parciais nas condições contratadas,
 disponibilidade e designação. RF002 e RF003 seguem parciais. RF004
 preserva a cobertura cadastral demonstrativa. RF006–RF009 e RNF003
 seguem pendentes. IN-004 segue aberto e IN-009 preserva o recorte vigente.
+
+#### Envio direcionado em 17.1–17.3
+
+A DEC-053 amplia US-003 com envio persistido e recuperação mínima.
+RF005 mantém cobertura demonstrativa, e RF006 depende do
+recebimento completo. RF007 e RF008 dependem do fluxo comercial
+posterior. RF009 e RNF003 seguem pendentes, RN012 e US-011 parciais
+e IN-003 conserva RF016 provisório. IN-004 permanece aberto,
+IN-014 pendente e IN-017 parcial.

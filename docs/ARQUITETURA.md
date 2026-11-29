@@ -1079,3 +1079,12 @@ novamente ao selecionar, revisar, confirmar mudança ou atualizar. O
 mesmo mecanismo de pesquisa distingue incerteza da opção escolhida e
 incerteza alheia. Toda a jornada reside em memória da página por conta e
 contexto. LocalStorage não fornece transação global ou reserva.
+
+### Envio direcionado
+
+O serviço reautoriza o cliente dentro de `withAuthMutation` e lê a
+coleção versionada antes de verificar operação, tentativa ativa,
+autocontratação e revalidação comercial. Publica o retrato imutável
+e o evento conjuntamente em `muv.freightRequests.v1`. A recuperação
+é somente leitura. A jornada, o rascunho e a operação pendente
+continuam em memória. As coleções anteriores permanecem intactas.

@@ -6,6 +6,8 @@ import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
+import { FreightRequestReceipt, FreightRequestSend } from './FreightRequestSend'
+import type { FreightRequest } from '../../domain/freightRequest'
 import { useAuth } from '../../contexts/authContext'
 import { initialNeedDraft } from '../../domain/freightNeed'
 import type { NeedDraft, NeedErrors } from '../../domain/freightNeed'
@@ -49,7 +51,10 @@ function Endpoint({ label, value, error, onChange }: {
   </fieldset>
 }
 
-function NeedPage({ userId }: { userId: string }) {
+function NeedPage({ userId, start }: { userId: string; start: () => void }) {
+  const [needId] = useState(() => crypto.randomUUID())
+  const [preparing, setPreparing] = useState(false)
+  const [receipt, setReceipt] = useState<{ request: FreightRequest; recovered: boolean }>()
   const [draft, setDraft] = useState(initialNeedDraft)
   const [errors, setErrors] = useState<NeedErrors>({})
   const [result, setResult] = useState<SearchResult>()
@@ -219,7 +224,15 @@ function NeedPage({ userId }: { userId: string }) {
   const pastDate = civilChanged && !!result && draft.date < localDate()
   const stageTitle = { edit: 'Caracterizar necessidade', category: 'Escolher categoria', compare: 'Comparar prestadores', review: 'Revisar seleção' }
 
-  return <div className="space-y-4 [overflow-wrap:anywhere]">
+  if (receipt) return <FreightRequestReceipt {...receipt} start={start} />
+
+  return <>
+    {preparing && selected && result && <FreightRequestSend userId={userId} needId={needId} draft={draft}
+      selected={selected} result={result} back={() => {
+        setPreparing(false)
+        requestAnimationFrame(() => stepHeading.current?.focus())
+      }} published={(request, recovered) => setReceipt({ request, recovered })} />}
+    <div hidden={preparing} className={preparing ? 'hidden' : 'space-y-4 [overflow-wrap:anywhere]'}>
     <h1 className="text-muv-h1 font-bold">Solicitar frete</h1>
     <h2 ref={stepHeading} tabIndex={-1} className="text-muv-h2 font-semibold">{stageTitle[step]}</h2>
     <p role="status">
@@ -308,12 +321,14 @@ function NeedPage({ userId }: { userId: string }) {
             ? 'Acomodação da bagagem depende de confirmação.'
             : 'Acomodação física da encomenda depende de confirmação.'}</p>
           <p>Nenhuma solicitação foi enviada. Nenhum recurso foi reservado e nenhum valor foi contratado.</p>
+          <Button onClick={() => setPreparing(true)}>Preparar envio</Button>
         </Card>}
         <Button variant="outline" onClick={() => { setMessage(''); setStep('compare') }}>Voltar à comparação</Button>
       </>}
     </>}
     {step === 'edit' && result && <Button variant="outline" onClick={() => setStep('category')}>Voltar aos resultados</Button>}
-  </div>
+    </div>
+  </>
 }
 
 function localDate() {
@@ -323,5 +338,8 @@ function localDate() {
 
 export default function ProviderSearchPage() {
   const { user, access } = useAuth()
-  return user && access?.activeContext?.kind === 'client' ? <NeedPage key={user.id} userId={user.id} /> : null
+  const [journey, setJourney] = useState(0)
+  return user && access?.activeContext?.kind === 'client'
+    ? <NeedPage key={`${user.id}:${journey}`} userId={user.id} start={() => setJourney((previous) => previous + 1)} />
+    : null
 }
