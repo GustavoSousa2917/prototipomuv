@@ -302,3 +302,14 @@ pontas no recorte demonstrativo. A validação integrada permanece em
 seguida por envio em outra aba, permanece prevista para 17.6.
 RF016 segue provisório em IN-003. IN-004 permanece aberto, IN-014
 pendente e IN-017 parcial. A resposta comercial fica para a Etapa 18.
+
+### Após a validação integrada 17.6
+
+A próxima atividade é **Diagnóstico da Etapa 18 — Negociação e contratação**.
+O diagnóstico deverá tratar da concordância, contraproposta justificada
+e recusa do prestador, da confirmação ou recusa do cliente, do encerramento
+voluntário e da liberação para nova tentativa. Deve examinar estados e
+transições, alterações posteriores ao envio, revalidação e autorização
+das ações, privacidade, retratos históricos da resposta, valor contratado
+e criação única do frete na confirmação, com idempotência e concorrência.
+Esses pontos permanecem em aberto para o diagnóstico.

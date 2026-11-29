@@ -231,3 +231,14 @@ recorte exclusivo da DEC-038. As projeções aplicam P17-10 e P17-11
 e preservam o retrato após mudanças operacionais. RF005 conserva
 sua cobertura demonstrativa. RF007 e RF008 dependem da Etapa 18,
 RF009 e RNF003 seguem pendentes, e RN012 e US-011 parciais.
+
+#### Validação integrada 17.6
+
+P17-01 a P17-11 têm cobertura no recorte demonstrativo. US-003 abrange
+caracterização, envio e consulta; RF006 abrange recebimento exclusivo
+adaptado conforme DEC-038. RF005 mantém cobertura demonstrativa.
+RF002 e RF003 permanecem parciais, RF004 possui cobertura cadastral
+demonstrativa e RN012 e US-011 permanecem parciais. RF007 e RF008
+dependem da negociação. RF009 e RNF003 seguem pendentes. IN-003
+preserva RF016 provisório; IN-004 segue aberto, IN-014 pendente
+e IN-017 parcial. O fechamento do incremento refere-se ao protótipo.

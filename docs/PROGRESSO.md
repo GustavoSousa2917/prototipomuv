@@ -2050,3 +2050,62 @@ demanda, com grafo estático inicial livre desses módulos.
 P17-10 e P17-11 têm cobertura demonstrativa em ambas as pontas.
 US-003 inclui envio e consulta, e RF006 inclui recebimento exclusivo
 da DEC-038. A validação integrada do incremento permanece em 17.6.
+
+## Etapa 17.6 — Validação integrada das solicitações direcionadas
+
+A base de 17.4–17.5 foi confirmada em main e origin/main no commit
+`fe1a341c5d7e3e5bbab86f9d202d44de7ed46c55`. A auditoria da DEC-053
+confirmou o fluxo de P17-01 a P17-11, incluindo identidades distintas,
+complementos opcionais de 120 e 300 caracteres por ponto, reautorização
+sob lock, publicação conjunta em `muv.freightRequests.v1` e projeções
+filtradas por participante. A consulta histórica é independente da
+elegibilidade operacional e depende das relações atuais. O código e
+os formatos persistidos permaneceram intactos.
+
+| Jornada | Evidência de 17.6 |
+|---|---|
+| A — Pessoas | Envio pela interface, detalhe pela confirmação, lista, recarga, novo login e recebimento pelo autônomo. Um registro e um evento no envio, com estimativa histórica nas duas pontas. |
+| B — Encomendas | Envio para duas empresas e uma cooperativa, complementos operacionais, dimensão opcional de 80,5 cm registrada como 805 mm, e 750 kg e 3 m³ convertidos para 750.000 g e 3.000 L. Ressalva de acomodação e consulta nos contextos destinatários. |
+| C — Autocontratação e concorrência | Contratos no Chromium para titularidade e responsabilidade, vínculo de motorista, repetições, conflitos de conteúdo e tentativa ativa, e mudança de contexto durante espera pelo Web Lock. Duas abas cooperantes produziram uma publicação e uma recuperação da mesma operação. Necessidades independentes com campos iguais foram aceitas. O envio também foi acionado por duplo clique. |
+| D — Tarifa | Edição pela interface do prestador em perfil isolado. Transferência controlada somente de `muv.tariffs.v1` para o perfil do cliente. As mudanças de R$ 40,00 para R$ 75,00 e depois R$ 95,00 interromperam o envio. Cada aceite preservou integralmente os armazenamentos e exigiu novo clique. A revisão seguinte, com alteração da taxa por km e preço final mantido pelo mínimo, foi publicada com a referência vigente. |
+| E — Histórico e autorização | Contas e prestadores distintos, organizações do mesmo tipo, troca explícita, visitante, administrador exclusivo, motorista vinculado, contexto demonstrativo e retorno após login. Alterações operacionais e transferência controlada de responsabilidade preservaram o retrato, com retirada do acesso anterior e concessão no contexto autorizado. |
+| F — Falhas e sincronização | Lista vazia, coleção inconsistente, indisponibilidade, falha de escrita, confirmação indeterminada, recuperação e repetição idempotente. Atualização da lista do cliente após envio real em outra aba e da área destinatária por alteração controlada da coleção. Relógio controlado verificou a passagem da data sem expiração automática. |
+
+A suíte integrada final e as duas checagens complementares fecharam
+o Chromium 159.0.8154.6 e saíram com código zero. Tentativas preliminares
+do executor complementar saíram com código um por seletores da
+automação e passaram depois de ajustadas.
+
+As comparações integrais de LocalStorage e SessionStorage confirmaram
+consulta, revisão, aceite e recuperação idempotente sem gravações
+comerciais nesses cenários. O envio alterou apenas a coleção aprovada.
+A injeção de falha de escrita preservou os registros anteriores. A falha
+de leitura após escrita levou a resultado indeterminado e recuperação
+posterior sem nova publicação. Não foram criados propostas, negociações,
+fretes, reservas, designações, rascunhos ou estados de leitura.
+
+Foram reaproveitadas as evidências de distância com catálogos controlados,
+fronteiras de capacidade, troca de sessão durante espera pelo lock,
+CNH vencida e fontes operacionais inválidas na consulta histórica.
+O cenário tarifário anterior, calculado por serviço e aplicado por
+segunda aba, permanece identificado como evidência de 17.1–17.3.
+A indisponibilidade anterior dos scripts temporários desse incremento
+e os registros históricos de SIGTERM de 15.5 e 16.0.5 foram preservados.
+
+As medições cobriram 12 estados em seis resoluções de 320 × 568 a
+1440 × 900, sem rolagem horizontal indevida, com 73 capturas externas em
+`/workspaces/muv-test-tools/screenshots/etapa-17.6/`, incluindo a
+captura adicional do envio em 1280 × 720. A inspeção visual direta
+foi amostral em 320 × 568 na confirmação de tarifa e em 390 × 844
+na lista do destinatário. As verificações no navegador abrangeram navegação pelo
+teclado, foco visível e foco no detalhe após navegação, links e mensagens
+de estado. A inspeção anterior de 1280 × 720 continua válida.
+
+Build e lint passaram. Os tamanhos de referência permaneceram em
+467,94 kB no JavaScript inicial, 32,79 kB na jornada, 8,68 kB na
+consulta, 9,97 kB no chunk compartilhado e 11,60 kB em coleta e
+domínio de Prontidão. O carregamento sob demanda foi preservado.
+
+A Etapa 17 encerra no escopo demonstrativo de envio e consulta da
+DEC-053. A próxima atividade é o Diagnóstico da Etapa 18 — Negociação
+e contratação.

@@ -169,3 +169,19 @@ Listas e detalhes para o cliente e o prestador destinatário exato,
 incluindo estimativa e dados históricos. O recebimento é a presença do
 registro na área autorizada. Nenhuma consulta altera estado, evento ou
 retrato. A resposta comercial permanece na Etapa 18.
+
+### Encerramento demonstrativo da Etapa 17
+
+O cliente complementa pontos fictícios, aceita novos termos quando
+necessário, envia explicitamente a um destinatário e consulta o registro.
+O prestador destinatário consulta o mesmo retrato histórico em seu
+contexto autorizado. Solicitações ficam em Aguardando resposta do
+prestador. Cancelamento, expiração, reenvio e transições comerciais
+permanecem fora deste escopo.
+
+Distâncias são fictícias, disponibilidade segue não verificada e
+acomodação física depende de confirmação. A sessão é compartilhada entre
+abas do mesmo armazenamento e os contextos são independentes por aba.
+Web Locks coordena abas cooperantes, com fallback por aba e sem transação
+global. Autorização e privacidade são demonstrativas. Identidades
+distintas podem representar necessidades semelhantes.
