@@ -29,7 +29,7 @@
   color: white;
 }
 
-.pt-registration .pt-register-editorial h2 {
+.pt-register-editorial h2 {
   font-size: clamp(var(--text-muv-h3), 2.2vw, 2rem);
   max-width: 17ch;
   text-wrap: balance;
@@ -101,6 +101,7 @@
 .pt-register-record { display: grid; gap: 1.2rem; }
 .pt-register-account {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .75rem;
   padding: .75rem 1rem;
@@ -108,6 +109,7 @@
   background: var(--color-primary-light);
 }
 
+.pt-register-account > div { flex: 1 1 8rem; }
 .pt-register-account > span { flex: none; background: var(--color-surface); }
 .pt-register-account p, .pt-confirmation-next p { color: var(--color-muted); }
 .pt-register-section + .pt-register-section {
@@ -129,33 +131,6 @@
 .pt-register-address > :nth-child(4) { grid-column: span 4; }
 
 .pt-register-license fieldset > div { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; }
-.pt-register-modalities fieldset label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  padding: .85rem;
-  gap: .5rem;
-}
-
-.pt-register-modalities fieldset label:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.pt-register-modalities label > input { grid-area: 1 / 2; }
-.pt-register-modalities label > span { grid-area: 1 / 1; }
-.pt-register-modalities label::after {
-  content: '';
-  grid-column: 1 / -1;
-  align-self: end;
-  height: clamp(3.75rem, 10vw, 6.5rem);
-  background-position: center;
-  background-size: contain;
-  background-repeat: no-repeat;
-}
-.pt-register-modalities label:has([name=PESSOA])::after {
-  background-image: url('../../../assets/vehicle-categories/passenger-van.webp');
-}
-.pt-register-modalities label:has([name=ENCOMENDA])::after {
-  background-image: url('../../../assets/vehicle-categories/cargo-truck.webp');
-}
-
 .pt-register-guidance { display: flex; align-items: start; gap: .75rem; }
 .pt-register-guidance p { font-size: var(--text-muv-label); }
 .pt-register-guidance svg { flex: none; color: var(--color-primary); }
@@ -226,15 +201,13 @@
 }
 
 @media (max-width: 360px) {
-  .pt-registration .pt-register-card { padding: 14px; }
+  .pt-register-card { padding: 14px; }
   .pt-register-address { grid-template-columns: minmax(0, 1fr); }
   .pt-register-editorial { padding: 14px; }
   .pt-register-photos { gap: 8px; }
   .pt-register-photos figcaption { justify-content: center; padding-inline: 4px; font-size: var(--text-muv-small); }
   .pt-register-choices > div { gap: 12px; }
   .pt-register-choices > div > label { padding: 14px; }
-  .pt-register-choices > div > label > span { grid-column: 1 / -1; }
-  .pt-register-choices > div > label > input { z-index: 1; }
   .pt-register-choices > div > label > span > span:first-child { font-size: 1.05rem; }
   .pt-register-choices > div > label > span > span:first-child > svg {
     display: block;
@@ -242,5 +215,42 @@
   }
   .pt-register-consent { padding: 12px; }
   .pt-register-guidance svg { display: none; }
-  .pt-registration .pt-confirmation-next h2 { font-size: var(--text-muv-body); }
+  .pt-confirmation-next h2 { font-size: var(--text-muv-body); }
 }
+
+.pt-register-summary { overflow-wrap: anywhere; }
+.pt-register-summary details { border-top: 1px solid var(--color-primary-soft); padding-top: .65rem; }
+.pt-register-summary summary { color: var(--color-primary-dark); cursor: pointer; font-weight: 600; }
+.pt-register-summary .pt-account-facts { margin-top: .65rem; }
+.pt-register-modalities .pt-modality-option label {
+  gap: .75rem;
+  padding: .85rem;
+  align-items: flex-start;
+  background-color: var(--color-background);
+}
+.pt-register-modalities .pt-modality-option label:has(:checked) { background-color: var(--color-primary-light); }
+.pt-register-modalities .pt-modality-option label:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.pt-registration > main:has(.pt-confirmation-card) { display: grid; align-items: center; }
+
+@media (max-width: 45rem) {
+  .pt-registration > main:has(.pt-confirmation-card) { align-items: start; }
+}
+
+.pt-register-modalities .pt-modality-option label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+}
+.pt-modality-option label > input { grid-area: 1 / 2; }
+.pt-modality-option label > span { grid-area: 1 / 1; }
+.pt-modality-option label::after {
+  content: '';
+  align-self: end;
+  grid-column: 1 / -1;
+  height: clamp(4.5rem, 8vw, 7rem);
+  border-radius: var(--radius-muv-button);
+  background: var(--modality-photo) center 53% / cover no-repeat;
+}
+
+:is(.pt-register-profile, .pt-confirmation-card) .pt-intro h1 { margin-inline: auto; }

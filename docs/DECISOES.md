@@ -970,3 +970,18 @@ são demonstrativos.
 A procedência externa e as licenças de parte dos recursos gráficos
 existentes seguem sem confirmação. O [Design System](DESIGN_SYSTEM.md#recursos-gráficos-locais)
 identifica esses recursos e registra seu uso nas prévias e evidências.
+
+### Aprovação visual de acesso, cadastro e conta
+
+Em 30/11/2026, o responsável aprovou os 12 grupos de prévias e suas
+variantes discriminados no [Design System](DESIGN_SYSTEM.md#aprovação-visual-de-acesso-cadastro-e-conta),
+com a correção da ordem de Minha conta em mobile. O catálogo consolida
+essa referência visual no âmbito da DEC-062. Os perfis públicos e os
+fluxos continuam regidos pela DEC-061.
+
+Foi aprovado o termo **Perfil** na interface para indicar uma forma
+de usar o MUV. **Conta** designa a identidade única do usuário.
+**Contexto de atuação** continua sendo o conceito técnico que distingue
+o perfil e a organização ou vínculo específico, quando aplicável.
+A aprovação visual e terminológica não altera o domínio, as permissões
+ou os fluxos funcionais.

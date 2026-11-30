@@ -2871,3 +2871,12 @@ texto a 150%. As 51 capturas e o relatório estão no arquivo local
 O próximo incremento previsto é a aplicação às interfaces funcionais.
 A validação deste incremento cobre o catálogo demonstrativo. As
 ressalvas sobre os recursos gráficos constam no Design System.
+
+## Consolidação visual dos templates de acesso, cadastro e conta
+
+Em 30/11/2026, o responsável aprovou os 12 grupos e suas variantes
+na branch `work/design-templates-acesso-conta`. O [Design System](DESIGN_SYSTEM.md#aprovação-visual-de-acesso-cadastro-e-conta)
+lista os modelos aprovados e a terminologia de interface. Minha conta
+mostra Adicionar perfil depois de Meus perfis em mobile. A consolidação
+abarca o catálogo demonstrativo, conforme a DEC-061 e a DEC-062.
+A integração nas páginas funcionais permanece suspensa.

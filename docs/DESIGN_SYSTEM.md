@@ -594,3 +594,36 @@ A aplicação às páginas funcionais segue pendente.
 As referências de composição foram conferidas nas capturas originais
 do inventário e de `prototipo.zip`. O estado do catálogo de componentes
 permanece com 58 exemplos. Os oito modelos são contados à parte.
+
+### Aprovação visual de acesso, cadastro e conta
+
+O responsável aprovou em 30/11/2026 os seguintes grupos do catálogo,
+incluindo suas variantes, nos termos da [DEC-062](DECISOES.md#dec-062--page-templates-como-referência-visual)
+e respeitando os perfis e fluxos da DEC-061.
+
+| Grupo | Variantes aprovadas |
+|---|---|
+| Login | Entrada e erro de credenciais |
+| Cadastro de dados pessoais | Primeira etapa |
+| Recuperação de senha | Solicitação de recuperação |
+| Redefinição de senha | Definição da nova senha |
+| Escolha do perfil inicial | Cliente, Prestador autônomo, Empresa e Motorista vinculado, com aceite legal |
+| Confirmação do cadastro | Uma orientação para cada um dos quatro perfis |
+| Prestador autônomo | Cadastro e edição |
+| Empresa | Cadastro e edição |
+| Motorista vinculado | Cadastro e edição |
+| Minha conta | Um perfil, múltiplos perfis e edição de dados |
+| Área do prestador | Com e sem perfis profissionais |
+| Seleção e troca de perfil | Seleção em página e diálogo de troca, com organizações e vínculos distintos |
+
+A referência aprovada usa painel tipográfico nas prévias de autenticação
+e dados pessoais em desktop e cabeçalho verde em mobile. Nas prévias
+profissionais, as modalidades usam ícones e os formulários não têm
+fotografias. Em Minha conta, **Adicionar perfil** aparece após
+**Meus perfis** em mobile. A seleção distingue **Perfil em uso**
+da opção marcada.
+
+**Perfil** é o termo aprovado na interface. **Conta** continua sendo
+a identidade única. **Contexto de atuação** continua sendo o conceito
+técnico para o perfil e a organização ou vínculo específico. O catálogo
+usa dados fictícios e interações demonstrativas.

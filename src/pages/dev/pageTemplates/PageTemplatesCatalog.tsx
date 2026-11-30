@@ -41,7 +41,7 @@ export default function PageTemplatesCatalog() {
     <main className="pt-catalog-main">
       <div className="pt-catalog-title">
         <h1>Page Templates</h1>
-        <p>Oito modelos de página do MUV com dados fictícios, para avaliação visual.</p>
+        <p>Modelos de página do MUV com dados fictícios, para avaliação visual.</p>
       </div>
       <div className="pt-catalog-grid">
         <nav className="pt-template-nav" aria-label="Modelos de página">

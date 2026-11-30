@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { AccountTemplates, ActingTemplate } from './AccountTemplates'
 import Avatar from '../../../components/common/Avatar'
 import { CardAmount, CardFact, CardRoute, IndicatorCard } from '../../../components/common/CardContent'
 import CardHeading from '../../../components/common/CardHeading'
@@ -23,7 +24,7 @@ import RadioGroup from '../../../components/ui/RadioGroup'
 import Select from '../../../components/ui/Select'
 import Textarea from '../../../components/ui/Textarea'
 import DriverProfessionalFields from '../../../components/forms/DriverProfessionalFields'
-import IntendedModalityFields from '../../../components/forms/IntendedModalityFields'
+import PreviewModalityFields from './PreviewModalityFields'
 import { emptyDriverProfessional } from '../../../domain/driverProfessional'
 import type { DriverProfessionalInput } from '../../../domain/driverProfessional'
 import { freightOperationalStatusLabels as operation, freightRequestStatusLabels as commercial } from '../../../domain/freightRequest'
@@ -32,20 +33,17 @@ import { vehicleTypes } from '../../../domain/vehicle'
 import passengerPhoto from './passenger-photo.webp'
 import freightPhoto from './freight-photo.webp'
 import './pageTemplates.css'
-import './registrationTemplates.css'
+import { PageIntro } from './PreviewIntro'
+import {
+  DriverRegistrationGuidance,
+  ProfessionalIdentity, RegistrationSteps,
+} from './ProfessionalPreviewParts'
 
 const customer = 'Lia Santos'
 const cities = { origin: 'Fortaleza, CE', destination: 'Aquiraz, CE' }
 const date = '14 de dezembro · 09h'
 const freightTitle = 'Entrega de encomendas'
 const amount = 'R$ 184,00'
-
-function PageIntro({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
-  return <header className="pt-intro">
-    <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
-    {children}
-  </header>
-}
 
 function Header({ profile, links, action }: { profile?: string; links?: ReactNode; action?: ReactNode }) {
   return <header className="pt-header">
@@ -79,16 +77,22 @@ function ActionRow({ children }: { children: ReactNode }) {
 }
 
 function AuthLayout({ children }: { children: ReactNode }) {
-  return <div className="pt-page pt-auth"><Header />
-    <main className="pt-wrap pt-auth-grid">
-      <aside className="pt-auth-visual">
-        <img src={freightPhoto} alt="" />
-        <div><p>Fretes de pessoas e encomendas.</p><span>Solicite, ofereça e acompanhe fretes em uma única conta MUV.</span></div>
-      </aside>
+  return <main className="pt-page pt-auth pt-auth-grid">
+    <header className="pt-auth-mobile"><Logo variant="inverse" /></header>
+    <aside className="pt-auth-visual" aria-label="Conectando pessoas, encomendas e destinos">
+      <div className="pt-auth-brand"><Logo variant="inverse" size="lg" /></div>
+      <div className="pt-auth-editorial">
+        <p>Conectando pessoas, encomendas e destinos.</p>
+        <span>Encontre prestadores de transporte e solicite fretes em um só lugar.</span>
+      </div>
+      <span className="pt-auth-geometry pt-auth-geometry-one" aria-hidden="true" />
+      <span className="pt-auth-geometry pt-auth-geometry-two" aria-hidden="true" />
+    </aside>
+    <div className="pt-auth-right">
       <section className="pt-auth-content">{children}</section>
-    </main>
-    <Footer />
-  </div>
+      <footer className="pt-auth-footer">Fretes de pessoas e encomendas · Protótipo acadêmico · Dados fictícios</footer>
+    </div>
+  </main>
 }
 
 function SignIn({ variant }: { variant: string }) {
@@ -97,45 +101,36 @@ function SignIn({ variant }: { variant: string }) {
     return <AuthLayout>
       <PageIntro title={recovery ? 'Recuperar senha' : 'Redefinir senha'}
         description={recovery ? 'Informe o e-mail cadastrado na sua conta MUV.' : 'Escolha uma nova senha para acessar sua conta.'} />
-      <Card className="pt-form">
+      <div className="pt-form">
         {recovery ? <Input label="E-mail" type="email" placeholder="voce@exemplo.com" required /> : <>
           <PasswordInput label="Nova senha" required helperText="Pelo menos oito caracteres, com uma letra e um número." />
           <PasswordInput label="Confirmar nova senha" required />
         </>}
         <Button fullWidth>{recovery ? 'Enviar instruções' : 'Redefinir senha'}</Button>
-      </Card>
+      </div>
       <a className="pt-text-link" href="?modelo=autenticacao">Voltar ao login</a>
     </AuthLayout>
   }
   return <AuthLayout>
     <PageIntro title="Entrar no MUV" description="Acesse sua conta para acompanhar seus fretes e atuações." />
-    <Card className="pt-form">
+    <div className="pt-form">
       {variant === 'erro' && <Alert role="alert" variant="danger">E-mail ou senha inválidos.</Alert>}
       <Input label="E-mail" type="email" placeholder="voce@exemplo.com" defaultValue={variant === 'erro' ? 'lia@exemplo.invalid' : ''} />
-      <PasswordInput label="Senha" placeholder="Digite sua senha" />
+      <PasswordInput label="Senha" />
       <a className="pt-text-link" href="?modelo=autenticacao&estado=recuperacao">Esqueci minha senha</a>
       <Button fullWidth>Entrar</Button>
-    </Card>
-    <p className="pt-account-note">Ainda não tem conta? <a className="pt-text-link" href="?modelo=cadastro">Criar conta</a></p>
+    </div>
+    <div className="pt-account-note"><p>Ainda não tem conta?</p>
+      <a className="pt-secondary-link pt-create-account" href="?modelo=cadastro">Criar conta</a>
+    </div>
   </AuthLayout>
 }
 
-const registrationSteps = ['Seus dados', 'Perfil inicial'] as const
-
-function RegistrationLayout({ children, className }: { children: ReactNode; className: string }) {
-  return <div className="pt-page pt-registration">
-    <Header />
-    <main className={'pt-wrap pt-register-main ' + className}>{children}</main>
-    <Footer />
-  </div>
-}
-
 function PersonalRegistration() {
-  return <RegistrationLayout className="pt-register-personal">
-    <section className="pt-register-body">
+  return <AuthLayout>
       <PageIntro title="Criar sua conta" description="Preencha seus dados para começar." />
-      <Card className="pt-form pt-register-card">
-        <StepIndicator current={1} labels={registrationSteps} />
+      <div className="pt-form pt-register-card">
+        <RegistrationSteps step={1} />
         <div className="pt-register-section">
           <CardHeading title="Dados pessoais" icon={UserRound} />
           <Input label="Nome completo" required defaultValue={customer} />
@@ -150,96 +145,105 @@ function PersonalRegistration() {
           </div>
         </div>
         <div className="pt-register-actions"><Button>Continuar</Button></div>
-      </Card>
+      </div>
+  </AuthLayout>
+}
+
+function RegistrationPreviewShell({ page, children, compact = false }: {
+  page: 'profile' | 'confirmation' | 'professional'
+  children: ReactNode
+  compact?: boolean
+}) {
+  return <div className="pt-page pt-entry">
+    <header className="pt-entry-header"><div className="pt-wrap"><Logo variant="inverse" /></div></header>
+    <main className={`pt-wrap pt-entry-main pt-entry-${page}${compact ? ' pt-entry-driver' : ''}`}>{children}</main>
+    <footer className="pt-entry-footer">Protótipo acadêmico · Dados fictícios</footer>
+  </div>
+}
+
+const confirmationVariants: Record<string, string> = {
+  requestFreight: 'sucesso',
+  autonomous: 'sucesso-autonomo',
+  company: 'sucesso-empresa',
+  linkedDriver: 'sucesso-motorista',
+}
+
+const confirmationInstructions: Record<string, string> = {
+  requestFreight: 'Acesse sua conta para solicitar e acompanhar fretes.',
+  autonomous: 'Acesse sua conta para concluir o cadastro profissional de prestador autônomo.',
+  company: 'Acesse sua conta para concluir o cadastro empresarial.',
+  linkedDriver: 'Acesse sua conta para concluir o cadastro profissional de motorista vinculado.',
+}
+
+function ConfirmationPreview({ profile }: { profile: typeof initialProfileOptions[number] }) {
+  return <RegistrationPreviewShell page="confirmation">
+    <div className="pt-confirmation-mark"><Check size={36} aria-hidden="true" /></div>
+    <PageIntro title="Sua conta foi criada" description="Entre no MUV para continuar com seu perfil inicial." />
+    <section className="pt-entry-next" aria-label="Próximo passo">
+      <CardHeading title={profile.label} icon={profile.icon} />
+      <p>{confirmationInstructions[profile.value]}</p>
+      {profile.value !== 'requestFreight' && <p>A criação da conta não concede autorização para prestar serviços.</p>}
     </section>
-    <aside className="pt-register-editorial" aria-label="Modalidades de frete no MUV">
-      <div>
-        <h2>Fretes de pessoas e encomendas</h2>
-        <p>Uma conta para solicitar fretes ou oferecer serviços.</p>
-      </div>
-      <div className="pt-register-photos">
-        <figure><img src={passengerPhoto} alt="" /><figcaption><UsersRound size={19} aria-hidden="true" />Pessoas</figcaption></figure>
-        <figure><img src={freightPhoto} alt="" /><figcaption><Package size={19} aria-hidden="true" />Encomendas</figcaption></figure>
-      </div>
-    </aside>
-  </RegistrationLayout>
+    <a className="pt-primary-link pt-confirmation-action" href="?modelo=autenticacao">Acessar minha conta</a>
+  </RegistrationPreviewShell>
 }
 
 function ProfileRegistration() {
   const [profile, setProfile] = useState('')
   const [accepted, setAccepted] = useState(false)
-  return <RegistrationLayout className="pt-register-profile">
+  return <RegistrationPreviewShell page="profile">
+    <RegistrationSteps step={2} />
     <PageIntro title="Como deseja usar o MUV?" description="Escolha seu perfil inicial. Você poderá adicionar outras atuações na mesma conta." />
-    <Card className="pt-form pt-register-card">
-      <StepIndicator current={2} labels={registrationSteps} />
-      <RadioGroup className="pt-options pt-register-choices" name="initial-profile" label="Perfil inicial"
+    <div className="pt-form">
+      <RadioGroup className="pt-entry-options" name="initial-profile" label="Perfil inicial"
         variant="card" orientation="horizontal" options={initialProfileOptions} value={profile} onChange={setProfile} required />
       <div className="pt-register-consent">
         <Checkbox label="Aceito os termos de uso e a política de privacidade." required
           checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
       </div>
       <div className="pt-register-actions">
-        <Button variant="outline">Voltar</Button><Button disabled={!profile || !accepted}>Criar conta</Button>
+        <a className="pt-secondary-link" href="?modelo=cadastro">Voltar</a>
+        {profile && accepted
+          ? <a className="pt-primary-link" href={`?modelo=cadastro&estado=${confirmationVariants[profile]}`}>Criar conta</a>
+          : <Button disabled>Criar conta</Button>}
       </div>
-    </Card>
-  </RegistrationLayout>
-}
-
-const confirmations = {
-  sucesso: { profile: initialProfileOptions[0], next: 'Após entrar, acesse o painel do cliente para solicitar e acompanhar fretes.' },
-  'sucesso-autonomo': { profile: initialProfileOptions[1], next: 'Após entrar, continue pelo cadastro de prestador autônomo.' },
-  'sucesso-empresa': { profile: initialProfileOptions[2], next: 'Após entrar, continue pelo cadastro da empresa.' },
-  'sucesso-motorista': { profile: initialProfileOptions[3], next: 'Após entrar, preencha seu cadastro profissional para receber convites de vínculo.' },
-}
-
-function RegistrationConfirmation({ variant }: { variant: keyof typeof confirmations }) {
-  const { profile, next } = confirmations[variant]
-  return <RegistrationLayout className="pt-register-confirmation">
-    <Card className="pt-register-card pt-confirmation-card">
-      <div className="pt-confirmation-mark"><Check size={38} strokeWidth={2.5} aria-hidden="true" /></div>
-      <PageIntro title="Sua conta foi criada" description="Entre no MUV para continuar com seu perfil inicial." />
-      <section className="pt-confirmation-next" aria-label="Próximo passo">
-        <CardHeading title={profile.label} icon={profile.icon} />
-        <p>{next}</p>
-      </section>
-      <a className="pt-hero-action pt-confirmation-action" href="?modelo=autenticacao">Acessar minha conta</a>
-    </Card>
-  </RegistrationLayout>
+    </div>
+  </RegistrationPreviewShell>
 }
 
 const registrationProfiles = {
-  autonomo: { title: 'Cadastro de prestador autônomo', profile: 'Prestador autônomo', action: 'Cadastrar prestador' },
-  empresa: { title: 'Cadastro da empresa', profile: 'Empresa', action: 'Cadastrar empresa' },
-  motorista: { title: 'Cadastro profissional do motorista', profile: 'Motorista vinculado', action: 'Cadastrar perfil profissional' },
+  autonomo: { title: 'Cadastro de prestador autônomo', profile: 'Prestador autônomo', editTitle: 'Editar cadastro de prestador autônomo', action: 'Cadastrar prestador' },
+  empresa: { title: 'Cadastro da empresa', profile: 'Empresa', editTitle: 'Editar cadastro da empresa', action: 'Cadastrar empresa' },
+  motorista: { title: 'Cadastro profissional do motorista', profile: 'Motorista vinculado', editTitle: 'Editar cadastro profissional do motorista', action: 'Cadastrar perfil profissional' },
 }
 
-function CompanyRegistrationFields() {
+function CompanyRegistrationFields({ editing }: { editing: boolean }) {
   return <>
     <section className="pt-register-section">
       <CardHeading title="Identificação da empresa" icon={Building2} />
       <div className="pt-register-company-id">
-        <Input label="CNPJ" required />
-        <Input label="Razão social" required />
-        <Input label="Nome fantasia" />
+        <Input label="CNPJ" defaultValue={editing ? '00.000.000/0000-00' : undefined} readOnly={editing} required />
+        <Input label="Razão social" defaultValue={editing ? 'Via Norte Ltda.' : undefined} required />
+        <Input label="Nome fantasia" defaultValue={editing ? 'Via Norte' : undefined} />
       </div>
     </section>
     <section className="pt-register-section">
       <CardHeading title="Contato comercial" icon={Mail} />
       <div className="pt-register-contact">
-        <Input label="Telefone comercial" type="tel" required />
-        <Input label="E-mail comercial" type="email" required />
+        <Input label="Telefone comercial" defaultValue={editing ? '(85) 90000-0000' : undefined} type="tel" required />
+        <Input label="E-mail comercial" defaultValue={editing ? 'oi@vianorte.invalid' : undefined} type="email" required />
       </div>
     </section>
     <section className="pt-register-section">
       <CardHeading title="Endereço cadastral" icon={MapPin} meta="As regiões de atendimento são configuradas no perfil operacional." />
       <div className="pt-register-address">
-        <Input label="CEP" inputMode="numeric" required />
-        <Input label="Logradouro" required />
-        <Input label="Número" required />
-        <Input label="Complemento" />
-        <Input label="Bairro" required />
-        <Input label="Município" required />
-        <Select label="UF" required><option value="">Selecione</option>
+        <Input label="CEP" defaultValue={editing ? '60000-000' : undefined} inputMode="numeric" required />
+        <Input label="Logradouro" defaultValue={editing ? 'Rua das Rotas' : undefined} required />
+        <Input label="Número" defaultValue={editing ? '150' : undefined} required />
+        <Input label="Complemento" defaultValue={editing ? 'Sala 2' : undefined} />
+        <Input label="Bairro" defaultValue={editing ? 'Centro' : undefined} required />
+        <Input label="Município" defaultValue={editing ? 'Fortaleza' : undefined} required />
+        <Select label="UF" required defaultValue={editing ? 'CE' : ''}><option value="">Selecione</option>
           {brazilianStates.map((state) => <option key={state}>{state}</option>)}
         </Select>
       </div>
@@ -247,44 +251,45 @@ function CompanyRegistrationFields() {
   </>
 }
 
-function ProfessionalRegistration({ variant }: { variant: keyof typeof registrationProfiles }) {
+function ProfessionalRegistration({ variant, editing }: { variant: keyof typeof registrationProfiles; editing: boolean }) {
   const info = registrationProfiles[variant]
   const company = variant === 'empresa'
-  const [draft, setDraft] = useState<DriverProfessionalInput>(emptyDriverProfessional)
-  const [modalities, setModalities] = useState<string[]>([])
-  return <RegistrationLayout className={'pt-register-professional pt-register-' + variant}>
-    <PageIntro title={info.title} description={company ? 'Informe os dados cadastrais da organização.' : 'Informe os dados da sua habilitação profissional.'} />
-    <Card className="pt-register-card pt-register-record">
-      <div className="pt-register-account">
-        <Avatar name={customer} size="sm" />
-        <div><strong>{customer}</strong><p>{company ? 'Conta responsável pela empresa' : info.profile}</p></div>
-      </div>
-      {company ? <CompanyRegistrationFields /> : <section className="pt-register-section pt-register-license">
+  const [draft, setDraft] = useState<DriverProfessionalInput>(() => editing
+    ? { cnhNumber: '00000000000', cnhCategory: 'B', cnhExpiresAt: '14/12/2029', hasEar: true }
+    : emptyDriverProfessional)
+  const [modalities, setModalities] = useState<string[]>(editing ? ['PESSOA', 'ENCOMENDA'] : [])
+  return <RegistrationPreviewShell page="professional" compact={variant === 'motorista'}>
+    <PageIntro title={editing ? info.editTitle : info.title} description={company ? 'Informe os dados cadastrais da organização.' : 'Informe os dados da sua habilitação profissional.'} />
+    <div className="pt-register-record">
+      <ProfessionalIdentity name={customer} role={company ? 'Conta responsável pela empresa' : info.profile} />
+      {company ? <CompanyRegistrationFields editing={editing} /> : <section className="pt-register-section pt-register-license">
         <CardHeading title="Habilitação profissional" icon={IdCard} />
-        <DriverProfessionalFields draft={draft} errors={{}} processing={false}
+        <DriverProfessionalFields draft={draft} errors={{}} processing={false} previewDateFormat
+          earLabel="Exerce atividade remunerada (EAR)?"
           change={(field, value) => setDraft((current) => ({ ...current, [field]: value }))} />
       </section>}
-      {variant !== 'motorista' && <section className={'pt-register-section' + (company ? '' : ' pt-register-modalities')}>
-        <IntendedModalityFields value={modalities} disabled={false} onChange={setModalities} />
+      {variant !== 'motorista' && <section className="pt-register-section">
+        <PreviewModalityFields value={modalities} disabled={false} onChange={setModalities} />
       </section>}
       {company && <section className="pt-register-section">
-        <CardHeading title="Responsabilidade pela organização" icon={ShieldCheck} />
-        <Checkbox required label="Declaro ser responsável pela organização neste protótipo." description="A declaração é simulada." />
+        <CardHeading title="Responsável pela empresa" icon={ShieldCheck} />
+        <Checkbox required defaultChecked={editing} label="Declaro ser responsável pela organização neste protótipo." description="A declaração é simulada." />
       </section>}
-      {variant === 'motorista' && <div className="pt-register-guidance">
-        <ShieldCheck size={22} aria-hidden="true" />
-        <p><strong>Vínculo e autorização</strong><br />O cadastro registra sua habilitação. O vínculo exige convite da empresa e seu aceite. A autorização por modalidade é vinculada ao prestador.</p>
-      </div>}
+      {variant === 'motorista' && <DriverRegistrationGuidance />}
       <div className="pt-register-actions">
-        <Button variant="outline">Cancelar</Button><Button>{info.action}</Button>
+        <Button variant="outline">Cancelar</Button><Button>{editing ? 'Salvar alterações' : info.action}</Button>
       </div>
-    </Card>
-  </RegistrationLayout>
+    </div>
+  </RegistrationPreviewShell>
 }
 
 function Registration({ variant }: { variant: string }) {
-  if (Object.hasOwn(confirmations, variant)) return <RegistrationConfirmation variant={variant as keyof typeof confirmations} />
-  if (variant === 'autonomo' || variant === 'empresa' || variant === 'motorista') return <ProfessionalRegistration variant={variant} />
+  const profile = initialProfileOptions.find(({ value }) => confirmationVariants[value] === variant)
+  if (profile) return <ConfirmationPreview profile={profile} />
+  const profession = variant.replace(/-edicao$/, '')
+  if (profession === 'autonomo' || profession === 'empresa' || profession === 'motorista') {
+    return <ProfessionalRegistration variant={profession} editing={variant.endsWith('-edicao')} />
+  }
   return variant === 'perfil' ? <ProfileRegistration /> : <PersonalRegistration />
 }
 
@@ -300,22 +305,14 @@ const vehicleOptions = [
   { value: 'truck', label: vehicleTypes.TRUCK, description: 'Transporte de volumes em veículo de carga.', icon: Truck },
 ]
 
-const actingOptions = [
-  { ...initialProfileOptions[0], description: 'Acompanhe seus pedidos e fretes contratados.' },
-  { ...initialProfileOptions[1], description: 'Consulte as solicitações e os fretes da sua atuação autônoma.' },
-  { ...initialProfileOptions[2], description: 'Acompanhe a operação e as designações da empresa.' },
-  { ...initialProfileOptions[3], description: 'Veja os fretes designados no vínculo ativo.' },
-]
-
 const selectionExamples = {
   modalidade: { title: 'O que vamos transportar?', description: 'Escolha a modalidade do frete para continuar.', label: 'Modalidade do frete', options: modalities },
   perfil: { title: 'Como deseja usar o MUV?', description: 'Escolha o perfil inicial da sua conta.', label: 'Perfil inicial', options: initialProfileOptions },
   veiculo: { title: 'Qual é a categoria do veículo?', description: 'Escolha a categoria correspondente ao veículo.', label: 'Categoria de veículo', options: vehicleOptions },
-  atuacao: { title: 'Com qual atuação deseja continuar?', description: 'Escolha entre as atuações disponíveis nesta conta demonstrativa.', label: 'Atuação', options: actingOptions },
 }
 
 function Selection({ variant }: { variant: string }) {
-  const kind = variant === 'perfil' || variant === 'veiculo' || variant === 'atuacao' ? variant : 'modalidade'
+  const kind = variant === 'perfil' || variant === 'veiculo' ? variant : 'modalidade'
   const example = selectionExamples[kind]
   const [value, setValue] = useState(variant === 'selecionado' ? 'encomendas' : '')
   return <div className="pt-page pt-selection"><Header profile="Cliente" />
@@ -329,6 +326,11 @@ function Selection({ variant }: { variant: string }) {
       </Card>
     </main><Footer />
   </div>
+}
+
+function SelectionPreview({ variant }: { variant: string }) {
+  if (variant === 'atuacao' || variant === 'atuacao-dialogo') return <ActingTemplate dialog={variant === 'atuacao-dialogo'} />
+  return <Selection variant={variant} />
 }
 
 const dashboards = {
@@ -623,7 +625,7 @@ function Institutional() {
 }
 
 const examples = {
-  autenticacao: SignIn, cadastro: Registration, selecao: Selection, painel: Dashboard,
+  autenticacao: SignIn, cadastro: Registration, selecao: SelectionPreview, conta: AccountTemplates, painel: Dashboard,
   listagem: Listing, detalhamento: Detail, jornada: Journey, institucional: Institutional,
 }
 

@@ -441,3 +441,11 @@ nos diagramas e no Figma. As referências originais continuam preservadas.
 Definir separadamente qualquer destinação definitiva, consulta histórica
 ou migração dos registros retirados. A adequação atual mantém os dados
 locais na origem e os exclui das operações vigentes.
+
+## Aplicação dos templates aprovados de acesso, cadastro e conta
+
+A aprovação visual dos 12 grupos do catálogo e do termo Perfil na
+interface está registrada na DEC-062 e no Design System. A aplicação
+da referência consolidada às páginas funcionais permanece suspensa.
+Retomar somente mediante autorização, preservando a DEC-061 e o
+conceito técnico de contexto de atuação.
