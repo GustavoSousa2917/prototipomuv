@@ -954,3 +954,19 @@ permanece exclusivo e provisionado fora do cadastro público.
 As decisões anteriores, referências acadêmicas, PDF, Figma e diagramas
 permanecem disponíveis para rastreabilidade. O perfil inicial não altera
 os critérios de seleção de contexto nem as verificações profissionais.
+
+## DEC-062 — Page Templates como referência visual
+
+O responsável aprovou os oito Page Templates, com as variantes
+refinadas de cadastro, como referência visual para a aplicação às
+interfaces funcionais do MUV.
+
+A aprovação abrange composição, hierarquia, responsividade e uso dos
+componentes compartilhados. A aplicação funcional permanece pendente
+e deve seguir as regras de negócio, a autenticação, as permissões e os
+fluxos vigentes, incluindo a DEC-061. Os dados e controles das prévias
+são demonstrativos.
+
+A procedência externa e as licenças de parte dos recursos gráficos
+existentes seguem sem confirmação. O [Design System](DESIGN_SYSTEM.md#recursos-gráficos-locais)
+identifica esses recursos e registra seu uso nas prévias e evidências.

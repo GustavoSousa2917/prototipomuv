@@ -111,8 +111,6 @@ main.pt-section-stack { padding-block: clamp(1.5rem, 4vw, 3.5rem); }
 }
 .pt-options-modalidade > div > label > span > span:first-child { font-size: var(--text-muv-h2); }
 .pt-options-modalidade > div > label > span > span:last-child { max-width: 33ch; font-size: 1rem; }
-.pt-profile-options > div { grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); }
-.pt-professional .pt-trip-summary p { color: var(--color-muted); }
 .pt-dashboard-hero { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); overflow: hidden; border-radius: var(--radius-muv-panel); background: var(--color-primary-dark); color: white; }
 .pt-dashboard-feature { padding: clamp(1.1rem, 3vw, 2.65rem); display: grid; align-content: center; justify-items: start; gap: .8rem; }
 .pt-dashboard-feature h2 { font-size: clamp(var(--text-muv-h3), 2.6vw, 2.2rem); }

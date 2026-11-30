@@ -1,0 +1,246 @@
+.pt-register-main {
+  display: grid;
+  align-content: start;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  padding-block: clamp(1.35rem, 3.7vw, 3.25rem);
+}
+
+.pt-register-body, .pt-register-section {
+  display: grid;
+  min-width: 0;
+  gap: .9rem;
+}
+
+.pt-register-card.pt-form { gap: clamp(1rem, 2vw, 1.5rem); }
+
+.pt-register-personal {
+  max-width: 72rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.3rem, 3vw, 2.65rem);
+}
+
+.pt-register-editorial {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  border-radius: var(--radius-muv-panel);
+  background: var(--color-primary-dark);
+  color: white;
+}
+
+.pt-registration .pt-register-editorial h2 {
+  font-size: clamp(var(--text-muv-h3), 2.2vw, 2rem);
+  max-width: 17ch;
+  text-wrap: balance;
+}
+
+.pt-register-editorial p { margin-top: .5rem; }
+
+.pt-register-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.pt-register-photos figure {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-muv-card);
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+}
+
+.pt-register-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: .95;
+  object-fit: cover;
+}
+
+.pt-register-photos figcaption {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .65rem;
+  font-size: var(--text-muv-label);
+  font-weight: 650;
+}
+
+.pt-register-photos figcaption svg { flex: none; color: var(--color-primary); }
+
+.pt-register-profile, .pt-register-professional { max-width: 58rem; }
+.pt-register-profile .pt-intro { justify-content: center; text-align: center; }
+.pt-register-profile h1 { text-wrap: balance; }
+.pt-register-profile .pt-intro p { max-width: 48ch; margin-inline: auto; }
+.pt-register-choices > div > label { padding: clamp(.9rem, 2vw, 1.45rem); }
+.pt-register-choices > div > label:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+}
+.pt-register-choices > div > label:has(:checked) { background: var(--color-primary-light); }
+
+.pt-register-consent, .pt-register-guidance {
+  border-radius: var(--radius-muv-card);
+  padding: .85rem 1rem;
+  background: var(--color-background);
+}
+
+.pt-register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .65rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pt-register-actions button { min-width: min(100%, 8.5rem); }
+
+.pt-register-empresa { max-width: 72rem; }
+.pt-register-record { display: grid; gap: 1.2rem; }
+.pt-register-account {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius-muv-card);
+  background: var(--color-primary-light);
+}
+
+.pt-register-account > span { flex: none; background: var(--color-surface); }
+.pt-register-account p, .pt-confirmation-next p { color: var(--color-muted); }
+.pt-register-section + .pt-register-section {
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pt-register-company-id, .pt-register-contact, .pt-register-address {
+  display: grid;
+  gap: .85rem;
+}
+
+.pt-register-company-id { grid-template-columns: minmax(0, .7fr) repeat(2, minmax(0, 1fr)); }
+.pt-register-contact { grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); }
+.pt-register-address { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.pt-register-address > * { grid-column: span 3; }
+.pt-register-address > :is(:first-child, :last-child) { grid-column: span 2; }
+.pt-register-address > :nth-child(2) { grid-column: span 7; }
+.pt-register-address > :nth-child(4) { grid-column: span 4; }
+
+.pt-register-license fieldset > div { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; }
+.pt-register-modalities fieldset label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  padding: .85rem;
+  gap: .5rem;
+}
+
+.pt-register-modalities fieldset label:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.pt-register-modalities label > input { grid-area: 1 / 2; }
+.pt-register-modalities label > span { grid-area: 1 / 1; }
+.pt-register-modalities label::after {
+  content: '';
+  grid-column: 1 / -1;
+  align-self: end;
+  height: clamp(3.75rem, 10vw, 6.5rem);
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.pt-register-modalities label:has([name=PESSOA])::after {
+  background-image: url('../../../assets/vehicle-categories/passenger-van.webp');
+}
+.pt-register-modalities label:has([name=ENCOMENDA])::after {
+  background-image: url('../../../assets/vehicle-categories/cargo-truck.webp');
+}
+
+.pt-register-guidance { display: flex; align-items: start; gap: .75rem; }
+.pt-register-guidance p { font-size: var(--text-muv-label); }
+.pt-register-guidance svg { flex: none; color: var(--color-primary); }
+
+.pt-register-confirmation {
+  max-width: 40rem;
+  align-content: center;
+}
+
+.pt-confirmation-card {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  text-align: center;
+}
+
+.pt-confirmation-card .pt-intro { justify-content: center; }
+.pt-confirmation-mark {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  border: .4rem solid var(--color-primary-soft);
+}
+
+.pt-confirmation-next {
+  width: 100%;
+  padding: 1rem;
+  text-align: left;
+  border-radius: var(--radius-muv-card);
+  background: var(--color-primary-light);
+}
+
+.pt-confirmation-next p { margin-top: .6rem; }
+.pt-confirmation-action { justify-content: center; text-align: center; min-height: var(--muv-button-height); }
+
+@media (max-width: 55rem) {
+  .pt-register-personal { grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
+  .pt-register-photos img { aspect-ratio: 1.75; }
+}
+
+@media (max-width: 45rem) {
+  .pt-register-company-id, .pt-register-contact, .pt-register-address {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pt-register-address > :nth-child(n) { grid-column: auto; }
+  .pt-register-choices > div { grid-template-columns: minmax(0, 1fr); }
+  .pt-register-confirmation { align-content: start; }
+}
+
+@media (max-width: 32rem) {
+  .pt-register-company-id, .pt-register-contact { grid-template-columns: minmax(0, 1fr); }
+  .pt-register-address { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .pt-register-address > :is(:first-child, :nth-child(4), :nth-child(5)) { grid-column: 1 / -1; }
+  .pt-register-choices > div > label > span > span:first-child > svg {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0 .45rem 0 0;
+    padding: .3rem;
+  }
+  .pt-register-actions > *, .pt-confirmation-action { width: 100%; }
+  .pt-register-photos figcaption svg { display: none; }
+}
+
+@media (max-width: 360px) {
+  .pt-registration .pt-register-card { padding: 14px; }
+  .pt-register-address { grid-template-columns: minmax(0, 1fr); }
+  .pt-register-editorial { padding: 14px; }
+  .pt-register-photos { gap: 8px; }
+  .pt-register-photos figcaption { justify-content: center; padding-inline: 4px; font-size: var(--text-muv-small); }
+  .pt-register-choices > div { gap: 12px; }
+  .pt-register-choices > div > label { padding: 14px; }
+  .pt-register-choices > div > label > span { grid-column: 1 / -1; }
+  .pt-register-choices > div > label > input { z-index: 1; }
+  .pt-register-choices > div > label > span > span:first-child { font-size: 1.05rem; }
+  .pt-register-choices > div > label > span > span:first-child > svg {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .pt-register-consent { padding: 12px; }
+  .pt-register-guidance svg { display: none; }
+  .pt-registration .pt-confirmation-next h2 { font-size: var(--text-muv-body); }
+}

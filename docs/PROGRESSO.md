@@ -2855,3 +2855,19 @@ vínculos, verificação e isolamento de prévias. As evidências visuais de
 320 px com texto a 150%. O arquivo
 `backups/MUV-Adequacao-Cadastros.zip` fica fora do versionamento.
 A cobertura é dirigida às mudanças deste incremento.
+
+## Consolidação da referência visual dos Page Templates
+
+O responsável aprovou as oito composições e as variantes refinadas de
+cadastro como referência para as interfaces funcionais, conforme a
+DEC-062. A branch `work/refinamento-templates-cadastro` consolida as
+prévias de dados pessoais, escolha de perfil, cadastros específicos e
+confirmação com orientação para os quatro perfis da DEC-061.
+
+A revisão do cadastro usou Chromium em 1440 px, 390 px e 320 px com
+texto a 150%. As 51 capturas e o relatório estão no arquivo local
+`backups/MUV-Templates-Cadastro-Final.zip`, fora do versionamento.
+
+O próximo incremento previsto é a aplicação às interfaces funcionais.
+A validação deste incremento cobre o catálogo demonstrativo. As
+ressalvas sobre os recursos gráficos constam no Design System.

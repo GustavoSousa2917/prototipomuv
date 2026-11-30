@@ -519,16 +519,17 @@ visual da DEC-060 continuam vigentes. Exemplos organizacionais usam Empresa.
 O catálogo oferece 58 exemplos em quatro categorias. O novo seletor foi
 incorporado ao exemplo existente de RadioGroup.
 
-## Page Templates · proposta em revisão visual
+## Page Templates · referência visual aprovada
 
 A entrada **Page Templates** do catálogo abre
 `/dev/design-system/page-templates`. O seletor alterna oito composições
 com quadros de 390 e 1440 px e abertura avulsa. O endereço avulso se
 inicia sem o provedor de autenticação. Os campos e seletores usam dados
 fictícios em memória. Os botões ilustram a posição e a prioridade das
-ações. Os oito modelos ainda têm ajustes visuais pendentes e aguardam
-aprovação visual definitiva. O refinamento permanece no catálogo de
-prévias. A aplicação às páginas funcionais depende dessa aprovação.
+ações. Os oito modelos, incluindo as variantes refinadas de cadastro,
+foram aprovados como referência para a aplicação às interfaces
+funcionais ([DEC-062](DECISOES.md#dec-062--page-templates-como-referência-visual)).
+A aplicação às páginas funcionais segue pendente.
 
 ### Regras comuns de composição
 
@@ -549,13 +550,32 @@ prévias. A aplicação às páginas funcionais depende dessa aprovação.
 | Modelo e referência | Distribuição e ações | Comportamento e variantes |
 |---|---|---|
 | Autenticação · T02 | Painel editorial e formulário alinhados em duas colunas. Campo compartilhado de senha e ação na largura do formulário. | Entrada, erro de credenciais, recuperação e redefinição. Em mobile, o formulário ocupa a área principal. |
-| Cadastro · T03, DEC-061 | Indicador de etapas na conta inicial. Cadastros específicos agrupam identificação, habilitação, endereço e modalidades conforme a atuação. | Dados pessoais, finalidade da conta, prestador autônomo, empresa, motorista vinculado e confirmação. |
+| Cadastro · T03, DEC-061 | Dados pessoais com painel editorial para Pessoas e Encomendas. Escolha de perfil centralizada, com cards amplos, indicador de etapas e aceite legal. Identificação e campos profissionais compartilham a mesma superfície. | Dados pessoais, finalidade da conta, prestador autônomo, empresa, motorista vinculado e confirmação com orientação para cada um dos quatro perfis. |
 | Seleção · T03, T07 | RadioGroup com cards amplos, ícones por opção e ilustrações locais de veículos. A seleção mantém a indicação nativa e o foco visível. | Modalidades, modalidade marcada, quatro perfis iniciais, categorias de veículos e atuação. Os cards empilham em telas estreitas. |
 | Painel de atuação · T19, A12, T39 | Cliente com próximo frete, autônomo com solicitação recebida, empresa com designação pendente, motorista com percurso atribuído e administrador com autorizações e contestações. | Cinco composições usam apenas indicadores e registros do contexto representado. |
 | Listagem · T10, A09 | Pesquisa, filtros recolhíveis e navegação entre fretes contratados e solicitações. Valores e situações seguem o tipo de registro. | Fretes em cards ou tabela, solicitações em cards e resultado vazio. A tabela tem rolagem própria em tela estreita. |
 | Detalhamento · T25, A10 | Percurso em destaque, dados e histórico no corpo principal, prestador, valores e ação na coluna complementar. | Em mobile, valor e ação vêm logo após o percurso. Variantes Pronto para iniciar e Concluído. |
 | Jornada · T07, T12 | Indicador com etapa atual, formulário à esquerda e resumo do percurso à direita. | Detalhes e revisão da mesma necessidade fictícia. Em mobile, o resumo segue o formulário. |
 | Institucional · T01 | Duas fotografias de peso equivalente na abertura, ações Solicitar frete e Oferecer serviços e orientação em três passos. | Em mobile, o texto e as ações precedem as duas modalidades. |
+
+### Variantes de cadastro no catálogo
+
+- Nos dados pessoais, campos relacionados dividem uma linha quando há
+  espaço. Em telas estreitas, as fotos ilustrativas vêm depois do
+  formulário. O campo de senha permanece compartilhado.
+- Na escolha do perfil inicial, os quatro cards usam o RadioGroup com
+  ícones, indicador nativo, borda de hover, contorno de foco e destaque
+  de seleção. São duas colunas no desktop e uma no mobile. O aceite
+  legal e as ações ficam abaixo das opções.
+- Autônomo e motorista apresentam a identificação acima da habilitação.
+  No autônomo, os cards de Pessoas e Encomendas podem ser marcados
+  juntos. No motorista, a orientação distingue habilitação, vínculo e
+  autorização. Na empresa, uma superfície agrupa identificação,
+  contato, endereço, modalidades pretendidas e responsabilidade.
+- A confirmação destaca a criação da conta e orienta o próximo passo
+  para cada perfil conforme a DEC-061. A ação de acesso aponta para a
+  prévia de autenticação. Na aplicação funcional, a autenticação
+  precede o encaminhamento conforme a DEC-061.
 
 ### Recursos gráficos locais
 
