@@ -1,21 +1,27 @@
+import { retiredKind, storedField } from './retiredRecords'
 import { contextKey, isAccessAssignment } from '../domain/accountAccess'
 import type { AssignedContext } from '../domain/accountAccess'
 
 export const accessAssignmentStorageKey = 'muv.accessAssignments.v1'
 
+function isRetiredAssignment(row: unknown) {
+  return retiredKind(storedField(row, 'context'))
+}
+
 export function readAccessAssignments(): unknown {
   try {
-    return JSON.parse(localStorage.getItem(accessAssignmentStorageKey) ?? '[]') as unknown
+    const stored: unknown = JSON.parse(localStorage.getItem(accessAssignmentStorageKey) ?? '[]')
+    return Array.isArray(stored) ? stored.filter((row) => !isRetiredAssignment(row)) : stored
   } catch {
     return null
   }
 }
 
 export function ensureAccessAssignments(userId: string, contexts: readonly AssignedContext[], persist = true) {
-  const stored = readAccessAssignments()
-  if (!Array.isArray(stored) || !stored.every(isAccessAssignment)) return false
+  const stored: unknown = JSON.parse(localStorage.getItem(accessAssignmentStorageKey) ?? '[]')
+  if (!Array.isArray(stored) || !stored.filter((row) => !isRetiredAssignment(row)).every(isAccessAssignment)) return false
 
-  const existing = stored.filter((assignment) => assignment.userId === userId)
+  const existing = stored.filter(isAccessAssignment).filter((assignment) => assignment.userId === userId)
   if (existing.length) {
     const keys = new Set(existing.map(({ context }) => contextKey(context)))
     return keys.size === existing.length && keys.size === contexts.length

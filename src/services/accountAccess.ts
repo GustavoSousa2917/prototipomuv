@@ -50,6 +50,11 @@ function availableContexts(userId: string): ActingContext[] {
     // Uma leitura inconsistente não concede contextos organizacionais.
   }
   try {
+    const retired = driverLinkRepository.retiredLinkIds()
+    for (let index = contexts.length - 1; index >= 0; index--) {
+      const context = contexts[index]
+      if (context.kind === 'linkedDriver' && retired.has(context.linkId)) contexts.splice(index, 1)
+    }
     const linked = driverLinkRepository.read().links.filter(({ acceptedBy, status }) => acceptedBy === userId && status === 'active')
     if (linked.length) {
       const profile = driverProfessionalRepository.findByUserId(userId)

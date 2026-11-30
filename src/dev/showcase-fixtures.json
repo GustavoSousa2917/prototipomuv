@@ -13,30 +13,24 @@
         "muv-demo-empresa",
         "company:eaf5d492-19ec-43fa-819a-3315916a19d2"
       ],
-      "cooperative": [
-        "muv-demo-cooperativa",
-        "cooperative:162bd6fc-ae0f-482d-b329-92234a425e09"
-      ],
       "admin": [
         "muv-demo-admin",
         "admin"
       ],
       "linkedDriver": [
         "muv-demo-motorista",
-        "linkedDriver:3e7ea63b-0549-4987-acca-3be32d540eec"
+        "linkedDriver:3bb304ce-536c-4e79-a788-bf8a91511faf"
       ]
     },
     "providers": {
       "autonomous": "39cdd514-3e0e-4751-9981-bf29883dfa13",
-      "company": "eaf5d492-19ec-43fa-819a-3315916a19d2",
-      "cooperative": "162bd6fc-ae0f-482d-b329-92234a425e09"
+      "company": "eaf5d492-19ec-43fa-819a-3315916a19d2"
     },
     "requests": {
       "received": "e9fe296d-60b0-4ef3-8ec4-bf32f04842ba",
       "countered": "dc6dce23-bbd5-4a3b-8ad7-4980cd0ebc6d",
       "waiting-autonomous": "6bccef93-583b-48ba-aa8e-b2fb480aff45",
       "waiting-company": "3c45b558-97ca-4107-95c0-053360a2c3e1",
-      "waiting-cooperative": "6e54211c-22af-4a6c-a231-8b537f8640e1",
       "ready": "f842078a-74b4-4941-bf1d-532050cf84b2",
       "cancelled": "b7ed8294-efc8-4ef6-b55c-7d83c4cd74fd",
       "finished": "e9a8d4da-1dbb-4c33-b9db-5eeae4e58e96",
@@ -51,7 +45,6 @@
     "freights": {
       "waiting-autonomous": "e7a8267d-8df8-47eb-b177-3a7df3e38290",
       "waiting-company": "5db20bb1-7516-4988-a4ed-5cd890f268cc",
-      "waiting-cooperative": "27fcff2c-1656-42e3-8d41-664d38b3d4e0",
       "ready": "383b20a0-f0e1-4fe6-9c7d-120022d0c5cc",
       "cancelled": "c5b079d5-f158-4808-bdc9-98ac5f94836b",
       "finished": "9415906c-89e0-4c17-80d6-9cf0a289a4f7",
@@ -61,50 +54,45 @@
       "delivered-company": "44778e33-2858-4508-949c-e20b816c1854"
     },
     "links": {
-      "company": "3bb304ce-536c-4e79-a788-bf8a91511faf",
-      "cooperative": "3e7ea63b-0549-4987-acca-3be32d540eec"
+      "company": "3bb304ce-536c-4e79-a788-bf8a91511faf"
     },
     "vehicles": {
       "autonomous": "57fab9e7-95b6-48ea-8f7f-a27782e00e0e",
-      "company": "ace696cb-7845-47a8-908a-0cd83d7637d2",
-      "cooperative": "811fdf82-b432-48bf-81c0-4f15f58a6078"
+      "company": "ace696cb-7845-47a8-908a-0cd83d7637d2"
     },
     "tariffs": {
       "autonomous": "4e37ba27-3ed8-4198-a743-e07e49788d48",
-      "company": "3dfecb7e-93bb-44e1-8101-0e6e8759f914",
-      "cooperative": "74fc0ce1-18c9-4d41-aeef-ef50f1967e46"
+      "company": "3dfecb7e-93bb-44e1-8101-0e6e8759f914"
     },
     "authorizations": {
       "autonomous": "c45bc8c7-a73a-4d10-915a-dd00b7f81130",
-      "company": "3e8fa78d-948c-4f72-98e5-1e0a9597e3db",
-      "cooperative": "e2c0155d-2240-471d-81d5-ba2e778fbb87"
+      "company": "3e8fa78d-948c-4f72-98e5-1e0a9597e3db"
     },
     "objects": {
       "autonomous": "5ba5b3bb-979b-4e93-991b-a144eada788f",
       "company": "6b0ef5a8-c4e0-4f48-97eb-c65553d3758a",
-      "linkedDriver": "42d6d3b1-f481-412d-845b-07cd304fa33a",
-      "cooperative": "42d6d3b1-f481-412d-845b-07cd304fa33a"
+      "linkedDriver": "42d6d3b1-f481-412d-845b-07cd304fa33a"
     },
     "pendingAuthorization": "876176cc-f7dd-48ce-959e-5f47d410bbf1"
   },
   "stores": {
     "muv.lostProperty.v1": [
       {
-        "vehicleId": "811fdf82-b432-48bf-81c0-4f15f58a6078",
+        "vehicleId": "ace696cb-7845-47a8-908a-0cd83d7637d2",
         "description": "Bolsa fictícia encontrada",
         "freightId": "f4520491-6cf8-425f-8fe8-68f8d853be37",
         "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==",
         "date": "2030-06-14",
         "notes": "Objeto fictício da demonstração.",
-        "vehicleLabel": "Marca fictícia · Modelo fictício · DDD1234",
+        "vehicleLabel": "Marca fictícia · Modelo fictício · CCC1234",
         "id": "42d6d3b1-f481-412d-845b-07cd304fa33a",
         "at": "2030-06-14T09:10:10.000Z",
         "actorId": "muv-demo-motorista",
         "provider": {
-          "kind": "cooperative",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
+          "kind": "company",
+          "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2"
         },
-        "linkId": "3e7ea63b-0549-4987-acca-3be32d540eec"
+        "linkId": "3bb304ce-536c-4e79-a788-bf8a91511faf"
       },
       {
         "vehicleId": "ace696cb-7845-47a8-908a-0cd83d7637d2",
@@ -159,30 +147,6 @@
         "professionalId": "45aff903-fe06-4dc8-b89a-bad9f1e24c85",
         "authorId": "muv-demo-empresa",
         "authorName": "Empresa Demonstração",
-        "evidence": {
-          "kind": "available",
-          "name": "Motorista Demonstração",
-          "details": {
-            "cnhNumber": "98134567228",
-            "cnhCategory": "B",
-            "cnhExpiresAt": "2099-01-01",
-            "hasEar": true
-          }
-        },
-        "at": "2030-06-14T08:10:10.000Z",
-        "sequence": 1,
-        "result": "approved"
-      },
-      {
-        "id": "29746847-5585-4293-963c-675a79dd4bed",
-        "linkId": "3e7ea63b-0549-4987-acca-3be32d540eec",
-        "organization": {
-          "kind": "cooperative",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-        },
-        "professionalId": "45aff903-fe06-4dc8-b89a-bad9f1e24c85",
-        "authorId": "muv-demo-cooperativa",
-        "authorName": "Cooperativa Demonstração",
         "evidence": {
           "kind": "available",
           "name": "Motorista Demonstração",
@@ -664,143 +628,6 @@
             "autonomousResponsibleId": null,
             "event": {
               "id": "fc4d8b83-c6e4-4391-8bf2-baca4c41552a",
-              "actorId": "muv-demo-cliente",
-              "at": "2030-06-14T08:10:10.000Z",
-              "sequence": 4
-            }
-          }
-        },
-        {
-          "id": "6e54211c-22af-4a6c-a231-8b537f8640e1",
-          "needId": "b0ce3c7a-f34f-433b-b235-9db81df02226",
-          "operationId": "acb7ad92-6ef4-416a-8913-4c121c6d5695",
-          "clientId": "muv-demo-cliente",
-          "recipient": {
-            "kind": "cooperative",
-            "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-          },
-          "modality": "ENCOMENDA",
-          "category": "CARGO_VAN",
-          "need": {
-            "originId": "fortaleza-a",
-            "destinationId": "fortaleza-b",
-            "date": "2030-06-16",
-            "time": "",
-            "notes": "",
-            "modality": "ENCOMENDA",
-            "description": "Caixa fictícia",
-            "packages": 1,
-            "grams": 750000,
-            "liters": 3000,
-            "commonService": true
-          },
-          "operational": {
-            "origin": {
-              "reference": "",
-              "instructions": ""
-            },
-            "destination": {
-              "reference": "",
-              "instructions": ""
-            }
-          },
-          "origin": {
-            "id": "fortaleza-a",
-            "label": "Ponto fictício Fortaleza A",
-            "municipalityCode": "2304400",
-            "municipality": "Fortaleza",
-            "uf": "CE"
-          },
-          "destination": {
-            "id": "fortaleza-b",
-            "label": "Ponto fictício Fortaleza B",
-            "municipalityCode": "2304400",
-            "municipality": "Fortaleza",
-            "uf": "CE"
-          },
-          "clientName": "Cliente Demonstração",
-          "recipientName": "Prestador fictício 1",
-          "estimate": {
-            "tariffId": "74fc0ce1-18c9-4d41-aeef-ef50f1967e46",
-            "tariffRevision": 1,
-            "minimumFareCents": 4000,
-            "ratePerKilometerCents": 250,
-            "currency": "BRL",
-            "originId": "fortaleza-a",
-            "destinationId": "fortaleza-b",
-            "routeId": "r-01",
-            "catalogVersion": "2026-11-v1",
-            "source": "simulated",
-            "meters": 4200,
-            "cents": 4000,
-            "rule": "DEC-049",
-            "evaluatedAt": "2030-06-14T08:10:10.000Z",
-            "civilDate": "2030-06-14"
-          },
-          "status": "contracted",
-          "revision": 3,
-          "response": {
-            "cents": 4000,
-            "reason": "",
-            "id": "363dc205-9f0b-407d-ade6-d6f1fdaeb895",
-            "requestId": "6e54211c-22af-4a6c-a231-8b537f8640e1",
-            "kind": "agreed",
-            "recipient": {
-              "kind": "cooperative",
-              "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-            },
-            "actorId": "muv-demo-cooperativa",
-            "at": "2030-06-14T08:10:10.000Z",
-            "currency": "BRL",
-            "estimateReference": "acb7ad92-6ef4-416a-8913-4c121c6d5695",
-            "operationId": "b7154b8a-26c2-406d-962a-bae743b9b022",
-            "event": {
-              "id": "712d4aa6-3495-4a44-a893-51d7554f2c75",
-              "kind": "agreed",
-              "actorId": "muv-demo-cooperativa",
-              "at": "2030-06-14T08:10:10.000Z",
-              "sequence": 2
-            }
-          },
-          "createdAt": "2030-06-14T08:10:10.000Z",
-          "createdBy": "muv-demo-cliente",
-          "initialEvent": {
-            "id": "317d58eb-d437-4853-a7a3-dce403665576",
-            "kind": "sent",
-            "actorId": "muv-demo-cliente",
-            "at": "2030-06-14T08:10:10.000Z"
-          },
-          "decision": {
-            "kind": "confirmed",
-            "operationId": "b039e022-7165-40ef-aedb-749a1a9616e4",
-            "responseId": "363dc205-9f0b-407d-ade6-d6f1fdaeb895",
-            "cents": 4000,
-            "reason": "",
-            "event": {
-              "id": "04d989ca-3256-4a36-941b-ba9de74e1358",
-              "actorId": "muv-demo-cliente",
-              "at": "2030-06-14T08:10:10.000Z",
-              "sequence": 3
-            }
-          },
-          "freight": {
-            "id": "27fcff2c-1656-42e3-8d41-664d38b3d4e0",
-            "requestId": "6e54211c-22af-4a6c-a231-8b537f8640e1",
-            "needId": "b0ce3c7a-f34f-433b-b235-9db81df02226",
-            "responseId": "363dc205-9f0b-407d-ade6-d6f1fdaeb895",
-            "clientId": "muv-demo-cliente",
-            "recipient": {
-              "kind": "cooperative",
-              "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-            },
-            "modality": "ENCOMENDA",
-            "category": "CARGO_VAN",
-            "cents": 4000,
-            "currency": "BRL",
-            "status": "AGUARDANDO_DESIGNACAO",
-            "autonomousResponsibleId": null,
-            "event": {
-              "id": "3bea1517-daaa-4b52-9fc6-ddda74ddc5a8",
               "actorId": "muv-demo-cliente",
               "at": "2030-06-14T08:10:10.000Z",
               "sequence": 4
@@ -1628,8 +1455,8 @@
           "operationId": "c56efa26-c393-47e3-800e-a1b675995af8",
           "clientId": "muv-demo-cliente",
           "recipient": {
-            "kind": "cooperative",
-            "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
+            "kind": "company",
+            "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2"
           },
           "modality": "ENCOMENDA",
           "category": "CARGO_VAN",
@@ -1671,9 +1498,9 @@
             "uf": "CE"
           },
           "clientName": "Cliente Demonstração",
-          "recipientName": "Prestador fictício 1",
+          "recipientName": "Prestador fictício 0",
           "estimate": {
-            "tariffId": "74fc0ce1-18c9-4d41-aeef-ef50f1967e46",
+            "tariffId": "3dfecb7e-93bb-44e1-8101-0e6e8759f914",
             "tariffRevision": 1,
             "minimumFareCents": 4000,
             "ratePerKilometerCents": 250,
@@ -1698,10 +1525,10 @@
             "requestId": "c428fd44-2aa6-4cbb-a40f-0013861d07c8",
             "kind": "agreed",
             "recipient": {
-              "kind": "cooperative",
-              "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
+              "kind": "company",
+              "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2"
             },
-            "actorId": "muv-demo-cooperativa",
+            "actorId": "muv-demo-empresa",
             "at": "2030-06-14T08:10:10.000Z",
             "currency": "BRL",
             "estimateReference": "c56efa26-c393-47e3-800e-a1b675995af8",
@@ -1709,7 +1536,7 @@
             "event": {
               "id": "9476884f-ffe4-47e2-bcdd-613ce23206e1",
               "kind": "agreed",
-              "actorId": "muv-demo-cooperativa",
+              "actorId": "muv-demo-empresa",
               "at": "2030-06-14T08:10:10.000Z",
               "sequence": 2
             }
@@ -1742,8 +1569,8 @@
             "responseId": "a3e0aff9-8605-42f0-87dc-0beadb975d94",
             "clientId": "muv-demo-cliente",
             "recipient": {
-              "kind": "cooperative",
-              "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
+              "kind": "company",
+              "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2"
             },
             "modality": "ENCOMENDA",
             "category": "CARGO_VAN",
@@ -1765,19 +1592,19 @@
                   "operationId": "bd645f42-e0fe-4fd2-ad48-80844d2004be",
                   "freightId": "f4520491-6cf8-425f-8fe8-68f8d853be37",
                   "professionalId": "45aff903-fe06-4dc8-b89a-bad9f1e24c85",
-                  "vehicleId": "811fdf82-b432-48bf-81c0-4f15f58a6078",
-                  "linkId": "3e7ea63b-0549-4987-acca-3be32d540eec",
+                  "vehicleId": "ace696cb-7845-47a8-908a-0cd83d7637d2",
+                  "linkId": "3bb304ce-536c-4e79-a788-bf8a91511faf",
                   "previousId": null,
                   "recipient": {
-                    "kind": "cooperative",
-                    "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
+                    "kind": "company",
+                    "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2"
                   },
                   "available": true,
                   "reason": "",
                   "date": "2030-06-14",
                   "snapshot": {
                     "driverName": "Motorista Demonstração",
-                    "plate": "DDD1234",
+                    "plate": "CCC1234",
                     "vehicleName": "Marca fictícia Modelo fictício",
                     "color": "Branco",
                     "modality": "ENCOMENDA",
@@ -1786,12 +1613,12 @@
                       "grams": 750000,
                       "liters": 3000
                     },
-                    "verificationId": "29746847-5585-4293-963c-675a79dd4bed"
+                    "verificationId": "426cf679-60e1-4c4a-9e12-3abdcce92330"
                   },
                   "event": {
                     "id": "e52082ea-2ebb-4cfd-9c8f-3d12038b46eb",
                     "kind": "assigned",
-                    "actorId": "muv-demo-cooperativa",
+                    "actorId": "muv-demo-empresa",
                     "at": "2030-06-14T08:10:10.000Z",
                     "sequence": 5
                   }
@@ -1808,7 +1635,7 @@
                   "revision": 2,
                   "sequence": 6,
                   "actorId": "muv-demo-motorista",
-                  "context": "linkedDriver:3e7ea63b-0549-4987-acca-3be32d540eec",
+                  "context": "linkedDriver:3bb304ce-536c-4e79-a788-bf8a91511faf",
                   "at": "2030-06-14T08:10:10.000Z",
                   "assignmentId": "b4217f51-520b-4415-bd2f-aaa723b59578",
                   "interruptionId": null,
@@ -1830,7 +1657,7 @@
                   "revision": 3,
                   "sequence": 7,
                   "actorId": "muv-demo-motorista",
-                  "context": "linkedDriver:3e7ea63b-0549-4987-acca-3be32d540eec",
+                  "context": "linkedDriver:3bb304ce-536c-4e79-a788-bf8a91511faf",
                   "at": "2030-06-14T08:10:10.000Z",
                   "assignmentId": "b4217f51-520b-4415-bd2f-aaa723b59578",
                   "interruptionId": null,
@@ -1853,7 +1680,7 @@
                   "revision": 4,
                   "sequence": 8,
                   "actorId": "muv-demo-motorista",
-                  "context": "linkedDriver:3e7ea63b-0549-4987-acca-3be32d540eec",
+                  "context": "linkedDriver:3bb304ce-536c-4e79-a788-bf8a91511faf",
                   "at": "2030-06-14T08:10:10.000Z",
                   "assignmentId": "b4217f51-520b-4415-bd2f-aaa723b59578",
                   "interruptionId": null,
@@ -1872,7 +1699,7 @@
               "agreements": [
                 {
                   "id": "cb9774fa-2bf0-45dd-a744-a20beb76ce67",
-                  "actorId": "muv-demo-cooperativa",
+                  "actorId": "muv-demo-empresa",
                   "at": "2030-06-14T08:10:10.000Z",
                   "revision": 4,
                   "terms": {
@@ -2756,56 +2583,6 @@
         }
       },
       {
-        "id": "e2c0155d-2240-471d-81d5-ba2e778fbb87",
-        "provider": {
-          "kind": "cooperative",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-        },
-        "modality": "ENCOMENDA",
-        "requester": {
-          "id": "muv-demo-cooperativa",
-          "name": "Cooperativa Demonstração"
-        },
-        "requestedAt": "2030-06-14T08:10:10.000Z",
-        "sequence": 1,
-        "submission": {
-          "name": "Prestador fictício 1",
-          "fields": {
-            "Razão social": "Prestador fictício 1",
-            "Nome fantasia": "",
-            "CNPJ": "11222333000262",
-            "Telefone comercial": "8532220000",
-            "E-mail comercial": "org1@test.muv.invalid",
-            "CEP": "60000000",
-            "Logradouro": "Rua Fictícia",
-            "Número": "1",
-            "Complemento": "",
-            "Bairro": "Centro",
-            "Município cadastral": "Fortaleza",
-            "UF cadastral": "CE",
-            "Responsável": "Cooperativa Demonstração"
-          },
-          "intended": true,
-          "regions": [
-            {
-              "code": "2304400",
-              "name": "Fortaleza",
-              "uf": "CE"
-            }
-          ],
-          "catalogEdition": "DTB 2025"
-        },
-        "decision": {
-          "administrator": {
-            "id": "muv-demo-admin",
-            "name": "Administração Demonstração"
-          },
-          "decidedAt": "2030-06-14T08:10:10.000Z",
-          "status": "APPROVED",
-          "reviewedSubmission": null
-        }
-      },
-      {
         "id": "876176cc-f7dd-48ce-959e-5f47d410bbf1",
         "provider": {
           "kind": "company",
@@ -2926,24 +2703,6 @@
           "linkId": "3bb304ce-536c-4e79-a788-bf8a91511faf"
         },
         {
-          "id": "bdb6593e-ecdd-4ddc-a4ea-60d09ee54362",
-          "organization": {
-            "kind": "cooperative",
-            "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-          },
-          "organizationName": "Prestador fictício 1",
-          "recipientId": "muv-demo-motorista",
-          "email": "motorista@demo.muv.invalid",
-          "senderId": "muv-demo-cooperativa",
-          "status": "accepted",
-          "createdAt": "2030-06-14T08:10:10.000Z",
-          "decision": {
-            "userId": "muv-demo-motorista",
-            "at": "2030-06-14T08:10:10.000Z"
-          },
-          "linkId": "3e7ea63b-0549-4987-acca-3be32d540eec"
-        },
-        {
           "id": "14c19543-0fd1-435d-b962-36546622d76a",
           "organization": {
             "kind": "company",
@@ -2971,18 +2730,6 @@
           },
           "professionalId": "45aff903-fe06-4dc8-b89a-bad9f1e24c85",
           "invitationId": "44e6555f-7584-4e2f-a4da-d0bd0e4a0324",
-          "acceptedBy": "muv-demo-motorista",
-          "acceptedAt": "2030-06-14T08:10:10.000Z",
-          "status": "active"
-        },
-        {
-          "id": "3e7ea63b-0549-4987-acca-3be32d540eec",
-          "organization": {
-            "kind": "cooperative",
-            "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-          },
-          "professionalId": "45aff903-fe06-4dc8-b89a-bad9f1e24c85",
-          "invitationId": "bdb6593e-ecdd-4ddc-a4ea-60d09ee54362",
           "acceptedBy": "muv-demo-motorista",
           "acceptedAt": "2030-06-14T08:10:10.000Z",
           "status": "active"
@@ -3100,39 +2847,6 @@
             }
           }
         ]
-      },
-      {
-        "id": "74fc0ce1-18c9-4d41-aeef-ef50f1967e46",
-        "provider": {
-          "kind": "cooperative",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-        },
-        "modality": "ENCOMENDA",
-        "vehicleType": "CARGO_VAN",
-        "currency": "BRL",
-        "minimumFareCents": 4000,
-        "ratePerKilometerCents": 250,
-        "status": "active",
-        "revision": 1,
-        "created": {
-          "at": "2030-06-14T08:10:10.000Z",
-          "userId": "muv-demo-cooperativa"
-        },
-        "updated": {
-          "at": "2030-06-14T08:10:10.000Z",
-          "userId": "muv-demo-cooperativa"
-        },
-        "history": [
-          {
-            "at": "2030-06-14T08:10:10.000Z",
-            "userId": "muv-demo-cooperativa",
-            "kind": "created",
-            "amounts": {
-              "minimumFareCents": 4000,
-              "ratePerKilometerCents": 250
-            }
-          }
-        ]
       }
     ],
     "muv.serviceRegions.v1": [
@@ -3158,15 +2872,6 @@
         "provider": {
           "kind": "company",
           "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2"
-        },
-        "modality": "ENCOMENDA",
-        "municipalityCode": "2304400",
-        "createdAt": "2030-06-14T08:10:10.000Z"
-      },
-      {
-        "provider": {
-          "kind": "cooperative",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
         },
         "modality": "ENCOMENDA",
         "municipalityCode": "2304400",
@@ -3208,29 +2913,6 @@
           "updatedAt": "2030-06-14T08:10:10.000Z"
         },
         {
-          "legalName": "Prestador fictício 1",
-          "tradeName": "",
-          "phone": "8532220000",
-          "email": "org1@test.muv.invalid",
-          "address": {
-            "cep": "60000000",
-            "street": "Rua Fictícia",
-            "number": "1",
-            "complement": "",
-            "neighborhood": "Centro",
-            "city": "Fortaleza",
-            "state": "CE"
-          },
-          "intendedModalities": [
-            "ENCOMENDA"
-          ],
-          "kind": "cooperative",
-          "cnpj": "11222333000262",
-          "id": "162bd6fc-ae0f-482d-b329-92234a425e09",
-          "createdAt": "2030-06-14T08:10:10.000Z",
-          "updatedAt": "2030-06-14T08:10:10.000Z"
-        },
-        {
           "legalName": "Empresa Fictícia em Análise",
           "tradeName": "",
           "phone": "8532220000",
@@ -3259,14 +2941,6 @@
           "id": "23f03488-79c6-4caa-aebb-6c6955f0000a",
           "organizationId": "eaf5d492-19ec-43fa-819a-3315916a19d2",
           "userId": "muv-demo-empresa",
-          "role": "responsible",
-          "declaredAt": "2030-06-14T08:10:10.000Z",
-          "createdAt": "2030-06-14T08:10:10.000Z"
-        },
-        {
-          "id": "f1acc9ad-2d35-46d6-bdd2-4518ba519152",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09",
-          "userId": "muv-demo-cooperativa",
           "role": "responsible",
           "declaredAt": "2030-06-14T08:10:10.000Z",
           "createdAt": "2030-06-14T08:10:10.000Z"
@@ -3396,46 +3070,6 @@
         "updated": {
           "at": "2030-06-14T08:10:10.000Z",
           "userId": "muv-demo-empresa"
-        },
-        "revision": 1,
-        "history": []
-      },
-      {
-        "plate": "DDD1234",
-        "type": "CARGO_VAN",
-        "brand": "Marca fictícia",
-        "model": "Modelo fictício",
-        "year": 2024,
-        "color": "Branco",
-        "description": null,
-        "modalities": [
-          "ENCOMENDA"
-        ],
-        "passengers": null,
-        "cargo": {
-          "grams": 750000,
-          "liters": 3000,
-          "millimeters": null
-        },
-        "technical": {
-          "grossWeightGrams": 3500000,
-          "totalSeats": 3,
-          "purpose": "CARGO",
-          "configuration": "SIMPLE"
-        },
-        "id": "811fdf82-b432-48bf-81c0-4f15f58a6078",
-        "provider": {
-          "kind": "cooperative",
-          "organizationId": "162bd6fc-ae0f-482d-b329-92234a425e09"
-        },
-        "status": "active",
-        "created": {
-          "at": "2030-06-14T08:10:10.000Z",
-          "userId": "muv-demo-cooperativa"
-        },
-        "updated": {
-          "at": "2030-06-14T08:10:10.000Z",
-          "userId": "muv-demo-cooperativa"
         },
         "revision": 1,
         "history": []

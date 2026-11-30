@@ -432,3 +432,12 @@ A revisão da consolidação não identificou defeito crítico comprovado no
 diff inspecionado. Backend, GPS e pagamentos seguem fora deste incremento.
 A publicação da branch é manual e o merge na `main` depende de autorização
 específica. A Etapa 25 está suspensa.
+
+## Revisão formal após DEC-061
+
+Revisar com o responsável as menções a cooperativa, o conjunto de perfis
+e o fluxo do cadastro no PDF, nos requisitos, nas histórias de usuário,
+nos diagramas e no Figma. As referências originais continuam preservadas.
+Definir separadamente qualquer destinação definitiva, consulta histórica
+ou migração dos registros retirados. A adequação atual mantém os dados
+locais na origem e os exclui das operações vigentes.

@@ -10,6 +10,7 @@ export interface UserRepository {
   create(user: User): Promise<CreateResult>
   updateCredential(id: string, credential: User['credential'], updatedAt: string): Promise<boolean>
   updatePersonalDetails(id: string, details: PersonalDetails, isCurrentSession: () => boolean): Promise<User | null>
+  acknowledgeInitialGuidance(id: string): Promise<void>
   findById(id: string): User | undefined
   findByCpf(cpf: string): User | undefined
   findByEmail(email: string): User | undefined
@@ -32,7 +33,8 @@ function isStoredUser(value: unknown): value is User {
     && typeof value.cpf === 'string' && isValidCpf(value.cpf)
     && typeof value.phone === 'string' && isValidPhone(value.phone)
     && typeof value.email === 'string' && isValidEmail(value.email) && value.email === normalizeEmail(value.email)
-    && isInitialPurpose(value.initialPurpose)
+    && (isInitialPurpose(value.initialPurpose) || value.initialPurpose === 'offerFreight')
+    && (value.initialGuidancePending === undefined || typeof value.initialGuidancePending === 'boolean')
     && isDate(value.termsAndPrivacyAcceptedAt) && isDate(value.createdAt) && isDate(value.updatedAt)
     && credential.algorithm === 'PBKDF2' && credential.hash === 'SHA-256'
     && typeof credential.iterations === 'number' && Number.isSafeInteger(credential.iterations) && credential.iterations > 0
@@ -95,6 +97,17 @@ export const userRepository: UserRepository = {
       users[index] = updated
       localStorage.setItem(userStorageKey, JSON.stringify(users))
       return updated
+    }
+
+    return navigator.locks ? navigator.locks.request(userStorageKey, save) : save()
+  },
+  async acknowledgeInitialGuidance(id) {
+    function save() {
+      const users = readUsers()
+      const index = users.findIndex((user) => user.id === id)
+      if (index < 0 || users[index].initialGuidancePending === false) return
+      users[index] = { ...users[index], initialGuidancePending: false }
+      localStorage.setItem(userStorageKey, JSON.stringify(users))
     }
 
     return navigator.locks ? navigator.locks.request(userStorageKey, save) : save()

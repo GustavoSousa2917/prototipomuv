@@ -1,3 +1,4 @@
+import { splitRetiredStore, writeWithRetired } from './retiredRecords'
 import { emitActivityChange } from './emitActivityChange'
 import { authorizationPair, compareAttempts, isAuthorizationAttempt } from '../domain/providerAuthorization'
 import type { AuthorizationAttempt, AuthorizationDecision } from '../domain/providerAuthorization'
@@ -25,12 +26,11 @@ function validate(rows: unknown): AuthorizationAttempt[] {
 }
 
 function read() {
-  const raw = localStorage.getItem(providerAuthorizationStorageKey)
-  return raw === null ? [] : validate(JSON.parse(raw)).sort(compareAttempts)
+  return validate(splitRetiredStore(providerAuthorizationStorageKey, 'provider').active).sort(compareAttempts)
 }
 
 function write(rows: AuthorizationAttempt[]) {
-  localStorage.setItem(providerAuthorizationStorageKey, JSON.stringify(validate(rows)))
+  writeWithRetired(providerAuthorizationStorageKey, 'provider', validate(rows))
   emitActivityChange()
 }
 

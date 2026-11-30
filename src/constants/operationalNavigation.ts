@@ -21,7 +21,6 @@ import type { EnvironmentCapability } from '../domain/accountAccess'
 export type OperationalProfile =
   | 'autonomous'
   | 'company'
-  | 'cooperative'
   | 'driver'
   | 'admin'
 
@@ -144,28 +143,21 @@ export const operationalProfiles: readonly OperationalProfileConfig[] = [
   {
     profile: 'autonomous',
     basePath: '/prestador/autonomo',
-    areaLabel: 'Área do prestador',
+    areaLabel: 'Prestador autônomo',
     capability: 'accessAutonomous',
     pages: providerPages,
   },
   {
     profile: 'company',
     basePath: '/prestador/empresa',
-    areaLabel: 'Área da empresa',
+    areaLabel: 'Empresa',
     capability: 'accessCompany',
-    pages: organizationPages,
-  },
-  {
-    profile: 'cooperative',
-    basePath: '/prestador/cooperativa',
-    areaLabel: 'Área da cooperativa',
-    capability: 'accessCooperative',
     pages: organizationPages,
   },
   {
     profile: 'driver',
     basePath: '/motorista',
-    areaLabel: 'Área do motorista',
+    areaLabel: 'Motorista vinculado',
     capability: 'accessLinkedDriver',
     pages: [
       {
@@ -200,7 +192,7 @@ export const operationalProfiles: readonly OperationalProfileConfig[] = [
   {
     profile: 'admin',
     basePath: '/admin',
-    areaLabel: 'Área administrativa',
+    areaLabel: 'Administrador',
     capability: 'accessAdmin',
     pages: [
       {

@@ -8,7 +8,7 @@ function entry(module: string, title: string, path: string, description: string,
 
 export const showcaseRoleLabels: Record<ShowcaseRole, string> = {
   client: 'Cliente', autonomous: 'Prestador autônomo', company: 'Empresa',
-  cooperative: 'Cooperativa', linkedDriver: 'Motorista vinculado', admin: 'Administração',
+  linkedDriver: 'Motorista vinculado', admin: 'Administrador',
 }
 
 const account = 'Conta e perfis'
@@ -18,10 +18,10 @@ const aftercare = 'Pós-serviço'
 const activity = 'Notificações e histórico'
 const client = 'Cliente'
 const driver = 'Motorista vinculado'
-const admin = 'Administração'
+const admin = 'Administrador'
 const autonomousBase = '/prestador/autonomo'
-const cooperativeBase = '/prestador/cooperativa'
-const providers = ['autonomous', 'company', 'cooperative'] as const
+const companyBase = '/prestador/empresa'
+const providers = ['autonomous', 'company'] as const
 
 export const showcaseCatalog = [
   entry('Institucional', 'Página inicial', '/', 'Apresentação e navegação pública.', undefined, 'T01'),
@@ -29,8 +29,9 @@ export const showcaseCatalog = [
   entry('Institucional', 'Política de privacidade', '/privacidade', 'Dados fictícios e persistência local.'),
   entry('Institucional', 'Página não encontrada', '/pagina-inexistente', 'Tratamento para endereços inexistentes.', undefined, 'A24'),
   entry('Autenticação', 'Login', '/login', 'Entrada por e-mail e senha.', undefined, 'T02'),
-  entry('Autenticação', 'Cadastro', '/cadastro', 'Dados pessoais fictícios e finalidade da conta.', undefined, 'T03'),
-  entry('Autenticação', 'Finalidade do cadastro', '/cadastro', 'Segunda etapa do formulário com dados iniciais preenchidos.', undefined, 'T03', 'purpose'),
+  entry('Autenticação', 'Cadastro', '/cadastro', 'Dados pessoais fictícios e perfil inicial.', undefined, 'T03'),
+  entry('Autenticação', 'Perfil inicial do cadastro', '/cadastro', 'Segunda etapa do formulário com dados iniciais preenchidos.', undefined, 'T03', 'purpose'),
+  entry('Autenticação', 'Cadastro realizado', '/cadastro', 'Confirmação e acesso ao login.', undefined, 'T03', 'registered'),
   entry('Autenticação', 'Recuperação', '/recuperar-senha', 'Solicitação de link simulado.', undefined, 'T04'),
   entry('Autenticação', 'Redefinição', '/redefinir-senha', 'Formulário com link temporário gerado dentro da prévia.', undefined, 'T05', 'reset'),
   entry('Autenticação', 'Link de redefinição inválido', '/redefinir-senha', 'Estado sem token válido.', undefined, 'T05'),
@@ -38,10 +39,9 @@ export const showcaseCatalog = [
   entry(account, 'Perfil profissional', '/conta/motorista', 'Cadastro e edição de habilitação.', 'linkedDriver', 'T29'),
   entry(account, 'Convites', '/conta/motorista/convites', 'Consulta de convites por conta.', 'linkedDriver', 'T28'),
   entry(account, 'Vínculos próprios', '/conta/motorista/vinculos', 'Vínculos com prestadores.', 'linkedDriver', 'T28, A21'),
-  entry(account, 'Escolha de perfil de prestador', '/prestador', 'Entrada para os cadastros profissionais e organizacionais.', 'client', 'A20'),
+  entry(account, 'Área do prestador', '/prestador', 'Entrada para os cadastros profissionais e organizacionais.', 'client', 'A20'),
   entry(account, 'Cadastro de autônomo', autonomousBase + '/cadastro', 'Adesão a partir de uma conta cliente.', 'client', 'A20'),
   entry(account, 'Cadastro de empresa', '/prestador/empresa/cadastro', 'Dados da nova empresa.', 'client', 'A20'),
-  entry(account, 'Cadastro de cooperativa', cooperativeBase + '/cadastro', 'Dados da nova cooperativa.', 'client', 'A20'),
   entry(client, 'Painel do cliente', '/cliente', 'Indicadores e atalhos do cliente.', 'client'),
   entry(client, 'Caracterizar necessidade', '/cliente/solicitar-frete', 'Formulário de Pessoas ou Encomendas.', 'client', 'T07, A03'),
   ...([
@@ -94,9 +94,8 @@ export const showcaseCatalog = [
         'Contrato disponível para designar recursos.', role, 'T30'),
     ]
   }),
-  ...(['company', 'cooperative'] as const).map((role) => entry(showcaseRoleLabels[role], 'Detalhe do motorista',
-    (role === 'company' ? '/prestador/empresa' : cooperativeBase) + '/motoristas/' + sample.links[role],
-    'Verificação e consulta do vínculo.', role, 'A21')),
+  entry(showcaseRoleLabels.company, 'Detalhe do motorista', companyBase + '/motoristas/' + sample.links.company,
+    'Verificação e consulta do vínculo.', 'company', 'A21'),
   ...([
     ['waiting-autonomous', 'Frete aguardando designação', 'A10, T30'],
     ['ready', 'Frete pronto para início', 'A14'],
@@ -109,9 +108,9 @@ export const showcaseCatalog = [
     entry(operations, title, '/cliente/fretes/' + sample.freights[state], 'Acompanhamento e linha do tempo do cliente.', 'client', reference)),
   entry(operations, 'Início e substituição', autonomousBase + '/fretes/' + sample.freights.ready, 'Consulta do executor antes do início.', 'autonomous', 'A14, T31'),
   entry(operations, 'Ocorrência, interrupção e conclusão', autonomousBase + '/fretes/' + sample.freights.active, 'Ações durante a execução de Pessoas.', 'autonomous', 'T32, T35'),
-  entry(operations, 'Substituição em interrupção', cooperativeBase + '/fretes/' + sample.freights.interrupted, 'Gestão de recursos e contingência.', 'cooperative', 'T31, T34'),
+  entry(operations, 'Substituição em interrupção', companyBase + '/fretes/' + sample.freights.interrupted, 'Gestão de recursos e contingência.', 'company', 'T31, T34'),
   entry(driver, 'Frete atribuído · Encomendas', '/motorista/fretes/' + sample.freights.interrupted, 'Consulta do executor, retomada e entrega.', 'linkedDriver', 'A13, T33, T36'),
-  entry(aftercare, 'Alteração de acordo', cooperativeBase + '/fretes/' + sample.freights.interrupted, 'Condições vigentes e acordo do contrato.', 'cooperative', 'A15, A16', 'agreement'),
+  entry(aftercare, 'Alteração de acordo', companyBase + '/fretes/' + sample.freights.interrupted, 'Condições vigentes e acordo do contrato.', 'company', 'A15, A16', 'agreement'),
   entry(aftercare, 'Avaliação e contestação do cliente', '/cliente/fretes/' + sample.freights.finished, 'Consulta da nota e da contestação registrada.', 'client', 'A17, A27', 'aftercare'),
   entry(aftercare, 'Entrega de encomendas concluída', '/cliente/fretes/' + sample.freights['delivered-company'], 'Consulta do recebedor fictício e do momento declarado da entrega.', 'client', 'T36'),
   entry(aftercare, 'Registrar avaliação', '/cliente/fretes/' + sample.freights['delivered-company'], 'Formulário de avaliação após uma entrega concluída.', 'client', 'A27', 'rating-form'),
@@ -120,8 +119,6 @@ export const showcaseCatalog = [
   entry(aftercare, 'Detalhe de objeto encontrado', autonomousBase + '/achados-e-perdidos/' + sample.objects.autonomous, 'Registro, foto e devolução.', 'autonomous', 'T37, A22'),
   entry(aftercare, 'Objeto devolvido pela empresa', '/prestador/empresa/achados-e-perdidos/' + sample.objects.company,
     'Consulta da guarda e da devolução do objeto fictício.', 'company', 'A22'),
-  entry(aftercare, 'Objeto em guarda na cooperativa', cooperativeBase + '/achados-e-perdidos/' + sample.objects.cooperative,
-    'Objeto registrado pelo motorista e encaminhado à gestão.', 'cooperative', 'T37'),
   entry(aftercare, 'Objeto registrado no vínculo', '/motorista/achados-e-perdidos/' + sample.objects.linkedDriver,
     'Consulta do registro de objeto na atuação do motorista.', 'linkedDriver', 'T37, T38'),
   ...providers.map((role) => entry(admin, 'Análise de autorização · ' + showcaseRoleLabels[role],

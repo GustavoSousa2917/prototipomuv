@@ -4,6 +4,7 @@ import { sessionRepository } from '../repositories/sessionRepository'
 import { userRepository } from '../repositories/userRepository'
 import { clearActiveContext, initialAccountDestination, resolveAccountAccess, selectAccountContext } from './accountAccess'
 import type { AccountAccess, ContextSelectionResult } from './accountAccess'
+import { autonomousRegistrationRoute, driverProfessionalRoute, organizationRegistrationRoutes } from '../constants/environmentRoutes'
 import { withAuthMutation } from './authMutation'
 import { verifyCredential } from './passwordCredential'
 
@@ -12,11 +13,24 @@ export type Authentication = { user: AuthenticatedUser; access: AccountAccess }
 type LoginFields = { email: string; password: string }
 type LoginErrors = Partial<Record<keyof LoginFields, string>>
 export type LoginResult =
-  | ({ kind: 'authenticated'; destination: string } & Authentication)
+  | ({ kind: 'authenticated'; destination: string; initialGuidance: boolean } & Authentication)
   | { kind: 'invalidFields'; errors: LoginErrors }
   | { kind: 'invalidCredentials' }
   | { kind: 'storageError' }
   | { kind: 'cryptoError' }
+
+function initialGuidanceDestination(user: User, access: AccountAccess) {
+  if (!access.capabilities.includes('accessClient') || user.initialGuidancePending === false) return null
+
+  switch (user.initialPurpose) {
+    case 'offerFreight':
+      return access.contexts.some(({ kind }) => kind === 'autonomous' || kind === 'company') ? null : '/prestador'
+    case 'requestFreight': return user.initialGuidancePending ? '/cliente' : null
+    case 'autonomous': return autonomousRegistrationRoute
+    case 'company': return organizationRegistrationRoutes.company
+    case 'linkedDriver': return user.initialGuidancePending ? driverProfessionalRoute : null
+  }
+}
 
 function toAuthenticatedUser({ id, fullName }: User): AuthenticatedUser {
   return { id, fullName }
@@ -53,11 +67,20 @@ export async function loginUser(input: LoginFields): Promise<LoginResult> {
       }
       sessionRepository.save(currentUser.id)
       const access = resolveAccountAccess(currentUser.id, true)
+      const guidance = initialGuidanceDestination(currentUser, access)
+      if (guidance) {
+        try {
+          await userRepository.acknowledgeInitialGuidance(currentUser.id)
+        } catch {
+          // A orientação pode reaparecer se o armazenamento falhar. A sessão continua disponível.
+        }
+      }
       return {
         kind: 'authenticated',
         user: toAuthenticatedUser(currentUser),
         access,
-        destination: initialAccountDestination(access),
+        destination: guidance ?? initialAccountDestination(access),
+        initialGuidance: guidance !== null,
       }
     })
   } catch {

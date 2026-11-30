@@ -1,3 +1,4 @@
+import { retiredKind, splitRetired, storedField } from './retiredRecords'
 import { emitActivityChange } from './emitActivityChange'
 import { currentTerms } from '../domain/freightAftercare'
 import type { FreightAftercare } from '../domain/freightAftercare'
@@ -26,10 +27,28 @@ export function requestIdentities(row: FreightRequest) {
       row.freight?.aftercare?.review].flatMap((item) => item ? [item.id] : [])]
 }
 
-function validChains(rows: FreightRequest[]) {
+type AttemptLink = Pick<FreightRequest, 'id' | 'clientId' | 'needId' | 'status' | 'previousAttemptId'> & { provider: string }
+
+function isRetiredRequest(row: unknown) {
+  return retiredKind(storedField(row, 'recipient'))
+}
+
+function retiredAttempt(row: unknown): AttemptLink | null {
+  const id = storedField(row, 'id')
+  const clientId = storedField(row, 'clientId')
+  const needId = storedField(row, 'needId')
+  const previousAttemptId = storedField(row, 'previousAttemptId')
+  const organizationId = storedField(storedField(row, 'recipient'), 'organizationId')
+  if (typeof id !== 'string' || typeof clientId !== 'string' || typeof needId !== 'string'
+    || typeof organizationId !== 'string' || (previousAttemptId !== undefined && typeof previousAttemptId !== 'string')) return null
+  return { id, clientId, needId, previousAttemptId, provider: JSON.stringify(['retired', organizationId]),
+    status: storedField(row, 'status') as FreightRequest['status'] }
+}
+
+function validChains(rows: AttemptLink[]) {
   const byId = new Map(rows.map((row) => [row.id, row]))
   const roots = new Map<string, string>()
-  const successors = new Map<string, FreightRequest>()
+  const successors = new Map<string, AttemptLink>()
   for (const row of rows) {
     const rootKey = row.needId
     if (!row.previousAttemptId) {
@@ -40,7 +59,7 @@ function validChains(rows: FreightRequest[]) {
     const previous = byId.get(row.previousAttemptId)
     if (!previous || previous.clientId !== row.clientId || previous.needId !== row.needId
       || !retryableStatuses.has(previous.status) || successors.has(previous.id)
-      || (previous.status !== 'closedByClient' && providerKey(previous.recipient) === providerKey(row.recipient))) return false
+      || (previous.status !== 'closedByClient' && previous.provider === row.provider)) return false
     successors.set(previous.id, row)
   }
   const visited = new Set<string>()
@@ -52,7 +71,7 @@ function validChains(rows: FreightRequest[]) {
       current = successors.get(current.id)
     }
   }
-  return visited.size === rows.length
+  return byId.size === rows.length && visited.size === rows.length
 }
 
 function uniqueCurrentAssignments(rows: FreightRequest[]) {
@@ -97,11 +116,17 @@ export function hasActiveFreightConflict(rows: readonly FreightRequest[], freigh
   })
 }
 
-function validate(rows: unknown): FreightRequest[] {
+function validate(rows: unknown, retired: unknown[] = []): FreightRequest[] {
   if (!Array.isArray(rows) || !rows.every(isCommercialFreightRequest)
     || !unique([...new Set(rows.map((row) => row.needId)), ...rows.flatMap(requestIdentities)])
-    || !validChains(rows) || !uniqueCurrentAssignments(rows)) {
+    || !uniqueCurrentAssignments(rows)) {
     throw new InvalidFreightRequests('Solicitações inconsistentes.')
+  }
+  const attempts = rows.map((row) => ({ ...row, provider: providerKey(row.recipient) }))
+  const historical = retired.map(retiredAttempt).filter((row) => row !== null)
+  const activeNeeds = new Set(rows.map(({ needId }) => needId))
+  if (!validChains([...attempts, ...historical.filter(({ needId }) => activeNeeds.has(needId))])) {
+    throw new InvalidFreightRequests('Encadeamento de solicitações inconsistente.')
   }
   return rows
 }
@@ -116,10 +141,12 @@ function parse(raw: string): unknown {
 
 function readLegacy(raw: string | null) {
   const data = raw === null ? [] : parse(raw)
-  if (!Array.isArray(data) || !data.every(isFreightRequest)) {
+  if (!Array.isArray(data)) throw new InvalidFreightRequests('Solicitações legadas inconsistentes.')
+  const { active } = splitRetired(data, isRetiredRequest)
+  if (!active.every(isFreightRequest)) {
     throw new InvalidFreightRequests('Solicitações legadas inconsistentes.')
   }
-  return validate(data.map(upgradeFreightRequest))
+  return validate(active.map(upgradeFreightRequest))
 }
 
 function readCollection() {
@@ -127,18 +154,20 @@ function readCollection() {
   const rawLegacy = localStorage.getItem(legacyFreightRequestStorageKey)
   if (current === null) {
     const rows = readLegacy(rawLegacy)
-    return { rows, legacyIds: rawLegacy === null ? null : rows.map(({ id }) => id) }
+    return { rows, retired: [], legacyIds: rawLegacy === null ? null : rows.map(({ id }) => id) }
   }
   const data = parse(current)
   if (!data || typeof data !== 'object' || !('rows' in data) || !('legacyIds' in data)
-    || Object.keys(data).length !== 2) throw new InvalidFreightRequests('Coleção comercial inválida.')
-  const rows = validate(data.rows)
+    || !Array.isArray(data.rows) || Object.keys(data).length !== 2) throw new InvalidFreightRequests('Coleção comercial inválida.')
+  const { active, retired } = splitRetired(data.rows, isRetiredRequest)
+  const rows = validate(active, retired)
   const ids = data.legacyIds
   const snapshots = new Map(rows.map((row) => [row.id, legacySnapshot(row)]))
-  if (ids !== null && (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string' && snapshots.has(id)) || !unique(ids))) {
+  const retiredIds = new Set(retired.map((row) => storedField(row, 'id')))
+  if (ids !== null && (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string' && (snapshots.has(id) || retiredIds.has(id))) || !unique(ids))) {
     throw new InvalidFreightRequests('Referências do legado inválidas.')
   }
-  const expected = ids === null ? null : requestContent(ids.map((id: string) => snapshots.get(id)))
+  const expected = ids === null ? null : requestContent(ids.filter((id: string) => snapshots.has(id)).map((id: string) => snapshots.get(id)))
   let legacy
   try {
     legacy = rawLegacy === null ? null : requestContent(readLegacy(rawLegacy).map(legacySnapshot))
@@ -146,12 +175,30 @@ function readCollection() {
     throw new DivergentFreightRequests('A fonte legada foi alterada após a transição.')
   }
   if (legacy !== expected) throw new DivergentFreightRequests('A fonte legada foi alterada após a transição.')
-  return { rows, legacyIds: ids as string[] | null }
+  return { rows, retired, legacyIds: ids as string[] | null }
+}
+
+function saveCollection(current: ReturnType<typeof readCollection>, next: FreightRequest[]) {
+  const rows = validate(next, current.retired)
+  localStorage.setItem(freightRequestStorageKey, JSON.stringify({
+    legacyIds: current.legacyIds,
+    rows: [...rows, ...current.retired],
+  }))
+  emitActivityChange()
 }
 
 export const freightRequestRepository = {
   read() {
     return readCollection().rows
+  },
+  readAttempts() {
+    const { rows, retired } = readCollection()
+    const archived = retired.map(retiredAttempt).filter((row) => row !== null)
+    return {
+      rows,
+      retiredPredecessors: new Set(archived.flatMap(({ previousAttemptId }) => previousAttemptId ? [previousAttemptId] : [])),
+      retiredNeeds: new Set(archived.map(({ needId }) => needId)),
+    }
   },
   // O único campo mutável aqui é o ramo operacional do frete.
   publishAssignment(previous: readonly FreightRequest[], freightId: string, assignment: FreightAssignment) {
@@ -168,9 +215,7 @@ export const freightRequestRepository = {
       ...row.freight, status: row.freight.status === 'INTERROMPIDO' ? 'INTERROMPIDO' : 'PRONTO_INICIO',
       operational: { ...history, revision: (history?.revision ?? 0) + 1, assignments: [...(history?.assignments ?? []), assignment] },
     } }
-    const rows = validate(current.rows.map((item) => item.id === row.id ? next : item))
-    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
-    emitActivityChange()
+    saveCollection(current, current.rows.map((item) => item.id === row.id ? next : item))
   },
   publishExecution(previous: readonly FreightRequest[], event: FreightExecutionEvent) {
     const current = readCollection()
@@ -182,9 +227,7 @@ export const freightRequestRepository = {
     const next = { ...original, freight: { ...original.freight, status: event.to, operational: {
       revision: event.revision, assignments: history?.assignments ?? [], events: [...(history?.events ?? []), event],
     } } }
-    const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
-    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
-    emitActivityChange()
+    saveCollection(current, current.rows.map((row) => row.id === original.id ? next : row))
   },
   publishAftercare(previous: readonly FreightRequest[], freightId: string, aftercare: FreightAftercare) {
     const current = readCollection()
@@ -194,9 +237,7 @@ export const freightRequestRepository = {
       throw new InvalidFreightRequests('O frete mudou durante a operação.')
     }
     const next = { ...original, freight: { ...original.freight, aftercare } }
-    const rows = validate(current.rows.map((row) => row.id === original.id ? next : row))
-    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
-    emitActivityChange()
+    saveCollection(current, current.rows.map((row) => row.id === original.id ? next : row))
   },
   // Publicação dentro do lock compartilhado; uma única escrita para cada mutação.
   publish(previous: readonly FreightRequest[], request: FreightRequest) {
@@ -214,8 +255,6 @@ export const freightRequestRepository = {
       || requestContent(legacySnapshot(request)) !== requestContent(legacySnapshot(original)))) {
       throw new InvalidFreightRequests('A transição modificaria o histórico da solicitação.')
     }
-    const rows = validate(original ? previous.map((row) => row.id === request.id ? request : row) : [...previous, request])
-    localStorage.setItem(freightRequestStorageKey, JSON.stringify({ legacyIds: current.legacyIds, rows }))
-    emitActivityChange()
+    saveCollection(current, original ? previous.map((row) => row.id === request.id ? request : row) : [...previous, request])
   },
 }

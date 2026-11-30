@@ -1,7 +1,7 @@
 import { IdCard, Link2, Mail } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import AccountIdentityCard from '../../components/common/AccountIdentityCard'
 import CardHeading from '../../components/common/CardHeading'
 import Badge from '../../components/ui/Badge'
@@ -28,12 +28,17 @@ const errorsByKind = {
 
 function DriverProfessionalContent({ userId }: { userId: string }) {
   const { refreshSession } = useAuth()
+  const { state } = useLocation()
   const result = readOwnDriverProfessional(userId)
   const ready = result.kind === 'ready'
   const professional = ready ? result.professional : undefined
   const needsTransition = ready && result.needsTransition
   const refreshAfterTransition = useEffectEvent(() => refreshSession())
-  const [editor, setEditor] = useState<{ draft: DriverProfessionalInput; revision: string | null }>()
+  const [editor, setEditor] = useState<{ draft: DriverProfessionalInput; revision: string | null } | undefined>(
+    () => state?.initialGuidance === true && ready && !professional && !needsTransition
+      ? { draft: emptyDriverProfessional, revision: result.revision }
+      : undefined,
+  )
   const [errors, setErrors] = useState<DriverProfessionalErrors>({})
   const [feedback, setFeedback] = useState<{ message: string; success: boolean }>()
   const [busy, setBusy] = useState(false)
@@ -108,7 +113,7 @@ function DriverProfessionalContent({ userId }: { userId: string }) {
     <header className="flex flex-wrap items-center justify-between gap-3">
       <Logo /><Link to={accountRoute} className={linkStyle}>Voltar à Minha conta</Link>
     </header>
-    <h1 ref={heading} tabIndex={-1} className="text-muv-h2 font-bold sm:text-muv-h1">Perfil profissional do motorista</h1>
+    <h1 ref={heading} tabIndex={-1} className="text-muv-h2 font-bold sm:text-muv-h1">{professional ? 'Perfil profissional do motorista vinculado' : 'Cadastro profissional do motorista vinculado'}</h1>
     {feedback && <div ref={liveFeedback} tabIndex={-1}>
       <Alert role={feedback.success ? 'status' : 'alert'} variant={feedback.success ? 'success' : 'danger'}>{feedback.message}</Alert>
     </div>}

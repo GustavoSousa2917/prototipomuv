@@ -1,3 +1,4 @@
+import { retiredKind, splitRetired, storedField } from './retiredRecords'
 import { isOrganization, isOrganizationResponsibility } from '../domain/organization'
 import type { Organization, OrganizationResponsibility } from '../domain/organization'
 
@@ -26,12 +27,32 @@ function validateStore(value: unknown): OrganizationStore {
   return { organizations, responsibilities }
 }
 
+function readCollections() {
+  const stored: unknown = JSON.parse(localStorage.getItem(organizationStorageKey) ?? '{"organizations":[],"responsibilities":[]}')
+  if (!stored || typeof stored !== 'object' || Object.keys(stored).length !== 2) {
+    throw new Error('Registros organizacionais inválidos.')
+  }
+  const { active, retired } = splitRetired(storedField(stored, 'organizations'), retiredKind)
+  const retiredIds = new Set(retired.map((row) => storedField(row, 'id')))
+  const responsibilities = splitRetired(storedField(stored, 'responsibilities'),
+    (row) => retiredIds.has(storedField(row, 'organizationId')))
+  return {
+    active: validateStore({ organizations: active, responsibilities: responsibilities.active }),
+    retired: { organizations: retired, responsibilities: responsibilities.retired },
+  }
+}
+
 function read() {
-  return validateStore(JSON.parse(localStorage.getItem(organizationStorageKey) ?? '{"organizations":[],"responsibilities":[]}'))
+  return readCollections().active
 }
 
 function save(store: OrganizationStore) {
-  localStorage.setItem(organizationStorageKey, JSON.stringify(validateStore(store)))
+  const active = validateStore(store)
+  const { retired } = readCollections()
+  localStorage.setItem(organizationStorageKey, JSON.stringify({
+    organizations: [...active.organizations, ...retired.organizations],
+    responsibilities: [...active.responsibilities, ...retired.responsibilities],
+  }))
 }
 
 export const organizationRepository = {

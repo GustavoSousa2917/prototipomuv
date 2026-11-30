@@ -78,7 +78,7 @@ function summarize(row: FreightRequest, scope: Scope, collection?: FreightReques
   }
 }
 
-function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], collection?: FreightRequest[]) {
+function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], retiredPredecessors: ReadonlySet<string>, collection?: FreightRequest[]) {
   const terms = collection ? currentTerms(row) : null
   const { date, time } = terms ?? row.need
   const { notes } = row.need
@@ -106,8 +106,8 @@ function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], col
     },
     responseId: scope.kind === 'client' ? row.response?.id ?? null : null,
     decision: row.decision && { kind: row.decision.kind, at: row.decision.event.at, reason: row.decision.reason },
-    canRetry: scope.kind === 'client' && retryableStatuses.has(row.status) && latestAttempt(rows, scope.id, row.needId)?.id === row.id,
-    previousAttemptId: scope.kind === 'client' ? row.previousAttemptId : undefined,
+    canRetry: scope.kind === 'client' && retryableStatuses.has(row.status) && latestAttempt(rows, scope.id, row.needId, retiredPredecessors)?.id === row.id,
+    previousAttemptId: scope.kind === 'client' && rows.some(({ id }) => id === row.previousAttemptId) ? row.previousAttemptId : undefined,
     nextAttemptId: scope.kind === 'client' ? rows.find((attempt) => attempt.previousAttemptId === row.id)?.id : undefined,
     response: row.response && { kind: row.response.kind, at: row.response.at, cents: row.response.cents, reason: row.response.reason },
 
@@ -118,15 +118,15 @@ function describe(row: FreightRequest, scope: Scope, rows: FreightRequest[], col
   }
 }
 
-function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], scope: Scope, collection: FreightRequest[]) => T) {
+function query<T>(audience: RequestAudience, project: (rows: FreightRequest[], scope: Scope, collection: FreightRequest[], retiredPredecessors: ReadonlySet<string>) => T) {
   try {
     const scope = resolveRequestScope(audience)
     if (!scope) return { kind: 'denied' } as const
     const recipientKey = scope.kind === 'provider' ? providerKey(scope.provider) : null
-    const collection = freightRequestRepository.read()
+    const { rows: collection, retiredPredecessors } = freightRequestRepository.readAttempts()
     const rows = collection.filter((row) => scope.kind === 'client'
       ? row.clientId === scope.id : providerKey(row.recipient) === recipientKey)
-    return { kind: 'ready', data: project(rows, scope, collection), contextLabel: scope.kind === 'provider' ? scope.label : undefined } as const
+    return { kind: 'ready', data: project(rows, scope, collection, retiredPredecessors), contextLabel: scope.kind === 'provider' ? scope.label : undefined } as const
   } catch (error) {
     if (error instanceof DivergentFreightRequests) return { kind: 'divergent' } as const
     return error instanceof InvalidFreightRequests ? { kind: 'inconsistent' } as const : { kind: 'unavailable' } as const
@@ -142,9 +142,9 @@ function list(audience: RequestAudience, freightOnly = false) {
 }
 
 function detail(audience: RequestAudience, id: string, freightOnly = false) {
-  const result = query(audience, (rows, scope, collection) => {
+  const result = query(audience, (rows, scope, collection, retiredPredecessors) => {
     const row = isRequestIdentity(id) ? rows.find((item) => (freightOnly ? item.freight?.id : item.id) === id) : undefined
-    return row && describe(row, scope, rows, freightOnly ? collection : undefined)
+    return row && describe(row, scope, rows, retiredPredecessors, freightOnly ? collection : undefined)
   })
   if (result.kind !== 'ready') return result
   return result.data ? { ...result, data: result.data } : { kind: 'notFound' } as const

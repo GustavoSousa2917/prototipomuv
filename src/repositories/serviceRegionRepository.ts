@@ -1,3 +1,4 @@
+import { splitRetiredStore, writeWithRetired } from './retiredRecords'
 import { serviceRegionStorageKey } from '../constants/storageKeys'
 import { findMunicipality } from '../data/municipalities'
 import { isServiceRegion, serviceRegionKey } from '../domain/serviceRegion'
@@ -10,11 +11,9 @@ export { serviceRegionStorageKey } from '../constants/storageKeys'
 
 export const serviceRegionRepository = {
   read(): ServiceRegion[] {
-    const raw = localStorage.getItem(serviceRegionStorageKey)
-    if (raw === null) return []
-    const rows: unknown = JSON.parse(raw)
-    if (!Array.isArray(rows) || !rows.every((row: unknown) =>
-      isServiceRegion(row) && findMunicipality(row.municipalityCode))
+    const { active: rows } = splitRetiredStore(serviceRegionStorageKey, 'provider')
+    if (!Array.isArray(rows) || !rows.every((row): row is ServiceRegion =>
+      isServiceRegion(row) && Boolean(findMunicipality(row.municipalityCode)))
       || new Set(rows.map(serviceRegionKey)).size !== rows.length) {
       throw new Error('Coleção de regiões inconsistente.')
     }
@@ -36,7 +35,7 @@ export const serviceRegionRepository = {
     if (action === 'add') rows.push(region)
     else rows.splice(index, 1)
     if (!beforeWrite()) return 'stale'
-    localStorage.setItem(serviceRegionStorageKey, JSON.stringify(rows))
+    writeWithRetired(serviceRegionStorageKey, 'provider', rows)
     const scopeKey = providerKey(region.provider)
     return { kind: 'saved', regions: rows.filter((row) => providerKey(row.provider) === scopeKey) } as const
   },

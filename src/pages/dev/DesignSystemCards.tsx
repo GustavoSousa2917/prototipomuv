@@ -101,7 +101,6 @@ const categories = [
 const providers = [
   { name: 'Rota do Sertão', type: 'Prestador autônomo', icon: UserRound, rating: '4,9/5', reviews: 18, estimate: 'R$ 420,00' },
   { name: 'Rota Norte', type: 'Empresa', icon: Building2, rating: '4,8/5', reviews: 24, estimate: 'R$ 445,00' },
-  { name: 'Cooperativa Horizonte', type: 'Cooperativa', icon: UsersRound, rating: '4,7/5', reviews: 32, estimate: 'R$ 460,00' },
 ]
 
 export function Provider() {
@@ -198,8 +197,8 @@ export function Freight() {
 export function Driver() {
   return <Card padding="sm" className="ds-record">
     <RecordTitle title="Caio Lima" meta="Motorista · MOT-008" identity={<Avatar name="Caio Lima" size="lg" />} state="Vínculo ativo" tone="success" />
-    <Facts items={[['Organização', 'Cooperativa Horizonte'], ['Modalidade', 'Encomendas']]} />
-    <Details label="Ver motorista" title="Motorista · MOT-008"><p>Caio Lima é um motorista fictício vinculado à Cooperativa Horizonte.</p></Details>
+    <Facts items={[['Organização', 'Empresa Horizonte'], ['Modalidade', 'Encomendas']]} />
+    <Details label="Ver motorista" title="Motorista · MOT-008"><p>Caio Lima é um motorista fictício vinculado à Empresa Horizonte.</p></Details>
   </Card>
 }
 
@@ -222,7 +221,7 @@ export function Rate() {
 
 export function Authorization() {
   return <Card padding="sm" className="ds-record ds-notice ds-notice-warning">
-    <RecordTitle icon={ShieldCheck} title="Autorização · AUT-014" meta="Cooperativa Horizonte" state="Em análise" tone="warning" />
+    <RecordTitle icon={ShieldCheck} title="Autorização · AUT-014" meta="Empresa Horizonte" state="Em análise" tone="warning" />
     <Facts items={[['Enviada em', '18 nov. de 2026'], ['Modalidade', 'Encomendas']]} />
     <Details label="Acompanhar análise" title="Autorização · AUT-014"><p>O pedido fictício está em análise para a modalidade Encomendas.</p></Details>
   </Card>
@@ -231,9 +230,9 @@ export function Authorization() {
 export function Invitation() {
   return <div className="ds-card-grid">
     <Card padding="sm" className="ds-record">
-      <RecordTitle icon={Handshake} title="Convite recebido" meta="Cooperativa Horizonte" state="Pendente" tone="warning" />
+      <RecordTitle icon={Handshake} title="Convite recebido" meta="Empresa Horizonte" state="Pendente" tone="warning" />
       <p className="text-muv-small text-muted">Convite fictício para atuar como motorista vinculado.</p>
-      <Details label="Revisar convite" title="Convite da Cooperativa Horizonte"><Facts items={[['Atuação', 'Motorista vinculado'], ['Modalidade', 'Encomendas']]} /></Details>
+      <Details label="Revisar convite" title="Convite da Empresa Horizonte"><Facts items={[['Atuação', 'Motorista vinculado'], ['Modalidade', 'Encomendas']]} /></Details>
     </Card>
     <Card padding="sm" className="ds-record">
       <RecordTitle icon={BadgeCheck} title="Vínculo com Rota Norte" meta="Motorista · Caio Lima" state="Ativo" tone="success" />
@@ -296,13 +295,13 @@ export function ActingProfile() {
     <div className="ds-card-grid">
       {([
         ['cliente', 'Cliente', 'Solicitações e fretes contratados', UsersRound],
-        ['prestador', 'Prestadora autônoma', 'Atendimento de fretes de pessoas', BriefcaseBusiness],
+        ['prestador', 'Prestador autônomo', 'Atendimento de fretes de pessoas', BriefcaseBusiness],
       ] as const).map(([value, label, description, icon]) => <label key={value} className="ds-profile-choice ds-selectable" data-selected={profile === value}>
         <CardIcon icon={icon} />
         <span className="min-w-0 flex-1"><strong className="block">{label}</strong><span className="text-muv-small text-muted">{description}</span></span>
         <input type="radio" name={name} value={value} checked={profile === value} onChange={() => setProfile(value)} className="size-5 shrink-0 accent-primary" />
       </label>)}
     </div>
-    <p className="mt-2 text-muv-small text-muted" role="status">Atuação selecionada na prévia: {profile === 'cliente' ? 'Cliente' : 'Prestadora autônoma'}.</p>
+    <p className="mt-2 text-muv-small text-muted" role="status">Atuação selecionada na prévia: {profile === 'cliente' ? 'Cliente' : 'Prestador autônomo'}.</p>
   </fieldset>
 }

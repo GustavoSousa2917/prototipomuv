@@ -62,7 +62,7 @@ function matchesOperation(row: FreightRequest, clientId: string, operation: Send
 
 function readRequests() {
   try {
-    return freightRequestRepository.read()
+    return freightRequestRepository.readAttempts()
   } catch {
     return null
   }
@@ -72,8 +72,9 @@ export function recoverFreightRequest(clientId: string, reference: { needId: str
   try {
     const access = authorizeCommercialClient(clientId)
     if (access.kind !== 'authorized') return access
-    const rows = readRequests()
-    if (!rows) return { kind: 'collectionUnavailable' } as const
+    const attempts = readRequests()
+    if (!attempts) return { kind: 'collectionUnavailable' } as const
+    const { rows, retiredPredecessors } = attempts
     if ('operation' in reference) {
       const { operation } = reference
       const content = operationContent(operation)
@@ -83,7 +84,7 @@ export function recoverFreightRequest(clientId: string, reference: { needId: str
       return row ? { kind: 'existing', request: row } as const : { kind: 'missing' } as const
     }
     if (!isRequestIdentity(reference.needId)) return { kind: 'invalid' } as const
-    const latest = latestAttempt(rows, clientId, reference.needId)
+    const latest = latestAttempt(rows, clientId, reference.needId, retiredPredecessors)
     const row = reference.attempt === 'active' && latest?.status !== 'awaitingProviderResponse'
       && latest?.status !== 'awaitingClientDecision' ? undefined : latest
     return row ? { kind: 'existing', request: row } as const : { kind: 'missing' } as const
@@ -100,20 +101,21 @@ export async function sendFreightRequest(clientId: string, input: SendOperation)
       if (access.kind !== 'authorized') return access
       const content = operationContent(operation)
       if (!content) return { kind: 'invalid' } as const
-      const rows = readRequests()
-      if (!rows) return { kind: 'collectionUnavailable' } as const
+      const attempts = readRequests()
+      if (!attempts) return { kind: 'collectionUnavailable' } as const
+      const { rows, retiredPredecessors, retiredNeeds } = attempts
       const existing = rows.find(({ operationId }) => operationId === operation.id)
       if (existing) return matchesOperation(existing, clientId, operation, content)
         ? { kind: 'existing', request: existing } as const : { kind: 'operationConflict' } as const
       if (rows.some((row) => row.needId === operation.id || requestIdentities(row).includes(operation.id))) {
         return { kind: 'operationConflict' } as const
       }
-      const latest = latestAttempt(rows, clientId, operation.needId)
+      const latest = latestAttempt(rows, clientId, operation.needId, retiredPredecessors)
       if (latest?.status === 'awaitingProviderResponse' || latest?.status === 'awaitingClientDecision') {
         return { kind: 'activeConflict', request: latest } as const
       }
       if (latest?.id !== operation.previousAttemptId || (latest && !retryableStatuses.has(latest.status))
-        || (!latest && rows.some((row) => row.needId === operation.needId))) return { kind: 'retryConflict' } as const
+        || (!latest && (retiredNeeds.has(operation.needId) || rows.some((row) => row.needId === operation.needId)))) return { kind: 'retryConflict' } as const
       if (latest && latest.status !== 'closedByClient' && providerKey(latest.recipient) === providerKey(operation.selection.provider)) {
         return { kind: 'retryRecipient' } as const
       }
@@ -161,9 +163,9 @@ export async function sendFreightRequest(clientId: string, input: SendOperation)
 export function prepareFreightRetry(clientId: string, requestId: string) {
   try {
     if (authorizeCommercialClient(clientId).kind !== 'authorized') return null
-    const rows = freightRequestRepository.read()
+    const { rows, retiredPredecessors } = freightRequestRepository.readAttempts()
     const row = rows.find((item) => item.id === requestId && item.clientId === clientId)
-    return row && retryableStatuses.has(row.status) && latestAttempt(rows, clientId, row.needId)?.id === row.id ? row : null
+    return row && retryableStatuses.has(row.status) && latestAttempt(rows, clientId, row.needId, retiredPredecessors)?.id === row.id ? row : null
   } catch {
     return null
   }

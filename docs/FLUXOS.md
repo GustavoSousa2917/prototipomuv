@@ -2,15 +2,14 @@
 
 ## Conta e autorização
 **Cadastro básico (08.1–08.2).** Informar nome, CPF, telefone,
-e-mail, senha e confirmação → validar → selecionar uma finalidade
-inicial → aceitar termos de uso e privacidade → criar a conta →
+e-mail, senha e confirmação → validar → selecionar um dos quatro perfis
+públicos iniciais → aceitar termos de uso e privacidade → criar a conta →
 confirmar cadastro e oferecer acesso à página de login. Os links legais
 do formulário abrem em outra aba. CPF é verificado estrutural e
 matematicamente. O aceite indica a manifestação no protótipo.
 
 **Login e sessão (08.3).** Informar e-mail e senha → verificar a
-credencial → gravar a sessão → navegar para `/cliente`, que redireciona
-para `/cliente/solicitar-frete`. Recarregar restaura a identidade se o
+credencial → gravar a sessão → encaminhar ao destino definido pela DEC-061. O painel Cliente está em `/cliente`. Recarregar restaura a identidade se o
 usuário ainda existir. Sair pelo menu da conta remove a sessão e
 retorna a `/login`, com o cadastro preservado. Os ambientes protegidos encaminham visitantes ao login. O retorno
 usa apenas um destino interno conhecido e passa novamente pela guarda.
@@ -70,7 +69,7 @@ O valor base é o maior entre a tarifa mínima e a distância estimada multiplic
 
 A recusa de qualquer parte encerra a solicitação correspondente. O cliente pode reaproveitar os dados para criar outra solicitação, selecionando outro prestador e preservando o histórico original. O cliente também pode encerrar uma solicitação antes da contratação. A DEC-038 veda publicação aberta, negociações simultâneas para a mesma necessidade e encaminhamento automático.
 
-Empresas e cooperativas designam motorista e veículo depois da contratação. Solicitações direcionadas que aguardam resposta continuam disponíveis ao prestador escolhido.
+Empresas designam motorista e veículo depois da contratação. Solicitações direcionadas que aguardam resposta continuam disponíveis ao prestador escolhido.
 
 ## Frete contratado
 | Estado | Ação | Próximo estado |
@@ -91,18 +90,16 @@ Contestações: uma por frete concluído, cliente abre, prestador responde uma v
 ## Rotas propostas (não implementadas)
 Público: /, /login, /cadastro, /recuperar-senha, /redefinir-senha. Compartilhadas: /conta, /notificacoes.
 Cliente: /cliente/solicitar-frete, /cliente/prestadores/:id (e listagem), /cliente/solicitacoes/:id (e listagem), /cliente/solicitacoes/:id/propostas, /cliente/fretes/:id (e listagem), /cliente/historico.
-Prestador: /prestador, /prestador/solicitacoes/:id, /prestador/propostas, /prestador/fretes/:id, /prestador/veiculos/:id, /prestador/motoristas/:id (gestor), /prestador/perfil, /prestador/{autonomo,empresa,cooperativa}/tarifas, /prestador/autorizacoes, /prestador/achados-perdidos, /prestador/contestacoes, /prestador/historico; respectivas listagens.
+Prestador: /prestador, /prestador/solicitacoes/:id, /prestador/propostas, /prestador/fretes/:id, /prestador/veiculos/:id, /prestador/motoristas/:id (gestor), /prestador/perfil, /prestador/{autonomo,empresa}/tarifas, /prestador/autorizacoes, /prestador/achados-perdidos, /prestador/contestacoes, /prestador/historico; respectivas listagens.
 Motorista: /motorista, /motorista/fretes/:id (e listagem), /motorista/achados-perdidos, /motorista/historico, vínculos em conta.
 Admin: /admin, /admin/prestadores, /admin/autorizacoes/:id e /admin/contestacoes/:id, respectivas listagens.
 
 ## Cadastro autônomo (10.1–10.2)
 
-Uma conta comum abre `/prestador` e inicia o cadastro em
-`/prestador/autonomo/cadastro`. Os dados pessoais vêm da conta.
+A primeira autenticação de quem escolheu Prestador autônomo abre `/prestador/autonomo/cadastro`. Uma conta comum também pode chegar ao formulário pela área do prestador. Os dados pessoais vêm da conta.
 Após validação e gravação, o seletor oferece o contexto autônomo,
 mantendo o contexto ativo. A conta pode continuar no ambiente atual
-ou selecionar explicitamente o ambiente de preparação. Empresa e
-cooperativa são apresentadas como entregas futuras.
+ou selecionar explicitamente o ambiente de preparação.
 
 A consulta e edição ficam em `/prestador/autonomo/perfil`, atrás
 da guarda de contexto. Contas demonstrativas sem cadastro recebem
@@ -111,16 +108,14 @@ O cadastro registra intenção e disponibiliza acesso para preparação,
 enquanto autorização, prontidão, elegibilidade e recebimento de
 solicitações seguem pendentes.
 
-## Empresas e cooperativas (10.3–10.4)
+## Cadastro de empresa
 
-Uma conta comum abre `/prestador`, escolhe empresa ou cooperativa
-e preenche o formulário compartilhado em `/prestador/empresa/cadastro`
-ou `/prestador/cooperativa/cadastro`. A criação grava a organização e
+A primeira autenticação de quem escolheu Empresa abre `/prestador/empresa/cadastro`. O formulário também está disponível na área do prestador. A criação grava a organização e
 a declaração de responsabilidade juntas. Um CNPJ em uso gera erro
 sem expor dados do responsável. A confirmação oferece seleção
 explícita do novo contexto ou permanência no contexto atual.
 
-`/prestador/empresa/perfil` e `/prestador/cooperativa/perfil` usam
+`/prestador/empresa/perfil` usa
 a organização ativa e permitem edição cadastral pelo responsável.
 A conta seleciona outra organização pelo seletor. Um contexto
 demonstrativo sem registro oferece orientação. Dados e nomes
@@ -132,7 +127,7 @@ Selecionar contexto profissional → abrir o perfil operacional →
 Gerenciar regiões de atendimento → escolher modalidade → selecionar
 UF e município → adicionar. A remoção pede confirmação e pode deixar
 a cobertura vazia. A rota usa o sufixo `/perfil/regioes` nos ambientes
-de autônomo, empresa e cooperativa.
+de prestador autônomo e empresa.
 
 Ao retirar uma modalidade das intenções do cadastro, a cobertura
 daquela modalidade continua disponível para consulta como regiões
@@ -173,7 +168,7 @@ dados atuais antes de editar novamente.
 
 ## Convites e vínculos
 
-No contexto de empresa ou cooperativa, abra Motoristas e informe o e-mail exato da conta convidada. A lista reúne pendentes e históricos. Um pendente pode ser cancelado com confirmação. Após recusa ou cancelamento, outro convite pode ser enviado se o par estiver livre.
+No contexto de empresa, abra Motoristas e informe o e-mail exato da conta convidada. A lista reúne pendentes e históricos. Um pendente pode ser cancelado com confirmação. Após recusa ou cancelamento, outro convite pode ser enviado se o par estiver livre.
 
 Em Minha conta, abra o perfil profissional e selecione Convites recebidos. A recusa admite conta sem perfil. Para aceitar, cadastre primeiro a habilitação, se necessário. Um perfil estruturalmente válido com CNH vencida ainda pode aceitar. O aceite cria vínculo, mantém a seleção corrente e disponibiliza novo contexto em Minha conta. O contexto selecionado identifica a organização em Motorista → Vínculos.
 
@@ -249,7 +244,7 @@ com estado Aguardando resposta do prestador.
 
 A confirmação oferece Ver solicitação, Minhas solicitações e Iniciar
 nova necessidade. O cliente consulta sua lista em `/cliente/solicitacoes`.
-Cada contexto de prestador consulta `/prestador/{autonomo,empresa,cooperativa}/solicitacoes`.
+Cada contexto de prestador consulta `/prestador/{autonomo,empresa}/solicitacoes`.
 Todos os detalhes usam o sufixo `/:solicitacaoId`. Links diretos podem
 retornar após login, com troca de contexto sempre sujeita à ação explícita.
 O destinatário consulta histórico mesmo após perder elegibilidade operacional,
@@ -306,5 +301,17 @@ O resultado operacional não retira o estado comercial Contratada.
 ## Roteiro de apresentação da Etapa 23
 
 - **Pessoas.** Em Cliente, pesquise Pessoas entre os pontos fictícios de Fortaleza. Use a data civil do ensaio, selecione um autônomo e envie a solicitação. No contexto Autônomo, registre contraproposta. No Cliente, confirme o valor. Volte ao autônomo, designe recursos aptos, inicie e conclua. Em Cliente, avalie a prestação.
-- **Encomendas.** Pesquise Encomendas na mesma área e selecione empresa ou cooperativa autorizada. Confirme a proposta e designe motorista vinculado e veículo. Proponha alteração de acordo no contexto gestor e aceite como cliente. Na atuação do motorista, inicie, registre ocorrência, interrompa e aguarde a substituição pela gestão. No vínculo vigente retome e conclua informando recebedor, data e hora. Abra contestação como cliente e confira como administrador.
+- **Encomendas.** Pesquise Encomendas na mesma área e selecione empresa autorizada. Confirme a proposta e designe motorista vinculado e veículo. Proponha alteração de acordo no contexto gestor e aceite como cliente. Na atuação do motorista, inicie, registre ocorrência, interrompa e aguarde a substituição pela gestão. No vínculo vigente retome e conclua informando recebedor, data e hora. Abra contestação como cliente e confira como administrador.
 - **Preparação.** Use o catálogo para demonstrar diretamente os estados de frete e pós-serviço. Para executar todos os passos com um novo frete, escolha Preparar cadastros para novas jornadas em um perfil separado. Na jornada de Encomendas, cadastre um segundo veículo apto antes de exercitar a substituição. O acervo persistente inclui fretes em execução e interrompidos que podem ocupar o par. As verificações integradas usaram um contexto limpo e relógio controlado.
+
+## Continuidade do cadastro (DEC-061)
+
+Dados pessoais → perfil inicial e aceite legal → confirmação → login.
+Cliente segue para `/cliente`, Prestador autônomo para
+`/prestador/autonomo/cadastro`, Empresa para `/prestador/empresa/cadastro`
+e Motorista vinculado para `/conta/motorista`. A orientação ocorre no
+primeiro login e pode ser retomada por Minha conta ou Área do prestador.
+Contas anteriores com a finalidade de oferecer serviços e ainda sem
+atuação de prestador podem escolher Prestador autônomo ou Empresa em
+`/prestador`. Convites, vínculos, autorizações e troca de atuação seguem
+suas próprias validações e confirmações.

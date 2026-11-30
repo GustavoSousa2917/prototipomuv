@@ -21,7 +21,7 @@ O build gera `dist/`. O comando `npm run preview` confere o build localmente. Pa
 ## Continuar localmente no Ubuntu
 
 Abra no VS Code a pasta do repositório com a branch
-`work/refinamento-autenticacao` disponível. Execute `npm ci` e
+`work/adequacao-cadastros` disponível. Execute `npm ci` e
 `npm run dev` no terminal integrado. Use o `package-lock.json`
 versionado para instalar as dependências no Ubuntu.
 
@@ -48,9 +48,8 @@ A senha inicial é `MuvDemo2026`. Cada identificador abaixo usa o sufixo `@demo.
 | Contas | Atuação para demonstração |
 |---|---|
 | `cliente` | Pesquisar, negociar, contratar e avaliar |
-| `autonomo` | Prestador de Pessoas |
+| `autonomo` | Prestador autônomo de Pessoas |
 | `empresa` | Gestão empresarial de Encomendas |
-| `cooperativa` | Gestão cooperativa de Encomendas |
 | `motorista` | Seleção de vínculo e execução de frete designado |
 | `admin` | Painel, análise de autorizações e consulta de contestações |
 | `multiperfil`, `multiorganizacao` | Contas auxiliares da página de contas |
@@ -79,9 +78,9 @@ Na Central, use a pesquisa e o filtro de módulo para navegar entre prévias,
 ampliar a área de visualização e voltar ao catálogo.
 
 
-## Consolidação da Etapa 24
+## Consolidação histórica da Etapa 24
 
-O Design System tem 58 exemplos e foi aprovado na DEC-060. Seus componentes
+A revisão da Etapa 24 cobriu 58 exemplos do Design System aprovado na DEC-060. Seus componentes
 estão integrados às interfaces funcionais. A revisão visual percorreu as
 151 entradas da Central em 390 e 1440 px. A matriz registra 45 entradas
 satisfatórias, 18 melhoradas e 88 com pendência de teste. Em contextos isolados,
@@ -92,3 +91,18 @@ e de acessibilidade é amostral fora dessas jornadas, com verificações em
 [matriz de cobertura](docs/evidencias/design-system/etapa-24-8/MATRIZ.csv)
 e o [relatório](docs/evidencias/design-system/etapa-24-8/RELATORIO.md)
 registram as evidências e as pendências para o protótipo acadêmico.
+
+## Perfis e continuidade do cadastro
+
+A segunda etapa oferece Cliente, Prestador autônomo, Empresa e Motorista
+vinculado. Após a primeira autenticação a conta abre o painel do cliente
+ou o cadastro específico. A orientação inicial não concede permissões.
+Use Minha conta para acrescentar atuações ou selecionar um contexto já
+disponível. Administrador é exclusivo e provisionado à parte. A
+cooperativa foi retirada do funcionamento vigente. Os dados legados
+permanecem preservados no armazenamento local conforme a
+[DEC-061](docs/DECISOES.md#dec-061--perfis-públicos-continuidade-do-cadastro-e-retirada-da-cooperativa).
+
+A Central tem 125 interfaces e estados em 13 módulos. O Design System
+tem 58 exemplos, incluindo 23 componentes básicos e 20 famílias de
+cards.

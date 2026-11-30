@@ -1,3 +1,4 @@
+import { splitRetiredStore, writeWithRetired } from './retiredRecords'
 import { isVehicle } from '../domain/vehicle'
 import type { Vehicle } from '../domain/vehicle'
 
@@ -14,9 +15,9 @@ function validate(value: unknown): Vehicle[] {
 
 export const vehicleRepository = {
   read() {
-    return validate(JSON.parse(localStorage.getItem(vehicleStorageKey) ?? '[]'))
+    return validate(splitRetiredStore(vehicleStorageKey, 'provider').active)
   },
   write(vehicles: Vehicle[]) {
-    localStorage.setItem(vehicleStorageKey, JSON.stringify(validate(vehicles)))
+    writeWithRetired(vehicleStorageKey, 'provider', validate(vehicles))
   },
 }

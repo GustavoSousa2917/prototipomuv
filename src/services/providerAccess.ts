@@ -28,10 +28,9 @@ export function resolveActiveProvider() {
     } as const
   }
 
-  if (active?.kind !== 'company' && active?.kind !== 'cooperative') return { kind: 'denied' } as const
+  if (active?.kind !== 'company') return { kind: 'denied' } as const
   const { organizationId } = active
-  const capability = active.kind === 'company' ? 'accessCompany' : 'accessCooperative'
-  if (decideAccess({ user, access }, { capabilities: [capability], scope: { organizationId } }).kind !== 'allowed') {
+  if (decideAccess({ user, access }, { capabilities: ['accessCompany'], scope: { organizationId } }).kind !== 'allowed') {
     return { kind: 'denied' } as const
   }
   const organization = organizationRepository.findById(organizationId)

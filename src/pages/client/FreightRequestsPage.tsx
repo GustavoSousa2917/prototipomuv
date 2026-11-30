@@ -34,7 +34,7 @@ import { Detail, FreightNeedSummary } from './FreightNeedSummary'
 
 const linkStyle = 'inline-block font-semibold text-primary underline underline-offset-4'
 const pairedFacts = 'grid gap-x-3 gap-y-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5rem,calc((100%_-_0.75rem)/2))),1fr))]'
-const providerLabels = { autonomous: 'Prestador autônomo', company: 'Empresa', cooperative: 'Cooperativa' }
+const providerLabels = { autonomous: 'Prestador autônomo', company: 'Empresa' }
 const currency = (cents: number) => 'R$ ' + formatTariffAmount(cents)
 const civilDate = (date: string) => date.split('-').reverse().join('/')
 const dateTime = (instant: string) => new Date(instant).toLocaleString('pt-BR')

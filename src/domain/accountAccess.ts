@@ -1,7 +1,7 @@
 export type ActingContext =
   | { kind: 'client' }
   | { kind: 'autonomous' | 'admin' }
-  | { kind: 'company' | 'cooperative'; organizationId: string; organizationLabel?: string }
+  | { kind: 'company'; organizationId: string; organizationLabel?: string }
   | { kind: 'linkedDriver'; linkId: string; organizationLabel?: string }
 
 export type AssignedContext = Exclude<ActingContext, { kind: 'client' }>
@@ -15,7 +15,6 @@ const capabilities = {
   client: 'accessClient',
   autonomous: 'accessAutonomous',
   company: 'accessCompany',
-  cooperative: 'accessCooperative',
   linkedDriver: 'accessLinkedDriver',
   admin: 'accessAdmin',
 } as const
@@ -39,7 +38,6 @@ export function isAccessAssignment(value: unknown): value is AccessAssignment {
     case 'admin':
       return Object.keys(context).length === 1
     case 'company':
-    case 'cooperative':
       return Object.keys(context).length === 2 && isIdentifier(context.organizationId)
     case 'linkedDriver':
       return Object.keys(context).length === 2 && isIdentifier(context.linkId)
@@ -79,8 +77,7 @@ export function contextLabel(context: ActingContext) {
     case 'client': return 'Cliente'
     case 'autonomous': return 'Prestador autônomo'
     case 'company': return 'Empresa · ' + (context.organizationLabel ?? context.organizationId)
-    case 'cooperative': return 'Cooperativa · ' + (context.organizationLabel ?? context.organizationId)
     case 'linkedDriver': return 'Motorista vinculado · ' + (context.organizationLabel ?? context.linkId)
-    case 'admin': return 'Administração'
+    case 'admin': return 'Administrador'
   }
 }

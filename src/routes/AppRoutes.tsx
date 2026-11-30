@@ -139,25 +139,23 @@ export default function AppRoutes() {
       } />
 
       <Route path={driverInvitationsRoute} element={
-        <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessCooperative', 'accessLinkedDriver'] }}>
+        <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessLinkedDriver'] }}>
           <Suspense fallback={<Loading message="Carregando convites..." />}><DriverInvitationsPage /></Suspense>
         </AccessGuard>
       } />
 
       <Route path={driverOwnLinksRoute} element={
-        <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessCooperative', 'accessLinkedDriver'] }}>
+        <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessLinkedDriver'] }}>
           <Suspense fallback={<Loading />}><OwnDriverLinksPage /></Suspense>
         </AccessGuard>
       } />
 
       <Route path={environmentRoutes.client + '/conta'} element={<Navigate to={accountRoute} replace />} />
-      {(['company', 'cooperative'] as const).map((kind) => (
-        <Route key={kind} path={organizationRegistrationRoutes[kind]} element={
-          <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessCooperative', 'accessLinkedDriver'] }}>
-            <OrganizationPage register={kind} />
-          </AccessGuard>
-        } />
-      ))}
+      <Route path={organizationRegistrationRoutes.company} element={
+        <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessLinkedDriver'] }}>
+          <OrganizationPage register="company" />
+        </AccessGuard>
+      } />
 
       {operationalProfiles.map(({ basePath }) => (
         <Route key={basePath} path={basePath + '/conta'} element={<Navigate to={accountRoute} replace />} />
@@ -211,7 +209,7 @@ export default function AppRoutes() {
       <Route
         path="/prestador"
         element={
-          <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessCooperative', 'accessLinkedDriver'] }}>
+          <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessLinkedDriver'] }}>
             <ProviderEntryPage />
           </AccessGuard>
         }
@@ -220,7 +218,7 @@ export default function AppRoutes() {
       <Route
         path={autonomousRegistrationRoute}
         element={
-          <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessCooperative', 'accessLinkedDriver'] }}>
+          <AccessGuard requirement={{ capabilities: ['accessClient', 'accessAutonomous', 'accessCompany', 'accessLinkedDriver'] }}>
             <AutonomousProviderPage create />
           </AccessGuard>
         }
@@ -237,7 +235,7 @@ export default function AppRoutes() {
           }
         >
 
-          {(config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') && (
+          {(config.profile === 'autonomous' || config.profile === 'company') && (
             <Route path={serviceRegionsPath} element={
               <Suspense fallback={<Loading message="Carregando regiões de atendimento..." />}>
                 <ServiceRegionsPage profile={config.profile} />
@@ -245,28 +243,28 @@ export default function AppRoutes() {
             } />
           )}
 
-          {(config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') &&
+          {(config.profile === 'autonomous' || config.profile === 'company') &&
             ([['tarifas/novo', 'create'], ['tarifas/:tariffId', 'detail'], ['tarifas/:tariffId/editar', 'edit']] as const)
               .map(([path, mode]) => <Route key={path} path={path} element={
-                <Suspense fallback={<Loading />}><TariffsPage mode={mode} profile={config.profile as 'autonomous' | 'company' | 'cooperative'} /></Suspense>
+                <Suspense fallback={<Loading />}><TariffsPage mode={mode} profile={config.profile as 'autonomous' | 'company'} /></Suspense>
               } />)}
 
-          {(config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') &&
+          {(config.profile === 'autonomous' || config.profile === 'company') &&
             ([['veiculos/novo', 'create'], ['veiculos/:vehicleId', 'detail'], ['veiculos/:vehicleId/editar', 'edit']] as const)
               .map(([path, mode]) => <Route key={path} path={path} element={
-                <Suspense fallback={<Loading />}><VehiclesPage mode={mode} profile={config.profile as 'autonomous' | 'company' | 'cooperative'} /></Suspense>
+                <Suspense fallback={<Loading />}><VehiclesPage mode={mode} profile={config.profile as 'autonomous' | 'company'} /></Suspense>
               } />)}
 
-          {(config.profile === 'company' || config.profile === 'cooperative') && <Route path="motoristas/:linkId" element={
+          {config.profile === 'company' && <Route path="motoristas/:linkId" element={
             <Suspense fallback={<Loading />}><OrganizationDriverDetailPage /></Suspense>
           } />}
 
-          {(config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') &&
+          {(config.profile === 'autonomous' || config.profile === 'company') &&
             <Route path="solicitacoes/:solicitacaoId" element={
               <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} /></Suspense>
             } />}
 
-          {(config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') &&
+          {(config.profile === 'autonomous' || config.profile === 'company') &&
             <Route path="fretes/:freteId" element={
               <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} freightOnly /></Suspense>
             } />}
@@ -305,27 +303,27 @@ export default function AppRoutes() {
               element = <Suspense fallback={<Loading />}><DriverFreightsPage /></Suspense>
             }
 
-            if (page.path === 'fretes' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
+            if (page.path === 'fretes' && (config.profile === 'autonomous' || config.profile === 'company')) {
               element = <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} freightOnly /></Suspense>
             }
 
-            if (page.path === 'solicitacoes' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
+            if (page.path === 'solicitacoes' && (config.profile === 'autonomous' || config.profile === 'company')) {
               element = <Suspense fallback={<Loading />}><FreightRequestsPage audience={config.profile} /></Suspense>
             }
 
-            if (page.path === 'prontidao' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
+            if (page.path === 'prontidao' && (config.profile === 'autonomous' || config.profile === 'company')) {
               element = <Suspense fallback={<Loading />}><ProviderReadinessPage profile={config.profile} /></Suspense>
             }
 
-            if (page.path === 'tarifas' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
+            if (page.path === 'tarifas' && (config.profile === 'autonomous' || config.profile === 'company')) {
               element = <Suspense fallback={<Loading />}><TariffsPage mode="list" profile={config.profile} /></Suspense>
             }
 
-            if (page.path === 'veiculos' && (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative')) {
+            if (page.path === 'veiculos' && (config.profile === 'autonomous' || config.profile === 'company')) {
               element = <Suspense fallback={<Loading />}><VehiclesPage mode="list" profile={config.profile} /></Suspense>
             }
 
-            if (page.path === 'motoristas' && (config.profile === 'company' || config.profile === 'cooperative')) {
+            if (page.path === 'motoristas' && config.profile === 'company') {
               element = <Suspense fallback={<Loading message="Carregando motoristas..." />}><OrganizationDriversPage /></Suspense>
             }
             if (config.capability === 'accessLinkedDriver' && page.path === 'vinculos') {
@@ -336,14 +334,14 @@ export default function AppRoutes() {
               if (config.profile === 'admin') {
                 element = <Suspense fallback={<Loading message="Carregando autorizações..." />}><AdminAuthorizationsPage /></Suspense>
               }
-              if (config.profile === 'autonomous' || config.profile === 'company' || config.profile === 'cooperative') {
+              if (config.profile === 'autonomous' || config.profile === 'company') {
                 element = <Suspense fallback={<Loading message="Carregando autorizações..." />}><ProviderAuthorizationsPage profile={config.profile} /></Suspense>
               }
             }
 
             if (page.path === 'perfil') {
               if (config.profile === 'autonomous') element = <AutonomousProviderPage />
-              if (config.profile === 'company' || config.profile === 'cooperative') element = <OrganizationPage />
+              if (config.profile === 'company') element = <OrganizationPage />
             }
 
             if (page.path === 'historico' && config.profile !== 'admin' && config.profile !== 'driver') {

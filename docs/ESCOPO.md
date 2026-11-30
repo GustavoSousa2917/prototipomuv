@@ -5,17 +5,21 @@ Protótipo web responsivo, navegável e funcional para demonstração e validaç
 
 ## Atores
 - Cliente: solicitações, propostas, confirmação, acompanhamento, cancelamento anterior ao início, contestação e avaliação.
-- Autônomo: perfil de prestador, autorizações, tarifas, veículos, propostas, designação do próprio veículo e execução.
-- Gestor de empresa/cooperativa: gestão da organização, vínculos/verificações, frota, propostas, designação, ocorrências e acompanhamento.
+- Prestador autônomo: perfil de prestador, autorizações, tarifas, veículos, propostas, designação do próprio veículo e execução.
+- Empresa: gestão da organização, vínculos/verificações, frota, propostas, designação, ocorrências e acompanhamento.
 - Motorista vinculado: convites, fretes designados e operações de execução autorizadas.
 - Administrador: autorização separada por modalidade e acompanhamento de contestações; sem cadastro público.
 
 ## Incluído
 Página institucional; cadastro, login e recuperação simulados; conta única e contextos de atuação; regiões; autorização independente por modalidade; veículos e motoristas; convites, vínculos e verificações; tarifas por categoria e modalidade; pesquisa de prestadores compatíveis; solicitações exclusivamente direcionadas a um prestador escolhido; valor base pelas tarifas desse prestador, concordância, contraproposta ou recusa do prestador e confirmação ou recusa pelo cliente; reaproveitamento dos dados após recusa com preservação do histórico; designação e substituição equivalente; alterações de acordo; sete estados do frete; execução, ocorrências, interrupção, retomada, cancelamento e conclusão por modalidade; notificações internas; histórico; contestações; achados e perdidos; avaliações e painéis operacionais.
 
-A DEC-038 veda solicitações abertas, negociações simultâneas para a mesma necessidade de frete e encaminhamento automático a outros prestadores. Empresas e cooperativas mantêm a responsabilidade pela designação posterior de motorista e veículo.
+A DEC-038 veda solicitações abertas, negociações simultâneas para a mesma necessidade de frete e encaminhamento automático a outros prestadores. Empresas mantêm a responsabilidade pela designação posterior de motorista e veículo.
 
-## Recorte da Etapa 10
+## Perfis e cadastro vigentes (DEC-061)
+
+Os quatro perfis públicos são oferecidos após o preenchimento dos dados pessoais. Após a autenticação inicial, Cliente abre o painel e os perfis profissionais abrem o cadastro correspondente. A escolha é uma orientação inicial. Administrador tem acesso exclusivo. Cooperativa está fora do escopo vigente.
+
+## Recorte histórico da Etapa 10
 
 DEC-041 define a Etapa 10 como cadastros de prestadores. 10.1 e 10.2
 entregam fundação e cadastro autônomo. 10.3 e 10.4 entregam empresas,
@@ -35,8 +39,7 @@ Decisões aprovadas > requisitos e regras > histórias > diagramas de atividades
 
 ## Etapas 11.1 e 11.2
 
-Preparação territorial por modalidade para autônomos, empresas e
-cooperativas com cadastro e contexto válidos. Inclui catálogo nacional
+Preparação territorial por modalidade para prestadores autônomos e empresas com cadastro e contexto válidos. Inclui catálogo nacional
 local, consulta, inclusão e remoção de municípios e preservação da
 cobertura fora da intenção vigente. A pesquisa de prestadores (RF005),
 a compatibilidade territorial e a prontidão seguem em seus respectivos
@@ -63,7 +66,7 @@ notificações permanecem fora desta entrega.
 
 ## Etapas 12.3 e 12.4
 
-Convites simulados para contas comuns existentes, caixa pessoal, recusa, cancelamento, aceite com criação de vínculo e seleção explícita do contexto correspondente. Empresas e cooperativas podem preparar equipes sem autorização administrativa aprovada. Verificação, encerramento e prontidão permanecem pendentes.
+Convites simulados para contas comuns existentes, caixa pessoal, recusa, cancelamento, aceite com criação de vínculo e seleção explícita do contexto correspondente. Empresas podem preparar equipes sem autorização administrativa aprovada. Verificação, encerramento e prontidão permanecem pendentes.
 
 ## Etapas 12.5 e 12.6
 
@@ -75,7 +78,7 @@ A validação integrada encerra a Etapa 12 no escopo demonstrativo definido pela
 
 ## Etapas 13.1–13.4
 
-Cadastro, consulta, edição, histórico mínimo e situação cadastral de veículos para autônomos, empresas e cooperativas. A frota registra capacidades declaradas por modalidade e pode ser preparada antes de solicitar a autorização. O incremento adia fotos, documentos, transferência, disponibilidade, tarifas, prontidão, pesquisa e designação.
+Cadastro, consulta, edição, histórico mínimo e situação cadastral de veículos para prestadores autônomos e empresas. A frota registra capacidades declaradas por modalidade e pode ser preparada antes de solicitar a autorização. O incremento adia fotos, documentos, transferência, disponibilidade, tarifas, prontidão, pesquisa e designação.
 
 ## Etapa 13.5 — Validação integrada
 
@@ -112,7 +115,7 @@ RF005–RF009 e RNF003 permanecem pendentes. O próximo módulo planejado
 ## Etapas 15.1–15.4 — Diagnóstico de prontidão
 
 A DEC-050 entrega consulta privada de condições cadastrais para
-autônomos, empresas e cooperativas, por modalidade e categoria.
+prestadores autônomos e empresas, por modalidade e categoria.
 O diagnóstico cruza identidade, intenção, autorização, regiões,
 dados profissionais, frota e tarifas. O estado cadastral é derivado
 e a compatibilidade motorista–veículo permanece não verificada.
@@ -221,7 +224,7 @@ Reserva, designação, execução, cancelamento e pagamento ficam fora.
 ### Etapas 19.1–19.4
 
 Designação e substituição equivalente pré-execução por autônomo,
-empresa e cooperativa. A designação confirmada move o frete para
+empresa. A designação confirmada move o frete para
 Pronto para iniciar, com declaração de disponibilidade e controle
 conservador por data civil. O controle pode bloquear viagens
 sequenciais no mesmo dia e deixar escapar trajetos entre datas.

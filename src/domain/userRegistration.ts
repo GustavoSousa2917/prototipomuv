@@ -1,4 +1,4 @@
-export const initialPurposes = ['requestFreight', 'offerFreight', 'linkedDriver'] as const
+export const initialPurposes = ['requestFreight', 'autonomous', 'company', 'linkedDriver'] as const
 
 type InitialPurpose = typeof initialPurposes[number]
 
@@ -33,7 +33,8 @@ export type User = {
   phone: string
   email: string
   credential: PasswordCredential
-  initialPurpose: InitialPurpose
+  initialPurpose: InitialPurpose | 'offerFreight'
+  initialGuidancePending?: boolean
   termsAndPrivacyAcceptedAt: string
   createdAt: string
   updatedAt: string
@@ -108,7 +109,7 @@ export function validatePasswordFields(password: string, passwordConfirmation: s
 
 export function validateRegistrationChoices(input: Pick<RegistrationInput, 'initialPurpose' | 'acceptedTerms'>): RegistrationErrors {
   const errors: RegistrationErrors = {}
-  if (!isInitialPurpose(input.initialPurpose)) errors.initialPurpose = 'Selecione uma finalidade inicial.'
+  if (!isInitialPurpose(input.initialPurpose)) errors.initialPurpose = 'Escolha seu perfil de atuação inicial.'
   if (input.acceptedTerms !== true) errors.acceptedTerms = 'Aceite os termos de uso e a política de privacidade.'
   return errors
 }

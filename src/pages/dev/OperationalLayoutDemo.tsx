@@ -31,7 +31,7 @@ const navigationItems: SidebarNavigationItem[] = [
 export default function OperationalLayoutDemo() {
   return (
     <OperationalLayout
-      areaLabel="Área do prestador"
+      areaLabel="Prestador autônomo"
       userName="João Ferreira"
       profileLabel="Prestador demonstrativo"
       homeTo={basePath}

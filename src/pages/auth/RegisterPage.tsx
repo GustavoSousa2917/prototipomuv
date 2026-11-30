@@ -1,5 +1,5 @@
 import StepIndicator from '../../components/common/StepIndicator'
-import { Package, Truck, UserRound } from 'lucide-react'
+import { initialProfileOptions } from '../../components/common/initialProfileOptions'
 import { useShowcaseVariant } from '../../dev/useShowcaseVariant'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -14,7 +14,6 @@ import RadioGroup from '../../components/ui/RadioGroup'
 import TextLink from '../../components/ui/TextLink'
 import {
   digitsOnly,
-  initialPurposes,
   validateRegistrationChoices,
   validateRegistrationDetails,
 } from '../../domain/userRegistration'
@@ -41,27 +40,6 @@ const detailFields = [
   { name: 'passwordConfirmation', label: 'Confirmar senha', type: 'password', autoComplete: 'new-password' },
 ] as const
 
-const purposeOptions = [
-  {
-    value: initialPurposes[0],
-    icon: Package,
-    label: 'Solicitar fretes',
-    description: 'Encontrar prestadores e solicitar transporte de pessoas ou encomendas.',
-  },
-  {
-    value: initialPurposes[1],
-    icon: Truck,
-    label: 'Oferecer serviços de frete',
-    description: 'Iniciar futuramente o processo para atuar como autônomo, empresa ou cooperativa.',
-  },
-  {
-    value: initialPurposes[2],
-    icon: UserRound,
-    label: 'Atuar como motorista vinculado',
-    description: 'Participar futuramente de operações de transporte por meio de vínculos com empresas ou cooperativas.',
-  },
-]
-
 function formatDetail(name: keyof RegistrationDetails, value: string) {
   const digits = digitsOnly(value)
   if (name === 'cpf' && /^[\d.\s-]+$/.test(value) && digits.length === 11) {
@@ -74,7 +52,8 @@ function formatDetail(name: keyof RegistrationDetails, value: string) {
 }
 
 export default function RegisterPage() {
-  const showPurpose = useShowcaseVariant() === 'purpose'
+  const showcaseVariant = useShowcaseVariant()
+  const showPurpose = showcaseVariant === 'purpose'
   const [step, setStep] = useState<1 | 2>(showPurpose ? 2 : 1)
   const [input, setInput] = useState(() => showPurpose ? {
     ...emptyInput, fullName: 'Pessoa Fictícia', email: 'cadastro@demo.muv.invalid',
@@ -82,7 +61,7 @@ export default function RegisterPage() {
   } : emptyInput)
   const [errors, setErrors] = useState<RegistrationErrors>({})
   const [processing, setProcessing] = useState(false)
-  const [registered, setRegistered] = useState(false)
+  const [registered, setRegistered] = useState(showcaseVariant === 'registered')
   const [submitError, setSubmitError] = useState('')
   const submitting = useRef(false)
   const focusRequested = useRef(false)
@@ -164,15 +143,15 @@ export default function RegisterPage() {
 
       {registered ? (
         <Card className="space-y-4">
-          <Alert variant="success" role="status">Sua conta foi cadastrada neste navegador.</Alert>
+          <Alert variant="success" role="status">Sua conta foi criada. Entre para continuar com o perfil escolhido.</Alert>
           <TextLink to="/login">Acessar a página de login</TextLink>
         </Card>
       ) : (
         <>
           <Card>
-            <StepIndicator current={step} labels={['Seus dados', 'Finalidade da conta']} />
+            <StepIndicator current={step} labels={['Seus dados', 'Perfil inicial']} />
             <h2 ref={headingRef} tabIndex={-1} className="mt-5 text-muv-h3 font-semibold">
-              {step === 1 ? 'Seus dados' : 'Como você deseja utilizar o MUV?'}
+              {step === 1 ? 'Seus dados' : 'Como deseja utilizar o MUV?'}
             </h2>
             <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={processing} className="mt-5 space-y-4">
               {step === 1 ? (
@@ -212,8 +191,9 @@ export default function RegisterPage() {
                 <>
                   <RadioGroup
                     name="initialPurpose"
-                    label="Finalidade inicial"
-                    options={purposeOptions}
+                    label="Escolha seu perfil de atuação inicial."
+                    orientation="horizontal"
+                    options={initialProfileOptions}
                     value={input.initialPurpose}
                     variant="card"
                     required
@@ -221,6 +201,7 @@ export default function RegisterPage() {
                     error={errors.initialPurpose}
                     onChange={(value) => updateField('initialPurpose', value)}
                   />
+                  <p className="text-muv-small text-muted">Você poderá adicionar outras atuações posteriormente, utilizando a mesma conta.</p>
                   <Checkbox
                     name="acceptedTerms"
                     label="Aceito os termos de uso e a política de privacidade."

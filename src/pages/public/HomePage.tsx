@@ -43,9 +43,8 @@ const steps = [
 ]
 
 const providerTypes = [
-  { icon: Truck, label: 'Motoristas autônomos' },
-  { icon: Building2, label: 'Empresas' },
-  { icon: UsersRound, label: 'Cooperativas' },
+  { icon: Truck, label: 'Prestador autônomo' },
+  { icon: Building2, label: 'Empresa' },
 ]
 
 const providerHighlights = [
@@ -59,7 +58,7 @@ const questions = [
   ['O que é o MUV?', 'É um protótipo acadêmico de uma plataforma que conecta clientes a prestadores de fretes de pessoas e encomendas.'],
   ['Quais tipos de frete posso solicitar?', 'O MUV prevê fretes de pessoas, para transporte de passageiros, e fretes de encomendas, para coleta e entrega de volumes.'],
   ['Como funciona a contratação?', 'O cliente escolhe um prestador antes de enviar a solicitação. O prestador pode aceitar o valor base, propor outro valor ou recusar. A contratação depende da confirmação do cliente.'],
-  ['Quem pode oferecer serviços?', 'Motoristas autônomos, empresas e cooperativas podem oferecer serviços nas modalidades autorizadas, desde que atendam às condições operacionais exigidas.'],
+  ['Quem pode oferecer serviços?', 'Prestadores autônomos e empresas podem oferecer serviços nas modalidades autorizadas, desde que atendam às condições operacionais exigidas.'],
   ['Posso solicitar fretes e também oferecer serviços?', 'Sim. A mesma conta pode atuar como cliente e prestador. A oferta de serviços depende da autorização por modalidade.'],
   ['O pagamento é realizado pela plataforma?', 'Não. O MUV não processa pagamentos.'],
 ]

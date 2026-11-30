@@ -482,10 +482,11 @@ function validAgreementHistory(freight: Record<string, unknown>, need: FreightNe
 }
 
 export const retryableStatuses = new Set<FreightRequest['status']>(['declinedByProvider', 'declinedByClient', 'closedByClient'])
-export function latestAttempt(rows: readonly FreightRequest[], clientId: string, needId: string) {
+export function latestAttempt(rows: readonly FreightRequest[], clientId: string, needId: string,
+  retiredPredecessors: ReadonlySet<string>) {
   const attempts = rows.filter((row) => row.clientId === clientId && row.needId === needId)
   const predecessors = new Set(attempts.map((row) => row.previousAttemptId))
-  return attempts.find((row) => !predecessors.has(row.id))
+  return attempts.find((row) => !predecessors.has(row.id) && !retiredPredecessors.has(row.id))
 }
 
 export type FreightRequest = Omit<LegacyFreightRequest, 'status'> & {

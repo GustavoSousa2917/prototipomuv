@@ -2,7 +2,7 @@ import { freightModalities } from './autonomousProvider'
 import type { FreightModality } from './autonomousProvider'
 import { digitsOnly, isValidEmail, isValidPhone, normalizeEmail } from './userRegistration'
 
-export const organizationKinds = { company: 'Empresa', cooperative: 'Cooperativa' } as const
+export const organizationKinds = { company: 'Empresa' } as const
 export type OrganizationKind = keyof typeof organizationKinds
 export const brazilianStates = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
 
@@ -53,7 +53,7 @@ type ErrorField = Exclude<keyof OrganizationRegistration, 'address'> | keyof Org
 export type OrganizationErrors = Partial<Record<ErrorField, string>>
 
 export function isOrganizationKind(value: unknown): value is OrganizationKind {
-  return value === 'company' || value === 'cooperative'
+  return value === 'company'
 }
 
 export function normalizeCnpj(value: string) {

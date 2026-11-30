@@ -1,3 +1,4 @@
+import { splitRetiredStore, writeWithRetired } from './retiredRecords'
 import { emitActivityChange } from './emitActivityChange'
 import type { DriverLink } from '../domain/driverLink'
 import { isDriverVerificationCollection } from '../domain/driverVerification'
@@ -12,10 +13,10 @@ function validate(value: unknown, links: readonly DriverLink[]) {
 
 export const driverVerificationRepository = {
   read(links: readonly DriverLink[]) {
-    return validate(JSON.parse(localStorage.getItem(driverVerificationStorageKey) ?? '[]'), links)
+    return validate(splitRetiredStore(driverVerificationStorageKey, 'organization').active, links)
   },
   write(decisions: DriverVerification[], links: readonly DriverLink[]) {
-    localStorage.setItem(driverVerificationStorageKey, JSON.stringify(validate(decisions, links)))
+    writeWithRetired(driverVerificationStorageKey, 'organization', validate(decisions, links))
     emitActivityChange()
   },
 }

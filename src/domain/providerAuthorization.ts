@@ -6,7 +6,7 @@ import { isFreightModality } from './serviceRegion'
 export const authorizationStatuses = { PENDING: 'Pendente', APPROVED: 'Aprovada', REJECTED: 'Rejeitada' } as const
 export type AuthorizationStatus = keyof typeof authorizationStatuses
 
-export const providerTypes = { autonomous: 'Autônomo', company: 'Empresa', cooperative: 'Cooperativa' } as const
+export const providerTypes = { autonomous: 'Prestador autônomo', company: 'Empresa' } as const
 export const authorizationModalities: readonly FreightModality[] = ['PESSOA', 'ENCOMENDA']
 export const autonomousFields = ['Nome', 'CPF', 'Telefone', 'E-mail', 'CNH', 'Categoria', 'Validade da CNH', 'EAR declarado'] as const
 export const organizationFields = ['Razão social', 'Nome fantasia', 'CNPJ', 'Telefone comercial', 'E-mail comercial',

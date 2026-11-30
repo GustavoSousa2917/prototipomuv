@@ -44,7 +44,7 @@ export function queryLostProperty(audience: LostAudience, id?: string) {
       .map(({ actorId, linkId, provider, returned, ...item }) => ({
         ...item, returned: returned && { recipient: returned.recipient, date: returned.date, at: returned.at,
           registeredBy: returned.actorId === current.id ? 'Você' : 'Responsável pelo prestador' }, canReturn: !current.linkId && !returned,
-        registeredBy: actorId === current.id ? 'Você' : linkId ? 'Motorista vinculado' : provider.kind === 'autonomous' ? 'Autônomo' : 'Responsável',
+        registeredBy: actorId === current.id ? 'Você' : linkId ? 'Motorista vinculado' : provider.kind === 'autonomous' ? 'Prestador autônomo' : 'Responsável',
       }))
     return { kind: 'ready', data } as const
   } catch {

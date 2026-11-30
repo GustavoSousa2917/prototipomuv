@@ -11,11 +11,10 @@ export const demoAccounts = [
   { key: 'cliente', name: 'Cliente Demonstração', cpf: '70000000159', contexts: [] },
   { key: 'autonomo', name: 'Autônomo Demonstração', cpf: '70000000230', contexts: [{ kind: 'autonomous' }] },
   { key: 'empresa', name: 'Empresa Demonstração', cpf: '70000000310', contexts: [{ kind: 'company', organizationId: 'empresa-a' }] },
-  { key: 'cooperativa', name: 'Cooperativa Demonstração', cpf: '70000000400', contexts: [{ kind: 'cooperative', organizationId: 'coop-a' }] },
   { key: 'motorista', name: 'Motorista Demonstração', cpf: '70000000582', contexts: [{ kind: 'linkedDriver', linkId: 'vinculo-a' }] },
   { key: 'multiperfil', name: 'Multiperfil Demonstração', cpf: '70000000663', contexts: [{ kind: 'autonomous' }, { kind: 'linkedDriver', linkId: 'vinculo-b' }] },
-  { key: 'multiorganizacao', name: 'Multiorganização Demonstração', cpf: '70000000744', contexts: [{ kind: 'company', organizationId: 'empresa-a' }, { kind: 'company', organizationId: 'empresa-b' }, { kind: 'cooperative', organizationId: 'coop-b' }] },
-  { key: 'admin', name: 'Administração Demonstração', cpf: '70000000825', contexts: [{ kind: 'admin' }] },
+  { key: 'multiorganizacao', name: 'Multiorganização Demonstração', cpf: '70000000744', contexts: [{ kind: 'company', organizationId: 'empresa-a' }, { kind: 'company', organizationId: 'empresa-b' }] },
+  { key: 'admin', name: 'Administrador Demonstração', cpf: '70000000825', contexts: [{ kind: 'admin' }] },
 ] as const satisfies readonly { key: string; name: string; cpf: string; contexts: readonly AssignedContext[] }[]
 
 export function demoAccountEmail(key: string) {

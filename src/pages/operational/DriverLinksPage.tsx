@@ -167,7 +167,7 @@ function DriverInvitations({ userId }: { userId: string }) {
   const professional = profile.kind === 'ready' && profile.professional
   return <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 [overflow-wrap:anywhere]">
     <Link className={linkStyle} to={driverProfessionalRoute}>Voltar ao perfil profissional</Link>
-    <PageHeader title="Convites recebidos" description="Aceite ou recuse convites de empresas e cooperativas." />
+    <PageHeader title="Convites recebidos" description="Aceite ou recuse convites de empresas." />
     {flow.feedback}
     {data.kind !== 'ready' ? <Alert role="alert" variant="danger">{readError}</Alert> : <>
       {profile.kind !== 'ready' && <Alert variant="warning">Dados profissionais indisponíveis para aceite.</Alert>}
@@ -206,7 +206,7 @@ export function DriverInvitationsPage() {
 export function OrganizationDriversPage() {
   const { user, access } = useAuth()
   const active = access?.activeContext
-  if (!user || (active?.kind !== 'company' && active?.kind !== 'cooperative')) return null
+  if (!user || active?.kind !== 'company') return null
   return <OrganizationDrivers key={user.id + ':' + contextKey(active)} userId={user.id}
     organization={{ kind: active.kind, organizationId: active.organizationId }} />
 }

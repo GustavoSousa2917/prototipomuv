@@ -55,6 +55,7 @@ export async function registerUser(input: RegistrationInput): Promise<Registrati
       email,
       credential,
       initialPurpose,
+      initialGuidancePending: true,
       termsAndPrivacyAcceptedAt: timestamp,
       createdAt: timestamp,
       updatedAt: timestamp,

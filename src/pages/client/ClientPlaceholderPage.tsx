@@ -32,7 +32,7 @@ export default function ClientPlaceholderPage({
     <div className="space-y-6">
 
       <PageHeader
-        eyebrow="Área do cliente"
+        eyebrow="Cliente"
         title={title}
         description={description}
       />

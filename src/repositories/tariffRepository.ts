@@ -1,3 +1,4 @@
+import { splitRetiredStore, writeWithRetired } from './retiredRecords'
 import { isTariff, tariffKey } from '../domain/tariff'
 import type { Tariff } from '../domain/tariff'
 
@@ -14,9 +15,9 @@ function validate(value: unknown): Tariff[] {
 
 export const tariffRepository = {
   read() {
-    return validate(JSON.parse(localStorage.getItem(tariffStorageKey) ?? '[]'))
+    return validate(splitRetiredStore(tariffStorageKey, 'provider').active)
   },
   write(tariffs: Tariff[]) {
-    localStorage.setItem(tariffStorageKey, JSON.stringify(validate(tariffs)))
+    writeWithRetired(tariffStorageKey, 'provider', validate(tariffs))
   },
 }

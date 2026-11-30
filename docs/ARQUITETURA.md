@@ -404,8 +404,7 @@ demonstração. É necessário um contexto seguro para Web Crypto.
 ### Contas e contextos de atuação
 
 `src/domain/accountAccess.ts` modela os contextos cliente, autônomo,
-empresa, cooperativa, motorista vinculado e administração. Empresa e
-cooperativa carregam o ID da organização. Motorista vinculado carrega
+empresa, motorista vinculado e administrador. Empresa carrega o ID da organização. Motorista vinculado carrega
 o ID do vínculo. As capacidades desta entrega identificam somente o
 ambiente correspondente ao contexto ativo.
 
@@ -419,8 +418,7 @@ contexto administrativo. Atribuições administrativas conflitantes
 bloqueiam a resolução de contextos daquela conta.
 
 `src/services/accountAccess.ts` deriva cliente para contas comuns
-novas ou legadas, sem alterar `muv.users.v1`. A finalidade inicial
-permanece apenas informativa. O repositório de seleção guarda
+novas ou legadas, sem alterar `muv.users.v1`. A escolha inicial orienta o encaminhamento sem conceder acesso. O repositório de seleção guarda
 `{ userId, contextKey }` em `muv.activeContext.v1` no sessionStorage.
 A restauração revalida a conta e a seleção. A ausência ou falha
 de leitura da seleção usa o contexto padrão permitido. Se o
@@ -452,11 +450,10 @@ cliente e operacionais oferecem seleção explícita e logout.
 | Contexto | Capacidade | Ambiente |
 |---|---|---|
 | Cliente | `accessClient` | `/cliente` |
-| Autônomo | `accessAutonomous` | `/prestador/autonomo` |
+| Prestador autônomo | `accessAutonomous` | `/prestador/autonomo` |
 | Empresa | `accessCompany` | `/prestador/empresa` |
-| Cooperativa | `accessCooperative` | `/prestador/cooperativa` |
 | Motorista vinculado | `accessLinkedDriver` | `/motorista` |
-| Administração | `accessAdmin` | `/admin` |
+| Administrador | `accessAdmin` | `/admin` |
 
 `AccessGuard` usa essa política nos ramos que correspondem às
 rotas válidas. Exibe carregamento durante a inicialização. Depois,
@@ -484,15 +481,14 @@ alterada pelo fluxo de recuperação é preservada.
 | Conta | E-mail demonstrativo |
 |---|---|
 | Cliente | `cliente@demo.muv.invalid` |
-| Autônomo | `autonomo@demo.muv.invalid` |
+| Prestador autônomo | `autonomo@demo.muv.invalid` |
 | Empresa | `empresa@demo.muv.invalid` |
-| Cooperativa | `cooperativa@demo.muv.invalid` |
-| Motorista | `motorista@demo.muv.invalid` |
+| Motorista vinculado | `motorista@demo.muv.invalid` |
 | Multiperfil | `multiperfil@demo.muv.invalid` |
 | Multiorganização | `multiorganizacao@demo.muv.invalid` |
-| Administração exclusiva | `admin@demo.muv.invalid` |
+| Administrador | `admin@demo.muv.invalid` |
 
-Os ambientes de empresa, cooperativa e motorista representam a
+Os ambientes de empresa e motorista representam a
 atuação ativa. Os módulos ainda não carregam registros de organização
 ou vínculo. Serviços futuros poderão exigir escopo específico na
 mesma política. A validação de escopo isolada não equivale à proteção
@@ -652,7 +648,7 @@ Os ambientes operacionais compartilham a mesma
 estrutura visual, diferenciando-se pelos itens
 de navegação e pela identificação do perfil.
 
-Empresas e cooperativas reutilizam a estrutura
+Empresas reutilizam a estrutura
 funcional dos prestadores organizacionais.
 
 ### Limitações temporárias
@@ -684,7 +680,7 @@ A DEC-038 estabelece que cada solicitação encaminhada tem um único
 prestador, selecionado pelo cliente após a pesquisa de compatibilidade.
 O cálculo usa as tarifas do destinatário. A resposta do prestador e a
 decisão final do cliente pertencem à mesma solicitação. A confirmação
-gera o frete, e empresas e cooperativas designam os recursos depois.
+gera o frete, e empresas designam os recursos depois.
 
 Uma recusa encerra o registro. O reaproveitamento dos dados cria uma
 nova solicitação direcionada e preserva o registro anterior. O domínio
@@ -731,7 +727,7 @@ ou veículo nesta etapa.
 
 ## Cadastro e contextos organizacionais
 
-Empresa e cooperativa compartilham o mesmo domínio e formulário.
+O cadastro de Empresa reutiliza o formulário organizacional.
 `muv.organizations.v1` contém duas coleções: organizações e associações
 de responsabilidade. A organização conserva ID, tipo, CNPJ, razão
 social, nome fantasia opcional, telefone e e-mail comerciais, endereço
@@ -776,7 +772,7 @@ respectivos módulos.
 ## Regiões de atendimento
 
 `ProviderReference` identifica o autônomo pelo ID profissional e a
-empresa ou cooperativa pelo tipo e ID organizacional. O serviço resolve
+empresa pelo tipo e ID organizacional. O serviço resolve
 a conta pela sessão e usa o contexto ativo para identificar a atuação.
 Confere a capacidade na política centralizada e valida titularidade
 ou associação de responsabilidade no cadastro persistido. Uma atribuição
@@ -1208,3 +1204,21 @@ como `CardRoute` e `CardRating`. As rotas funcionais continuam usando as
 guardas e serviços existentes. As prévias da Central usam roteador e
 armazenamento isolados em memória, enquanto as rotas reais exercitam a
 persistência simulada no navegador.
+
+## Compatibilidade local da DEC-061
+
+`muv.users.v1` aceita os valores anteriores e os dois novos valores
+profissionais. Novos cadastros marcam a orientação inicial como
+pendente. O login autenticado consome a marca por conta, sob a
+serialização existente. A marca não participa da resolução de contextos.
+Falha ao gravar a marca pode repetir a orientação em outro login.
+
+Os repositórios projetam as atuações vigentes e preservam registros
+retirados nas próprias chaves quando há uma gravação válida. O filtro
+abrange atribuições, organizações e responsabilidades, convites e
+vínculos, verificações, autorizações, regiões, veículos, tarifas,
+solicitações e achados e perdidos. O agregado comercial conserva os
+registros retirados e valida a continuidade entre tentativas mistas
+pelas referências anteriores. Notificações, histórico e pós-serviço
+partem das consultas vigentes. A fonte comercial v1 permanece intacta.
+Os cenários novos são fictícios e as prévias têm armazenamento isolado.

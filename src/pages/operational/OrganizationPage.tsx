@@ -17,7 +17,7 @@ import Select from '../../components/ui/Select'
 import { environmentRoutes, organizationRegistrationRoutes, serviceRegionRoutes } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
 import { freightModalities } from '../../domain/autonomousProvider'
-import { brazilianStates, isOrganizationKind, organizationKinds } from '../../domain/organization'
+import { brazilianStates, organizationKinds } from '../../domain/organization'
 import type { Organization, OrganizationErrors, OrganizationInput, OrganizationKind } from '../../domain/organization'
 import { readOrganizationRegistrant, readOwnOrganization, registerOrganization, updateOwnOrganization } from '../../services/organizations'
 
@@ -32,11 +32,9 @@ const addressFields = [
 const linkStyle = 'inline-block font-semibold text-primary underline underline-offset-2'
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 
-function OrganizationForm({ userId, organization, kind, onKindChange, onSaved, onCancel }: {
+function OrganizationForm({ userId, organization, onSaved, onCancel }: {
   userId: string
   organization?: Organization
-  kind: OrganizationKind
-  onKindChange: (kind: OrganizationKind) => void
   onSaved: (id: string) => void
   onCancel?: () => void
 }) {
@@ -72,7 +70,7 @@ function OrganizationForm({ userId, organization, kind, onKindChange, onSaved, o
     setFailure('')
     const result = organization
       ? await updateOwnOrganization(userId, organization.id, input)
-      : await registerOrganization(userId, { ...input, kind, cnpj, acceptsResponsibility })
+      : await registerOrganization(userId, { ...input, kind: 'company', cnpj, acceptsResponsibility })
     pending.current = false
     setBusy(false)
     if (result.kind === 'saved') onSaved(result.organizationId)
@@ -86,14 +84,8 @@ function OrganizationForm({ userId, organization, kind, onKindChange, onSaved, o
     <form ref={form} onSubmit={submit} noValidate aria-busy={busy} className="space-y-4">
       {failure && <div ref={feedback} tabIndex={-1}><Alert role="alert" variant="danger">{failure}</Alert></div>}
       <Card className="space-y-3">
-        <CardHeading wrapIdentity title="Identificação da organização" icon={actingContextIcons[kind]} />
+        <CardHeading wrapIdentity title="Identificação da empresa" icon={actingContextIcons.company} />
         <div className="grid gap-3 sm:grid-cols-2">
-          {organization ? <Input label="Tipo organizacional" readOnly value={organizationKinds[organization.kind]} /> : (
-            <Select name="kind" label="Tipo organizacional" required disabled={busy} value={kind} error={errors.kind}
-              onChange={(event) => { if (isOrganizationKind(event.target.value)) onKindChange(event.target.value) }}>
-              {Object.entries(organizationKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </Select>
-          )}
           <Input name="cnpj" label="CNPJ" autoCapitalize="characters" spellCheck={false} required
             value={organization?.cnpj ?? cnpj} readOnly={busy || !!organization} error={errors.cnpj}
             onChange={(event) => setCnpj(event.target.value)} />
@@ -140,7 +132,7 @@ function OrganizationForm({ userId, organization, kind, onKindChange, onSaved, o
           error={errors.acceptsResponsibility} onChange={(event) => setAcceptsResponsibility(event.target.checked)} />
       </Card>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" loading={busy}>{organization ? 'Salvar alterações' : 'Cadastrar organização'}</Button>
+        <Button type="submit" loading={busy}>{organization ? 'Salvar alterações' : 'Cadastrar empresa'}</Button>
         {onCancel
           ? <Button variant="secondary" disabled={busy} onClick={onCancel}>Cancelar</Button>
           : <Link to="/prestador" className={linkStyle}>Cancelar</Link>}
@@ -197,9 +189,8 @@ function OrganizationContent({ userId, kind, organizationId }: { userId: string;
   const heading = useRef<HTMLHeadingElement>(null)
   const confirmation = useRef<HTMLDivElement>(null)
   const active = access?.activeContext
-  const [selectedKind, setSelectedKind] = useState(kind)
-  const KindIcon = actingContextIcons[selectedKind]
-  const kindLabel = organizationKinds[selectedKind].toLowerCase()
+  const KindIcon = actingContextIcons[kind]
+  const kindLabel = organizationKinds[kind].toLowerCase()
   const savedContexts = access?.contexts.filter((item) => 'organizationId' in item && item.organizationId === savedId) ?? []
 
   useEffect(() => {
@@ -242,7 +233,7 @@ function OrganizationContent({ userId, kind, organizationId }: { userId: string;
               <Link to={active ? environmentRoutes[active.kind] : '/prestador'} className={linkStyle}>Continuar no contexto atual</Link>
             </Card>
           ) : account && (!organizationId || editing) ? (
-            <OrganizationForm userId={userId} organization={organization} kind={selectedKind} onKindChange={setSelectedKind} onSaved={saved}
+            <OrganizationForm userId={userId} organization={organization} onSaved={saved}
               onCancel={organizationId ? () => setEditing(false) : undefined} />
           ) : organization ? (
             <>
@@ -255,7 +246,7 @@ function OrganizationContent({ userId, kind, organizationId }: { userId: string;
           ) : result?.kind === 'missing' ? (
             <Alert>
               Este contexto demonstrativo ainda não possui cadastro organizacional.
-              <Link to={organizationRegistrationRoutes[kind]} className={`mt-2 block ${linkStyle}`}>Cadastrar organização</Link>
+              <Link to={organizationRegistrationRoutes[kind]} className={`mt-2 block ${linkStyle}`}>Cadastrar empresa</Link>
             </Alert>
           ) : <Alert role="alert" variant="danger">Não foi possível consultar os dados organizacionais no contexto atual.</Alert>}
         </div>
@@ -269,6 +260,6 @@ export default function OrganizationPage({ register }: { register?: Organization
   if (!user) return null
   if (register) return <main className="px-4 py-6"><OrganizationContent key={`${user.id}:${register}`} userId={user.id} kind={register} /></main>
   const active = access?.activeContext
-  if (!active || (active.kind !== 'company' && active.kind !== 'cooperative')) return null
+  if (active?.kind !== 'company') return null
   return <OrganizationContent key={`${user.id}:${active.organizationId}`} userId={user.id} kind={active.kind} organizationId={active.organizationId} />
 }

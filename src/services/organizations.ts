@@ -30,9 +30,9 @@ function scopedOrganization(expectedUserId: string, organizationId: string) {
 
   const access = resolveAccountAccess(account.id, false, false)
   const active = access.activeContext
-  if (!active || (active.kind !== 'company' && active.kind !== 'cooperative')) return { kind: 'denied' } as const
+  if (active?.kind !== 'company') return { kind: 'denied' } as const
   const decision = decideAccess({ user: account, access }, {
-    capabilities: [active.kind === 'company' ? 'accessCompany' : 'accessCooperative'],
+    capabilities: ['accessCompany'],
     scope: { organizationId },
   })
   if (decision.kind !== 'allowed') return { kind: 'denied' } as const

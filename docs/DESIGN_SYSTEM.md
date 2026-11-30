@@ -507,3 +507,14 @@ a atuação em uso separadamente da escolha a confirmar. Convites, vínculos,
 verificação e vigência da CNH usam rótulos próprios, pois representam
 situações distintas. Minha conta agrupa dados editáveis e ações cadastrais
 na mesma área.
+
+## Perfil inicial (DEC-061)
+
+O cadastro e o exemplo RadioGroup reutilizam os mesmos quatro cards,
+com ícone específico, rótulo, descrição, indicador nativo, foco de
+teclado e destaque visual. Na abertura não há opção marcada. Em telas
+estreitas os cards ficam empilhados. Os demais exemplos e a identidade
+visual da DEC-060 continuam vigentes. Exemplos organizacionais usam Empresa.
+
+O catálogo oferece 58 exemplos em quatro categorias. O novo seletor foi
+incorporado ao exemplo existente de RadioGroup.

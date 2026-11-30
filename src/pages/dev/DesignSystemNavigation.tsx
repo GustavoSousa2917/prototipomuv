@@ -62,7 +62,7 @@ function NavigationDialog({ label, title, icon: Icon, children }: { label: strin
 export function AuthenticatedHeader() {
   return <div className="ds-nav-frame">
     <header className="ds-nav-header">
-      <div className="ds-row"><Logo /><span className="ds-auth-context"><strong>Área do cliente</strong><span>Lia Santos</span></span></div>
+      <div className="ds-row"><Logo /><span className="ds-auth-context"><strong>Cliente</strong><span>Lia Santos</span></span></div>
       <nav className="ds-row" aria-label="Ações da conta fictícia">
         <NavigationDialog icon={Bell} label="Notificações" title="Notificações da conta fictícia"><Notifications /></NavigationDialog>
         <NavigationDialog icon={UserRound} label="Conta" title="Menu da conta fictícia"><AccountMenu /></NavigationDialog>
@@ -119,7 +119,7 @@ export function Breadcrumbs() {
   return <nav aria-label="Caminho da página de exemplo">
     <ol className="ds-row ds-breadcrumbs">
       <li><a className="ds-text-link" href="#navegacao">Catálogo de navegação</a></li>
-      <li><ChevronRight size={16} aria-hidden="true" /><a className="ds-text-link" href="#cabecalho-autenticado">Área do cliente</a></li>
+      <li><ChevronRight size={16} aria-hidden="true" /><a className="ds-text-link" href="#cabecalho-autenticado">Cliente</a></li>
       <li><ChevronRight size={16} aria-hidden="true" /><span aria-current="page" className="font-semibold">Meus fretes</span></li>
     </ol>
   </nav>

@@ -182,7 +182,7 @@ export function OrganizationDriverDetailPage() {
   const { linkId } = useParams()
   const { user, access } = useAuth()
   const context = access?.activeContext
-  if (!user || !linkId || (context?.kind !== 'company' && context?.kind !== 'cooperative')) return null
+  if (!user || !linkId || context?.kind !== 'company') return null
   const actor = { kind: 'organization', userId: user.id, organization: { kind: context.kind, organizationId: context.organizationId } } as const
   const result = readDriverLinkDetails(actor, linkId)
   return <div className="space-y-4">

@@ -937,3 +937,20 @@ O responsável aceitou os resultados da Etapa 24.8 para o escopo acadêmico
 e autorizou a consolidação das Etapas 24.5 a 24.8 na Etapa 24.9. A aceitação
 abrange as evidências e as limitações registradas na matriz de cobertura.
 A publicação é manual e o merge depende de autorização específica.
+
+## DEC-061 — Perfis públicos, continuidade do cadastro e retirada da cooperativa
+
+Aprovada pelo responsável no escopo de adequação dos cadastros. A conta
+comum mantém o perfil Cliente e pode acumular atuações. Administrador
+permanece exclusivo e provisionado fora do cadastro público.
+
+| ID | Disposição aprovada | Disposições superadas |
+|---|---|---|
+| DEC-061.1 | A segunda etapa do cadastro exige a escolha explícita de Cliente, Prestador autônomo, Empresa ou Motorista vinculado. Mantém dados pessoais na primeira etapa e o aceite obrigatório dos termos e da política de privacidade. | DEC-039.3, que previa três finalidades. |
+| DEC-061.2 | Na primeira autenticação após o cadastro, encaminhar ao painel do cliente ou diretamente ao cadastro específico do perfil escolhido. A orientação não habilita permissões, vínculos ou autorizações. A área do prestador continua disponível para adicionar atuações e para contas anteriores com a finalidade de oferecer fretes. | Parte da DEC-040.4 que dirigia toda conta comum ao cliente logo após o primeiro login. DEC-040.5 permanece aplicável às inclusões posteriores. |
+| DEC-061.3 | Retirar a cooperativa do domínio ativo, das operações, rotas, permissões, cadastros, Central e Design System. As regras equivalentes de autônomo e empresa continuam vigentes. | Menções à inclusão da cooperativa na DEC-007.1, DEC-038.1 e .7, DEC-040.9, DEC-041.1, DEC-042, P12-09 da DEC-046, P15-06 da DEC-050, P19-03 da DEC-055 e P23-03 da DEC-059. Abrange também as disposições derivadas que incluíam esse ator. |
+| DEC-061.4 | Manter os registros legados na origem. Excluir das operações os registros do tipo retirado e suas dependências. Preservar contas, registros das demais atuações e a finalidade legada de oferta de fretes. | Nenhuma autorização para conversão ou exclusão de dados. A destinação definitiva do histórico depende de decisão específica. |
+
+As decisões anteriores, referências acadêmicas, PDF, Figma e diagramas
+permanecem disponíveis para rastreabilidade. O perfil inicial não altera
+os critérios de seleção de contexto nem as verificações profissionais.

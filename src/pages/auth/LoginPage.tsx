@@ -53,7 +53,8 @@ export default function LoginPage() {
     setProcessing(false)
 
     if (result.kind === 'authenticated') {
-      navigate(protectedReturn(location.state?.returnTo) ?? result.destination, { replace: true })
+      const destination = result.initialGuidance ? result.destination : protectedReturn(location.state?.returnTo) ?? result.destination
+      navigate(destination, { replace: true, state: { initialGuidance: result.initialGuidance } })
       return
     }
 

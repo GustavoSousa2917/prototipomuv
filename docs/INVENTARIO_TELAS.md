@@ -156,15 +156,15 @@ Agrupamento de 39 conjuntos da análise inicial; numeração das capturas em ord
 
 ### Etapas 12.3–12.4
 
-T28 foi adaptada para Motoristas nos ambientes de empresa e cooperativa, Convites recebidos em `/conta/motorista/convites` e consulta do vínculo selecionado em `/motorista/vinculos`. T29 mantém o cadastro pelo titular conforme DEC-045. A verificação e o encerramento foram entregues em 12.5–12.6.
+T28 foi adaptada para Motoristas no ambiente de empresa, Convites recebidos em `/conta/motorista/convites` e consulta do vínculo selecionado em `/motorista/vinculos`. T29 mantém o cadastro pelo titular conforme DEC-045. A verificação e o encerramento foram entregues em 12.5–12.6.
 
-A21 está implementada nas rotas `/prestador/{empresa,cooperativa}/motoristas/:linkId`. O motorista acompanha o vínculo selecionado em `/motorista/vinculos` e o histórico próprio em `/conta/motorista/vinculos`. A lista T28 agrupa ativos e encerrados.
+A21 está implementada nas rotas `/prestador/empresa/motoristas/:linkId`. O motorista acompanha o vínculo selecionado em `/motorista/vinculos` e o histórico próprio em `/conta/motorista/vinculos`. A lista T28 agrupa ativos e encerrados.
 
 ### Etapas 13.1–13.4
 
-T19 serve de referência à entrada Veículos, separada de Tarifas. T20 contribui com dados e capacidades, com documentos, fotos e tarifas adiados. T23, T24 e A26 são atendidas pelas rotas de lista, cadastro, detalhe e edição em `/prestador/{autonomo,empresa,cooperativa}/veiculos` e suas subrotas.
+T19 serve de referência à entrada Veículos, separada de Tarifas. T20 contribui com dados e capacidades, com documentos, fotos e tarifas adiados. T23, T24 e A26 são atendidas pelas rotas de lista, cadastro, detalhe e edição em `/prestador/{autonomo,empresa}/veiculos` e suas subrotas.
 
-A25 usa as rotas `/prestador/{autonomo,empresa,cooperativa}/tarifas` e
+A25 usa as rotas `/prestador/{autonomo,empresa}/tarifas` e
 suas subrotas de cadastro, detalhe e edição. A entrada de T19 e os
 campos de mínimo e preço por km de T20 foram adaptados à DEC-049.
 T08 permanece referência para comparação de estimativas na busca.
@@ -172,7 +172,7 @@ T08 permanece referência para comparação de estimativas na busca.
 ### Etapas 15.1–15.4
 
 Prontidão está disponível em
-`/prestador/{autonomo,empresa,cooperativa}/prontidao`. O diagnóstico
+`/prestador/{autonomo,empresa}/prontidao`. O diagnóstico
 privado agrega a situação administrativa vista em T06 e T39 e
 condições relacionadas ao perfil, à equipe, à frota e às tarifas
 (T19, T20, T23, T28 e T29). As capturas originais ilustram estados
@@ -262,16 +262,16 @@ A rota de origem de cada etapa transitória inicia o fluxo normal. Notificaçõe
 |---|---|
 | `/cliente/prestadores` | `/cliente/solicitar-frete` |
 | `/cliente/seja-prestador` | `/prestador` |
-| `/{cliente,prestador/autonomo,prestador/empresa,prestador/cooperativa,motorista,admin}/conta` | `/conta` |
+| `/{cliente,prestador/autonomo,prestador/empresa,motorista,admin}/conta` | `/conta` |
 | `/motorista/historico` | `/motorista/fretes` |
 
 `/dev/showcase-preview` é a entrada técnica do quadro da Central. As páginas acadêmicas públicas são `/termos-de-uso` e `/privacidade`. As quatro rotas administrativas provisórias foram removidas.
 
-O catálogo final tem 151 entradas e 14 módulos, incluindo exemplos para os seis estados das solicitações, sete estados operacionais e detalhes de achados e perdidos nas quatro atuações autorizadas. As referências T/A continuam apontando às capturas originais e às adaptações aprovadas. A Central é a página que contém o catálogo, e a entrada do quadro é documentada como rota técnica.
+O catálogo da Etapa 23 registrou 151 entradas e 14 módulos, incluindo exemplos para os seis estados das solicitações, sete estados operacionais e detalhes de achados e perdidos nas quatro atuações autorizadas. As referências T/A continuam apontando às capturas originais e às adaptações aprovadas. A Central é a página que contém o catálogo, e a entrada do quadro é documentada como rota técnica.
 
 ## Atualização da Etapa 24
 
-A Central preserva as 151 entradas em 14 módulos e as referências T/A.
+A Central preservava as 151 entradas na Etapa 24 em 14 módulos e as referências T/A.
 O catálogo combina pesquisa com seleção de módulo. As prévias apresentam
 perfil, navegação anterior e próxima, tela cheia e retorno ao catálogo com
 filtros preservados. O Design System inclui a prévia de acessibilidade e
@@ -285,3 +285,17 @@ pendência de teste. Os 58 exemplos do Design System pertencem ao
 catálogo de componentes. A
 [matriz de cobertura](evidencias/design-system/etapa-24-8/MATRIZ.csv)
 registra as evidências por entrada e indica onde houve teste em rota real.
+
+## Adequação dos cadastros (DEC-061)
+
+T03 tem três estados demonstráveis, dados pessoais, perfil inicial e
+confirmação. T02 autentica e encaminha ao painel Cliente ou ao cadastro
+específico. A20 reúne Prestador autônomo e Empresa. T29 é o destino de
+Motorista vinculado. T06 e A23 mostram as atuações disponíveis e os
+atalhos para novas atuações. As referências T/A e capturas originais
+continuam históricas, inclusive onde apresentam a cooperativa.
+
+A Central reúne 125 entradas em 13 módulos, com 110 endereços distintos
+e 15 variantes de prévia. O Design System reúne 58 exemplos em quatro categorias, com 23 componentes
+básicos, 20 famílias de cards, sete fundamentos e oito exemplos de
+navegação. O RadioGroup existente passou a demonstrar os quatro perfis.

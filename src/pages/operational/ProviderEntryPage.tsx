@@ -12,7 +12,7 @@ import { contextLabel } from '../../domain/accountAccess'
 
 export default function ProviderEntryPage() {
   const { access, user } = useAuth()
-  const contexts = access?.contexts.filter(({ kind }) => kind === 'autonomous' || kind === 'company' || kind === 'cooperative') ?? []
+  const contexts = access?.contexts.filter(({ kind }) => kind === 'autonomous' || kind === 'company') ?? []
   const active = access?.activeContext
 
   const registration = user && readOwnProfessionalRegistration(user.id)
@@ -25,7 +25,7 @@ export default function ProviderEntryPage() {
           <h2 className="text-muv-h3 font-bold">Acessar atuação</h2>
           <ContextChoices contexts={contexts} />
         </Card>}
-        <section className="space-y-3" aria-label="Tipos de prestador">
+        <section className="grid items-start gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2" aria-label="Adicionar atuação">
           <Card className="space-y-3">
             <CardHeading wrapIdentity title="Prestador autônomo" icon={actingContextIcons.autonomous} />
             {registration?.kind === 'ready' ? (
@@ -34,16 +34,10 @@ export default function ProviderEntryPage() {
               </TextLink>
             ) : <p className="text-muted">Cadastro profissional indisponível no momento.</p>}
           </Card>
-          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-            <Card className="space-y-3">
-              <CardHeading wrapIdentity title="Empresa" icon={actingContextIcons.company} />
-              <TextLink to={organizationRegistrationRoutes.company}>Cadastrar empresa</TextLink>
-            </Card>
-            <Card className="space-y-3">
-              <CardHeading wrapIdentity title="Cooperativa" icon={actingContextIcons.cooperative} />
-              <TextLink to={organizationRegistrationRoutes.cooperative}>Cadastrar cooperativa</TextLink>
-            </Card>
-          </div>
+          <Card className="space-y-3">
+            <CardHeading wrapIdentity title="Empresa" icon={actingContextIcons.company} />
+            <TextLink to={organizationRegistrationRoutes.company}>Cadastrar empresa</TextLink>
+          </Card>
         </section>
       </div>
       <TextLink to={active ? environmentRoutes[active.kind] : '/'}>Voltar ao meu ambiente</TextLink>

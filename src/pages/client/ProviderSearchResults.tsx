@@ -1,6 +1,6 @@
 import VehicleCategoryIllustration from '../../components/common/VehicleCategoryIllustration'
 import { CardAmount } from '../../components/common/CardContent'
-import { Building2, Car, UserRound, UsersRound } from 'lucide-react'
+import { Building2, Car, UserRound } from 'lucide-react'
 import CardHeading from '../../components/common/CardHeading'
 import Badge from '../../components/ui/Badge'
 import { useEffect, useRef } from 'react'
@@ -55,8 +55,8 @@ export function SearchCategories({ result, disabled, choose }: {
   </ul>
 }
 
-const providerIcons = { autonomous: UserRound, company: Building2, cooperative: UsersRound }
-const providerNames = { autonomous: 'Prestador autônomo', company: 'Empresa', cooperative: 'Cooperativa' }
+const providerIcons = { autonomous: UserRound, company: Building2 }
+const providerNames = { autonomous: 'Prestador autônomo', company: 'Empresa' }
 
 export function ProviderCard({ candidate, selected, stale, disabled, select }: {
   candidate: SearchCandidate; selected?: boolean; stale?: boolean; disabled?: boolean; select?: () => void

@@ -64,6 +64,7 @@ export default function RadioGroup({
               className={`flex min-w-0 items-start gap-2 sm:gap-3
                 ${isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
                 ${variant === 'card' ? `rounded-muv-card border p-3 transition-colors sm:p-4
+                  focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary
                   ${isSelected ? 'border-primary bg-primary-light' : 'border-border bg-surface'}
                   ${!isDisabled ? 'hover:border-primary' : ''}` : 'py-1'}`}
             >

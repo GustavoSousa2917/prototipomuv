@@ -20,9 +20,11 @@ import type { PersonalDetails, User } from '../../domain/userRegistration'
 import { readOwnAccount, updateOwnAccount } from '../../services/manageAccount'
 
 const purposeLabels: Record<User['initialPurpose'], string> = {
-  requestFreight: 'Solicitar fretes',
-  offerFreight: 'Oferecer serviços de frete',
-  linkedDriver: 'Atuar como motorista vinculado',
+  requestFreight: 'Cliente',
+  autonomous: 'Prestador autônomo',
+  company: 'Empresa',
+  offerFreight: 'Oferta de fretes (cadastro anterior)',
+  linkedDriver: 'Motorista vinculado',
 }
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' })
 const linkStyle = 'font-semibold text-primary underline underline-offset-2'
@@ -156,7 +158,7 @@ function AccountDetails({ userId }: { userId: string }) {
               </Card>
             </div>
             {account.contexts.some(({ kind }) => kind === 'client') && <Card className="space-y-2">
-              <CardHeading wrapIdentity title="Habilitação profissional" icon={BadgeCheck} />
+              <CardHeading wrapIdentity title="Motorista vinculado" icon={BadgeCheck} />
               <Link to={driverProfessionalRoute} className={linkStyle}>Cadastrar ou consultar perfil profissional</Link>
             </Card>}
           </div>
@@ -178,13 +180,14 @@ function AccountDetails({ userId }: { userId: string }) {
                 </ul>
               )}
             </Card>
+            {account.contexts.some(({ kind }) => kind === 'client') && <Link to="/prestador" className={linkStyle}>Adicionar atuação como prestador autônomo ou empresa</Link>}
             <Card className="space-y-4">
               <CardHeading wrapIdentity title="Informações da conta" icon={Info} />
               <dl className="grid gap-4 sm:grid-cols-2">
-                <Detail label="Finalidade inicial">{purposeLabels[account.initialPurpose]}</Detail>
+                <Detail label="Perfil inicial">{purposeLabels[account.initialPurpose]}</Detail>
                 <Detail label="Data de cadastro">{dateFormat.format(new Date(account.createdAt))}</Detail>
               </dl>
-              <p className="text-muted">A finalidade inicial registra a intenção informada no cadastro. As permissões profissionais dependem de atribuições próprias.</p>
+              <p className="text-muted">As permissões profissionais dependem de cadastros e verificações próprios.</p>
             </Card>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { splitRetiredStore, writeWithRetired } from './retiredRecords'
 import { isCalendarDate } from '../domain/driverProfessional'
 import { isAuthored, shortText } from '../domain/freightAftercare'
 import type { Authored } from '../domain/freightAftercare'
@@ -46,7 +47,7 @@ function validItem(value: unknown): value is LostItem {
 
 export const lostPropertyRepository = {
   read(): LostItem[] {
-    const items: unknown = JSON.parse(localStorage.getItem(lostPropertyStorageKey) ?? '[]')
+    const { active: items } = splitRetiredStore(lostPropertyStorageKey, 'provider')
     if (!Array.isArray(items) || !items.every(validItem) || new Set(items.map(({ id }) => id)).size !== items.length) {
       throw new Error('Registros de achados e perdidos inconsistentes.')
     }
@@ -54,6 +55,6 @@ export const lostPropertyRepository = {
   },
   write(items: LostItem[]) {
     if (!items.every(validItem)) throw new Error('Registro de objeto inválido.')
-    localStorage.setItem(lostPropertyStorageKey, JSON.stringify(items))
+    writeWithRetired(lostPropertyStorageKey, 'provider', items)
   },
 }

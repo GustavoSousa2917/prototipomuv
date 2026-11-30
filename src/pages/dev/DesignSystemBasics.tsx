@@ -1,3 +1,4 @@
+import { initialProfileOptions } from '../../components/common/initialProfileOptions'
 import { useEffect, useId, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { ArrowDown, ArrowRight, Bell, Filter, Info, Package, Plus, UsersRound } from 'lucide-react'
@@ -109,11 +110,14 @@ export function RadioDemo() {
   const id = useId()
   const [mode, setMode] = useState('pessoas')
   const [period, setPeriod] = useState('manha')
+  const [profile, setProfile] = useState('')
   return <div className="ds-flow">
     <RadioGroup name={`${id}-mode`} label="Modalidade" variant="card" value={mode} onChange={setMode} options={[
       { value: 'pessoas', label: 'Pessoas', description: 'Transporte de passageiros', icon: UsersRound },
       { value: 'encomendas', label: 'Encomendas', description: 'Transporte de volumes', icon: Package },
     ]} />
+    <RadioGroup name={`${id}-profile`} label="Escolha seu perfil de atuação inicial." variant="card"
+      orientation="horizontal" value={profile} onChange={setProfile} options={initialProfileOptions} />
     <RadioGroup name={`${id}-period`} label="Turno" value={period} onChange={setPeriod} options={[
       { value: 'manha', label: 'Manhã' }, { value: 'tarde', label: 'Tarde' }, { value: 'noite', label: 'Noite', disabled: true },
     ]} />
@@ -191,7 +195,7 @@ export function TabsDemo() {
 export function StepDemo() {
   const [step, setStep] = useState(1)
   return <div className="ds-flow">
-    <StepIndicator current={step} labels={['Seus dados', 'Finalidade da conta']} />
+    <StepIndicator current={step} labels={['Seus dados', 'Perfil inicial']} />
     <div className="ds-row">
       <Button size="sm" variant="outline" disabled={step === 1} onClick={() => setStep(1)}>Voltar</Button>
       <Button size="sm" disabled={step === 2} onClick={() => setStep(2)}>Avançar</Button>
@@ -287,7 +291,7 @@ export function TimelineDemo() {
 
 export function PageHeaderDemo() {
   const [details, setDetails] = useState(false)
-  return <div className="ds-flow"><PageHeader headingLevel={3} eyebrow="Área do cliente" title="Meus fretes"
+  return <div className="ds-flow"><PageHeader headingLevel={3} eyebrow="Cliente" title="Meus fretes"
     description="Acompanhe os fretes contratados." actions={<Button size="sm" variant="outline" aria-expanded={details} onClick={() => setDetails(!details)} leftIcon={<Info size={16} />}>Sobre esta área</Button>} />
     {details && <Alert role="status">Amostra de cabeçalho com ação contextual.</Alert>}
   </div>

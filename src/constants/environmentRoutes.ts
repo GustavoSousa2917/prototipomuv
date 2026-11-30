@@ -6,7 +6,6 @@ export const environmentRoutes = {
   client: '/cliente',
   autonomous: '/prestador/autonomo',
   company: '/prestador/empresa',
-  cooperative: '/prestador/cooperativa',
   linkedDriver: '/motorista',
   admin: '/admin',
 } as const satisfies Record<ActingContext['kind'], string>
@@ -15,14 +14,12 @@ export const freightRequestRoutes = {
   client: environmentRoutes.client + '/solicitacoes',
   autonomous: environmentRoutes.autonomous + '/solicitacoes',
   company: environmentRoutes.company + '/solicitacoes',
-  cooperative: environmentRoutes.cooperative + '/solicitacoes',
 } as const
 
 export const contractedFreightRoutes = {
   client: environmentRoutes.client + '/fretes',
   autonomous: environmentRoutes.autonomous + '/fretes',
   company: environmentRoutes.company + '/fretes',
-  cooperative: environmentRoutes.cooperative + '/fretes',
 } as const
 
 export const driverFreightRoute = environmentRoutes.linkedDriver + '/fretes'
@@ -38,26 +35,22 @@ export const autonomousProfileRoute = environmentRoutes.autonomous + '/perfil'
 
 export const organizationRegistrationRoutes = {
   company: environmentRoutes.company + '/cadastro',
-  cooperative: environmentRoutes.cooperative + '/cadastro',
 } as const
 
 export const serviceRegionsPath = 'perfil/regioes'
 export const serviceRegionRoutes = {
   autonomous: environmentRoutes.autonomous + '/' + serviceRegionsPath,
   company: environmentRoutes.company + '/' + serviceRegionsPath,
-  cooperative: environmentRoutes.cooperative + '/' + serviceRegionsPath,
 } as const
 
 export const vehicleRoutes = {
   autonomous: environmentRoutes.autonomous + '/veiculos',
   company: environmentRoutes.company + '/veiculos',
-  cooperative: environmentRoutes.cooperative + '/veiculos',
 } as const
 
 export const tariffRoutes = {
   autonomous: environmentRoutes.autonomous + '/tarifas',
   company: environmentRoutes.company + '/tarifas',
-  cooperative: environmentRoutes.cooperative + '/tarifas',
 } as const
 
 export const adminAuthorizationRoute = environmentRoutes.admin + '/autorizacoes'
@@ -65,7 +58,7 @@ export const adminAuthorizationRoute = environmentRoutes.admin + '/autorizacoes'
 const protectedPaths = [
   adminAuthorizationRoute + '/:id',
   environmentRoutes.admin + '/contestacoes/:freteId',
-  ...([environmentRoutes.autonomous, environmentRoutes.company, environmentRoutes.cooperative, environmentRoutes.linkedDriver]
+  ...([environmentRoutes.autonomous, environmentRoutes.company, environmentRoutes.linkedDriver]
     .map((base) => base + '/achados-e-perdidos/:objetoId')),
   driverFreightRoute + '/:freteId',
   environmentRoutes.linkedDriver + '/historico',
@@ -80,7 +73,6 @@ const protectedPaths = [
   driverInvitationsRoute,
   driverOwnLinksRoute,
   environmentRoutes.company + '/motoristas/:linkId',
-  environmentRoutes.cooperative + '/motoristas/:linkId',
   autonomousRegistrationRoute,
   '/prestador',
   ...clientRoutes,

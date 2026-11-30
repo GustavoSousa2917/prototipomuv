@@ -2826,3 +2826,32 @@ As 113 capturas completas, os logs e o relatório estão em
 `backups/MUV-Refinamento-Cadastros.zip`. O trabalho segue para avaliação
 do responsável na branch de refinamento. A retomada no VS Code local
 usa as instruções do README e os cenários demonstrativos do navegador local.
+
+## Adequação de escopo e integração dos cadastros (DEC-061)
+
+A branch `work/adequacao-cadastros` parte de
+`work/refinamento-autenticacao` em `45bb63a`. O cadastro escolhe um de
+quatro perfis públicos, preserva o aceite legal e encaminha o primeiro
+login diretamente ao painel ou formulário correspondente. A escolha
+não altera o contexto ativo. Minha conta e Área do prestador oferecem
+a inclusão posterior de atuações.
+
+A cooperativa saiu do domínio vigente, da navegação e dos catálogos.
+Os repositórios mantêm os registros anteriores nas próprias chaves,
+inclusive nas coleções comerciais v1/v2. As consultas e mutações
+operam sobre os registros vigentes e a cadeia comercial preserva as
+referências legadas. As fontes acadêmicas originais continuam como
+referências históricas e a revisão formal consta em Pendências.
+
+A Central conta 125 entradas em 13 módulos, com 110 endereços distintos
+e 15 variantes de prévia. O Design System tem 58 exemplos em quatro
+categorias. O seletor de perfis passou a integrar o RadioGroup existente.
+
+A validação dirigida usou Chrome local com armazenamento descartável.
+Cobriu cadastro, autenticação, primeiro e segundo login, seleção por
+teclado, inclusão posterior, busca de Pessoas e Encomendas, convites e
+vínculos, verificação e isolamento de prévias. As evidências visuais de
+390 e 1440 px incluem verificações das telas prioritárias em 320 px e
+320 px com texto a 150%. O arquivo
+`backups/MUV-Adequacao-Cadastros.zip` fica fora do versionamento.
+A cobertura é dirigida às mudanças deste incremento.
