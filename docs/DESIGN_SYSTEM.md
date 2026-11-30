@@ -518,3 +518,45 @@ visual da DEC-060 continuam vigentes. Exemplos organizacionais usam Empresa.
 
 O catálogo oferece 58 exemplos em quatro categorias. O novo seletor foi
 incorporado ao exemplo existente de RadioGroup.
+
+## Page Templates · proposta em revisão visual
+
+A entrada **Page Templates** do catálogo abre
+`/dev/design-system/page-templates`. O seletor alterna oito composições
+com quadros de 390 e 1440 px e abertura avulsa. O endereço avulso se
+inicia sem o provedor de autenticação. Os campos e seletores usam dados
+fictícios em memória. Os botões ilustram a posição e a prioridade das
+ações. Os oito modelos aguardam ajustes e aprovação visual definitiva.
+A aplicação às páginas funcionais depende dessa aprovação.
+
+### Regras comuns de composição
+
+- Cabeçalho com marca, navegação contextual nas páginas operacionais e
+  públicas e identificação da atuação no ambiente autenticado simulado.
+  Em mobile, a navegação com múltiplas opções passa para o menu.
+- Conteúdo centrado até 1200 px com margem lateral mínima de 16 px,
+  salvo seleção (768 px) e jornada (1088 px). O título principal em
+  Inter varia de 24 a 48 px, seções usam o nível de 20 px e orientações
+  usam a cor de texto secundária. A chamada institucional pode chegar
+  a 71 px.
+- Blocos principais separados por 24 px, campos por 14–17 px e cards
+  por 12–18 px. As ações principais usam o botão primário aprovado,
+  com ações secundárias ao lado ou abaixo conforme o espaço.
+- Percurso, situação e próximo passo sustentam a hierarquia
+  das telas de transporte. Inter, logotipo MUV, verde primário
+  `#1D695B`, tokens, cards e campos aprovados são reutilizados.
+
+| Modelo e referência | Distribuição e ações | Comportamento e variantes |
+|---|---|---|
+| Autenticação · T02 | Cabeçalho mínimo, fotografia e mensagem à esquerda, formulário de até 528 px à direita. Recuperação junto à senha e ação principal na largura do formulário. | Em mobile o formulário vem sozinho. Entrada e erro junto aos campos. |
+| Cadastro · T03, DEC-061 | Mesmo eixo editorial, com indicador de etapas acima de campos agrupados e ações após a seleção e o aceite. | Campos em duas colunas quando há espaço. Dados pessoais, quatro perfis iniciais e confirmação. |
+| Seleção · T03, T07 | Cabeçalho contextual e corpo centralizado. Opções equivalentes em RadioGroup, com voltar e continuar após os cards. | Cards empilham, com destaque e indicação nativa. Sem seleção e com opção marcada. |
+| Painel de atuação · T19, A12, T39 | Cabeçalho com nome da atuação, ação principal junto ao título. Próximo compromisso antes de indicadores e atividade recente. | Compromisso empilha texto e imagem. Cinco variantes da DEC-061, com textos e indicadores próprios. |
+| Listagem · T10, A09 | Título e ação de criação acima dos filtros. Cards organizam código, situação, rota, valor e detalhe na mesma ordem. | Filtros reorganizam em duas colunas e valores passam para o rodapé dos itens. Lista preenchida e estado vazio. |
+| Detalhamento · T25, A10 | Retorno e situação acima do percurso. Dados e linha do tempo no corpo principal e prestador, valor e ação na coluna lateral. | Colunas empilham na ordem de leitura. Confirmado e concluído com eventos correspondentes. |
+| Jornada · T07, T12 | Indicador de etapas acima do formulário. Resumo de percurso separado, com ações junto à etapa atual. | Resumo passa para baixo do formulário. Detalhes e revisão da mesma necessidade fictícia. |
+| Institucional · T01 | Navegação por seções, chamada editorial e fotografia em colunas, modalidades em cards e explicação em três passos. | Fotografia segue o texto no mobile. Modalidades e passos passam para uma coluna. |
+
+As referências de composição foram conferidas nas capturas originais
+do inventário e de `prototipo.zip`. O estado do catálogo de componentes
+permanece com 58 exemplos. Os oito modelos são contados à parte.

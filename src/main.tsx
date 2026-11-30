@@ -7,7 +7,11 @@ import './index.css'
 
 const root = createRoot(document.getElementById('root')!)
 
-if (import.meta.env.DEV && window !== window.top && window.location.pathname === '/dev/showcase-preview') {
+if (window.location.pathname.replace(/\/$/, '') === '/dev/design-system/page-templates/previa') {
+  void import('./pages/dev/pageTemplates/PageTemplatePreview').then(({ default: PageTemplatePreview }) => {
+    root.render(<StrictMode><PageTemplatePreview /></StrictMode>)
+  })
+} else if (import.meta.env.DEV && window !== window.top && window.location.pathname === '/dev/showcase-preview') {
   void import('./dev/showcasePreview').then(({ mountShowcasePreview }) => mountShowcasePreview(root))
 } else {
   root.render(

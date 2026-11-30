@@ -35,6 +35,7 @@ import {
   operationalProfiles,
 } from '../constants/operationalNavigation'
 
+const PageTemplatesCatalog = lazy(() => import('../pages/dev/pageTemplates/PageTemplatesCatalog'))
 const DesignSystemPage = lazy(() => import('../pages/dev/DesignSystemPage'))
 const ShowcasePage = import.meta.env.DEV ? lazy(() => import('../pages/dev/ShowcasePage')) : null
 const DriverInvitationsPage = lazy(() => import('../pages/operational/DriverLinksPage').then((module) => ({ default: module.DriverInvitationsPage })))
@@ -124,6 +125,9 @@ export default function AppRoutes() {
         path="/dev/design-system"
         element={<Suspense fallback={<Loading message="Carregando o Design System..." />}><DesignSystemPage /></Suspense>}
       />
+
+      <Route path="/dev/design-system/page-templates"
+        element={<Suspense fallback={<Loading message="Carregando Page Templates..." />}><PageTemplatesCatalog /></Suspense>} />
 
       {ShowcasePage && <Route path="/dev/showcase" element={<Suspense fallback={<Loading />}><ShowcasePage /></Suspense>} />}
       {import.meta.env.DEV && <Route path="/dev/contas" element={<DemoAccountsPage />} />}

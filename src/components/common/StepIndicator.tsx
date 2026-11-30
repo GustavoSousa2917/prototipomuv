@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react'
 
-export default function StepIndicator({ current, labels }: { current: number; labels: readonly string[] }) {
+export default function StepIndicator({ current, labels, label = 'Etapas do cadastro' }: { current: number; labels: readonly string[]; label?: string }) {
   return (
-    <ol aria-label="Etapas do cadastro" className="flex flex-wrap gap-2">
+    <ol aria-label={label} className="flex flex-wrap gap-2">
       {labels.map((label, index) => {
         const number = index + 1
         const active = current === number

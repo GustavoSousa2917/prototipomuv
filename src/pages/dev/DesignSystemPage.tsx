@@ -145,6 +145,7 @@ export default function DesignSystemPage() {
         <nav aria-label="Categorias do catálogo">
           <p>Catálogo</p>
           {categories.map(({ id, name, icon: Icon }) => <a key={id} href={`#${id}`} onClick={() => { if (query) flushSync(() => setQuery('')) }}><Icon size={18} aria-hidden="true" />{name}</a>)}
+          <Link to="/dev/design-system/page-templates"><PanelsTopLeft size={18} aria-hidden="true" />Page Templates</Link>
         </nav>
       </aside>
 
