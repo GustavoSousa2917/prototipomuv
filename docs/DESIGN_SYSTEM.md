@@ -526,19 +526,19 @@ A entrada **Page Templates** do catálogo abre
 com quadros de 390 e 1440 px e abertura avulsa. O endereço avulso se
 inicia sem o provedor de autenticação. Os campos e seletores usam dados
 fictícios em memória. Os botões ilustram a posição e a prioridade das
-ações. Os oito modelos aguardam ajustes e aprovação visual definitiva.
-A aplicação às páginas funcionais depende dessa aprovação.
+ações. Os oito modelos ainda têm ajustes visuais pendentes e aguardam
+aprovação visual definitiva. O refinamento permanece no catálogo de
+prévias. A aplicação às páginas funcionais depende dessa aprovação.
 
 ### Regras comuns de composição
 
 - Cabeçalho com marca, navegação contextual nas páginas operacionais e
   públicas e identificação da atuação no ambiente autenticado simulado.
   Em mobile, a navegação com múltiplas opções passa para o menu.
-- Conteúdo centrado até 1200 px com margem lateral mínima de 16 px,
-  salvo seleção (768 px) e jornada (1088 px). O título principal em
-  Inter varia de 24 a 48 px, seções usam o nível de 20 px e orientações
-  usam a cor de texto secundária. A chamada institucional pode chegar
-  a 71 px.
+- Conteúdo centrado até 1200 px na configuração padrão, com margem
+  lateral mínima de 16 px. O título principal em Inter varia de acordo
+  com a largura da tela. O formulário de autenticação tem largura
+  máxima de 528 px e a seleção usa a largura da composição comum.
 - Blocos principais separados por 24 px, campos por 14–17 px e cards
   por 12–18 px. As ações principais usam o botão primário aprovado,
   com ações secundárias ao lado ou abaixo conforme o espaço.
@@ -548,14 +548,28 @@ A aplicação às páginas funcionais depende dessa aprovação.
 
 | Modelo e referência | Distribuição e ações | Comportamento e variantes |
 |---|---|---|
-| Autenticação · T02 | Cabeçalho mínimo, fotografia e mensagem à esquerda, formulário de até 528 px à direita. Recuperação junto à senha e ação principal na largura do formulário. | Em mobile o formulário vem sozinho. Entrada e erro junto aos campos. |
-| Cadastro · T03, DEC-061 | Mesmo eixo editorial, com indicador de etapas acima de campos agrupados e ações após a seleção e o aceite. | Campos em duas colunas quando há espaço. Dados pessoais, quatro perfis iniciais e confirmação. |
-| Seleção · T03, T07 | Cabeçalho contextual e corpo centralizado. Opções equivalentes em RadioGroup, com voltar e continuar após os cards. | Cards empilham, com destaque e indicação nativa. Sem seleção e com opção marcada. |
-| Painel de atuação · T19, A12, T39 | Cabeçalho com nome da atuação, ação principal junto ao título. Próximo compromisso antes de indicadores e atividade recente. | Compromisso empilha texto e imagem. Cinco variantes da DEC-061, com textos e indicadores próprios. |
-| Listagem · T10, A09 | Título e ação de criação acima dos filtros. Cards organizam código, situação, rota, valor e detalhe na mesma ordem. | Filtros reorganizam em duas colunas e valores passam para o rodapé dos itens. Lista preenchida e estado vazio. |
-| Detalhamento · T25, A10 | Retorno e situação acima do percurso. Dados e linha do tempo no corpo principal e prestador, valor e ação na coluna lateral. | Colunas empilham na ordem de leitura. Confirmado e concluído com eventos correspondentes. |
-| Jornada · T07, T12 | Indicador de etapas acima do formulário. Resumo de percurso separado, com ações junto à etapa atual. | Resumo passa para baixo do formulário. Detalhes e revisão da mesma necessidade fictícia. |
-| Institucional · T01 | Navegação por seções, chamada editorial e fotografia em colunas, modalidades em cards e explicação em três passos. | Fotografia segue o texto no mobile. Modalidades e passos passam para uma coluna. |
+| Autenticação · T02 | Painel editorial e formulário alinhados em duas colunas. Campo compartilhado de senha e ação na largura do formulário. | Entrada, erro de credenciais, recuperação e redefinição. Em mobile, o formulário ocupa a área principal. |
+| Cadastro · T03, DEC-061 | Indicador de etapas na conta inicial. Cadastros específicos agrupam identificação, habilitação, endereço e modalidades conforme a atuação. | Dados pessoais, finalidade da conta, prestador autônomo, empresa, motorista vinculado e confirmação. |
+| Seleção · T03, T07 | RadioGroup com cards amplos, ícones por opção e ilustrações locais de veículos. A seleção mantém a indicação nativa e o foco visível. | Modalidades, modalidade marcada, quatro perfis iniciais, categorias de veículos e atuação. Os cards empilham em telas estreitas. |
+| Painel de atuação · T19, A12, T39 | Cliente com próximo frete, autônomo com solicitação recebida, empresa com designação pendente, motorista com percurso atribuído e administrador com autorizações e contestações. | Cinco composições usam apenas indicadores e registros do contexto representado. |
+| Listagem · T10, A09 | Pesquisa, filtros recolhíveis e navegação entre fretes contratados e solicitações. Valores e situações seguem o tipo de registro. | Fretes em cards ou tabela, solicitações em cards e resultado vazio. A tabela tem rolagem própria em tela estreita. |
+| Detalhamento · T25, A10 | Percurso em destaque, dados e histórico no corpo principal, prestador, valores e ação na coluna complementar. | Em mobile, valor e ação vêm logo após o percurso. Variantes Pronto para iniciar e Concluído. |
+| Jornada · T07, T12 | Indicador com etapa atual, formulário à esquerda e resumo do percurso à direita. | Detalhes e revisão da mesma necessidade fictícia. Em mobile, o resumo segue o formulário. |
+| Institucional · T01 | Duas fotografias de peso equivalente na abertura, ações Solicitar frete e Oferecer serviços e orientação em três passos. | Em mobile, o texto e as ações precedem as duas modalidades. |
+
+### Recursos gráficos locais
+
+- `passenger-photo.webp` foi gerada com OpenAI ImageGen para este
+  incremento. A cena de embarque é fictícia e tem uso editorial nas
+  prévias e nas evidências do protótipo.
+- `freight-photo.webp` foi incorporada ao repositório em `478d0d6`.
+  A origem externa e a licença não constam do histórico consultado.
+  O uso neste incremento fica restrito à revisão do protótipo e às
+  evidências solicitadas. A cena é apresentada como ilustrativa.
+- `passenger-van.webp` e `cargo-truck.webp` são ilustrações existentes
+  no MUV desde `2dee7dd`, reaproveitadas para indicar categorias.
+  A origem externa e a licença não constam do histórico consultado.
+  O uso neste incremento fica restrito às prévias e suas evidências.
 
 As referências de composição foram conferidas nas capturas originais
 do inventário e de `prototipo.zip`. O estado do catálogo de componentes
