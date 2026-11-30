@@ -1,9 +1,13 @@
 import { useId } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import Badge from './Badge'
 
 type RadioOption = {
   value: string
   label: string
   description?: string
+  icon?: LucideIcon
+  status?: string
   disabled?: boolean
 }
 
@@ -41,22 +45,25 @@ export default function RadioGroup({
       <div className={orientation === 'horizontal' ? 'grid gap-3 sm:grid-cols-2' : 'flex flex-col gap-3'}>
         {options.map((option, index) => {
           const optionId = `${groupId}-${index}`
+          const statusId = `${optionId}-status`
           const descriptionId = `${optionId}-description`
+          const Icon = option.icon
           const isSelected = value === option.value
           const isDisabled = disabled || option.disabled
           const descriptionIds = [
             helperText ? helperId : undefined,
             error ? errorId : undefined,
             option.description ? descriptionId : undefined,
+            option.status ? statusId : undefined,
           ].filter(Boolean).join(' ')
 
           return (
             <label
               key={option.value}
               htmlFor={optionId}
-              className={`flex min-w-0 items-start gap-3
+              className={`flex min-w-0 items-start gap-2 sm:gap-3
                 ${isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
-                ${variant === 'card' ? `rounded-muv-card border p-4 transition-colors
+                ${variant === 'card' ? `rounded-muv-card border p-3 transition-colors sm:p-4
                   ${isSelected ? 'border-primary bg-primary-light' : 'border-border bg-surface'}
                   ${!isDisabled ? 'hover:border-primary' : ''}` : 'py-1'}`}
             >
@@ -68,13 +75,18 @@ export default function RadioGroup({
                 checked={isSelected}
                 disabled={isDisabled}
                 required={required}
+                aria-labelledby={`${optionId}-label`}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={descriptionIds || undefined}
                 onChange={() => onChange(option.value)}
                 className="mt-0.5 size-5 shrink-0 accent-primary cursor-pointer disabled:cursor-not-allowed"
               />
               <span className="min-w-0">
-                <span className="block font-medium text-foreground">{option.label}</span>
+                <span id={`${optionId}-label`} className="block break-words font-medium text-foreground">
+                  {Icon && <Icon size={19} aria-hidden="true" className="mr-2 inline-block align-text-bottom text-primary" />}
+                  {option.label}
+                </span>
+                {option.status && <Badge id={statusId} variant="info" className="mt-1">{option.status}</Badge>}
                 {option.description && (
                   <span id={descriptionId} className="mt-1 block text-muv-small text-muted">
                     {option.description}

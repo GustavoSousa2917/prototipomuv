@@ -1,12 +1,10 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 
-import {
-  ArrowLeft,
-  UsersRound,
-  Package,
-} from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 
+import cargoTruck from '../assets/vehicle-categories/cargo-truck.webp'
+import passengerVan from '../assets/vehicle-categories/passenger-van.webp'
 import Logo from '../components/common/Logo'
 
 export default function AuthLayout() {
@@ -87,95 +85,31 @@ export default function AuthLayout() {
       <main
         id="auth-main-content"
         tabIndex={-1}
-        className="
-          mx-auto grid w-full max-w-7xl
-          min-w-0 flex-1 items-start
-          gap-8 px-4 py-8
-          sm:px-6 sm:py-12
-          lg:grid-cols-2 lg:gap-12 lg:px-8
-          focus:outline-none
-        "
+        className="mx-auto grid w-full min-w-0 max-w-7xl flex-1 items-stretch gap-8
+          px-4 py-6 sm:px-6 sm:py-9 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)]
+          lg:gap-10 lg:px-8 lg:py-10 xl:gap-16 focus:outline-none"
       >
-
-        {/* Conteúdo da rota de autenticação */}
-
-        <div
-          className="
-            mx-auto w-full min-w-0 max-w-lg
-            lg:col-start-2 lg:row-start-1
-          "
-        >
+        <div className="mx-auto w-full min-w-0 max-w-[37rem] self-start lg:col-start-2 lg:row-start-1 lg:self-center">
           <Outlet />
         </div>
 
-        {/* Apresentação institucional em desktop */}
-
         <aside
           aria-label="Sobre o MUV"
-          className="
-            hidden min-w-0 flex-col justify-center
-            rounded-muv-panel bg-primary-light
-            p-8 lg:col-start-1 lg:row-start-1
-            lg:flex lg:min-h-[25rem] xl:p-10
-          "
+          className="hidden min-w-0 flex-col justify-center gap-7 rounded-muv-panel
+            bg-primary-light p-8 lg:col-start-1 lg:row-start-1 lg:flex xl:p-11"
         >
-          <Logo size="lg" />
-
-          <p
-            className="
-              mt-10 text-muv-label font-semibold
-              uppercase tracking-wide text-primary
-            "
-          >
-            Bem-vindo ao MUV
-          </p>
-
-          <h2
-            className="
-              mt-3 text-muv-h1 font-bold
-              text-primary-dark xl:text-muv-display
-            "
-          >
-            Conectando pessoas, encomendas e destinos.
-          </h2>
-
-          <p className="mt-5 leading-relaxed text-muted">
-            Encontre prestadores de serviços de frete,
-            solicite transportes e acompanhe seus
-            serviços em um único ambiente.
-          </p>
-
-          <div
-            className="
-              mt-8 grid grid-cols-2 gap-3
-            "
-          >
-            <div
-              className="
-                flex flex-col gap-3 rounded-muv-card
-                bg-surface/70 p-4 text-primary
-              "
-            >
-              <UsersRound size={24} aria-hidden="true" />
-
-              <span className="font-medium">
-                Transporte de pessoas
-              </span>
-            </div>
-
-            <div
-              className="
-                flex flex-col gap-3 rounded-muv-card
-                bg-surface/70 p-4 text-primary
-              "
-            >
-              <Package size={24} aria-hidden="true" />
-
-              <span className="font-medium">
-                Transporte de encomendas
-              </span>
-            </div>
+          <div className="space-y-3">
+            <h2 className="max-w-[17ch] text-muv-display font-bold leading-tight text-primary-dark">
+              Fretes de pessoas e encomendas
+            </h2>
+            <p className="max-w-[37ch] text-muv-body leading-relaxed text-muted">
+              Encontre prestadores, solicite transporte e acompanhe seus fretes pelo MUV.
+            </p>
           </div>
+          <figure aria-hidden="true" className="grid grid-cols-2 items-center gap-2 rounded-muv-card border border-border bg-surface p-2">
+            <img src={passengerVan} alt="" className="aspect-[16/9] w-full rounded-muv-button object-cover" />
+            <img src={cargoTruck} alt="" className="aspect-[16/9] w-full rounded-muv-button object-cover" />
+          </figure>
         </aside>
 
       </main>

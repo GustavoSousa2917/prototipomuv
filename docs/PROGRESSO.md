@@ -2799,3 +2799,30 @@ O `package-lock.json` local preexistente foi preservado fora do commit.
 
 A publicação da branch é manual. O merge na `main` depende de
 autorização específica. A Etapa 25 permanece suspensa.
+
+## Refinamento visual de autenticação, cadastros e perfis
+
+Na branch `work/refinamento-autenticacao`, login, as duas etapas do cadastro,
+recuperação e redefinição de senha receberam uma composição responsiva,
+campos de senha com controle acessível e indicação das etapas. Os testes
+em Chromium verificaram cadastro, recuperação, redefinição e acesso com
+a nova senha. As capturas e os logs ficam em
+`backups/MUV-Autenticacao-Capturas.zip`.
+
+A revisão de composição também abrange
+cadastro, consulta e edição de autônomo, empresa, cooperativa e motorista,
+além da Área do prestador, Minha conta, seleção de atuação, convites e
+vínculos. As telas usam campos e cards compartilhados, seções identificadas
+por ícones e indicadores distintos para cadastro, vigência da CNH,
+vínculo e verificação.
+
+As decisões DEC-040 a DEC-042 e DEC-045 a DEC-047 continuam vigentes.
+Foram comparadas 22 interfaces e estados em 390 e 1440 px, com verificação
+complementar em 320 px e texto a 150%. Os ensaios em Chromium confirmaram
+cadastros, edições, troca de atuação, convites, verificação e encerramento
+de vínculo com histórico. Build, lint e a verificação do diff passaram.
+
+As 113 capturas completas, os logs e o relatório estão em
+`backups/MUV-Refinamento-Cadastros.zip`. O trabalho segue para avaliação
+do responsável na branch de refinamento. A retomada no VS Code local
+usa as instruções do README e os cenários demonstrativos do navegador local.

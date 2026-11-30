@@ -1,6 +1,10 @@
+import { IdCard, Link2, Mail } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
+import AccountIdentityCard from '../../components/common/AccountIdentityCard'
+import CardHeading from '../../components/common/CardHeading'
+import Badge from '../../components/ui/Badge'
 import Logo from '../../components/common/Logo'
 import Alert from '../../components/feedback/Alert'
 import DriverProfessionalFields from '../../components/forms/DriverProfessionalFields'
@@ -100,32 +104,19 @@ function DriverProfessionalContent({ userId }: { userId: string }) {
     }
   }
 
-  return <main className="mx-auto max-w-3xl space-y-4 px-4 py-6 [overflow-wrap:anywhere] sm:px-6">
+  return <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 [overflow-wrap:anywhere] sm:px-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <Logo /><Link to={accountRoute} className={linkStyle}>Voltar à Minha conta</Link>
     </header>
-    <h1 ref={heading} tabIndex={-1} className="text-muv-h1 font-bold">Perfil profissional do motorista</h1>
+    <h1 ref={heading} tabIndex={-1} className="text-muv-h2 font-bold sm:text-muv-h1">Perfil profissional do motorista</h1>
     {feedback && <div ref={liveFeedback} tabIndex={-1}>
       <Alert role={feedback.success ? 'status' : 'alert'} variant={feedback.success ? 'success' : 'danger'}>{feedback.message}</Alert>
     </div>}
-    {result.kind !== 'denied' && <nav aria-label="Área profissional" className="flex flex-wrap gap-4">
+    {!ready && result.kind !== 'denied' && <nav aria-label="Área profissional" className="flex flex-wrap gap-4">
       <Link to={driverInvitationsRoute} className={linkStyle}>Convites recebidos</Link>
       <Link to={driverOwnLinksRoute} className={linkStyle}>Meus vínculos</Link>
     </nav>}
     {!ready ? <Alert role="alert" variant="danger">{errorsByKind[result.kind]}</Alert> : <>
-
-      <Card className="space-y-3">
-        <h2 className="text-muv-h2 font-semibold">Dados pessoais</h2>
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <div><dt className="text-muted">Nome completo</dt><dd>{result.account.fullName}</dd></div>
-          <div><dt className="text-muted">CPF</dt><dd>{result.account.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')}</dd></div>
-          <div><dt className="text-muted">Telefone</dt><dd>{result.account.phone}</dd></div>
-          <div><dt className="text-muted">E-mail</dt><dd>{result.account.email}</dd></div>
-        </dl>
-        <Link to={accountRoute} className={linkStyle}>Consultar dados em Minha conta</Link>
-      </Card>
-      <p className="text-muted">A habilitação é compartilhada entre as atuações da mesma conta{result.hasAutonomous ? ', incluindo seu cadastro autônomo' : ''}.</p>
-      <p className="text-muted">Este perfil cadastral não estabelece vínculo, verificação, autorização de prestador ou aptidão operacional.</p>
       {result.legacyChanged && <Alert role="status" variant="warning">
         O cadastro anterior foi alterado após a transição. Recarregue ou feche abas antigas. O perfil atual continua sendo a fonte ativa.
       </Alert>}
@@ -133,33 +124,53 @@ function DriverProfessionalContent({ userId }: { userId: string }) {
         {feedback ? <Button variant="secondary" onClick={() => { setFeedback(undefined); retryTransition((value) => value + 1) }}>Tentar transição novamente</Button>
           : 'Concluindo a transição dos dados profissionais.'}
       </Alert>}
-      <Card className="space-y-4">
-        <h2 className="text-muv-h2 font-semibold">Habilitação profissional</h2>
-        {professional && !isCnhCurrent(professional.cnhExpiresAt) && <Alert variant="warning">
-          CNH vencida. Informe uma validade vigente para atualizar os dados profissionais.
-        </Alert>}
-        {editor ? <form ref={form} onSubmit={save} noValidate aria-busy={busy} className="space-y-4">
-          <DriverProfessionalFields draft={editor.draft} errors={errors} change={change} processing={busy} />
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" loading={busy}>{editor.revision ? 'Salvar alterações' : 'Cadastrar perfil profissional'}</Button>
-            <Button type="button" variant="secondary" disabled={busy} onClick={() => {
-              setEditor(undefined)
-              setFeedback(undefined)
-              requestAnimationFrame(() => heading.current?.focus())
-            }}>Cancelar</Button>
-          </div>
-        </form> : <>
-          {professional ? <dl className="grid gap-3 sm:grid-cols-2">
-            <div><dt>Número da CNH</dt><dd>{formatCnh(professional.cnhNumber)}</dd></div>
-            <div><dt>Categoria</dt><dd>{professional.cnhCategory}</dd></div>
-            <div><dt>Validade</dt><dd>{professional.cnhExpiresAt.split('-').reverse().join('/')}</dd></div>
-            <div><dt>EAR declarado</dt><dd>{professional.hasEar ? 'Sim' : 'Não'}</dd></div>
-          </dl> : <p className="text-muted">Perfil profissional ainda não cadastrado.</p>}
-          <Button type="button" disabled={needsTransition} onClick={openEditor}>
-            {professional ? 'Editar perfil profissional' : 'Cadastrar perfil profissional'}
-          </Button>
-        </>}
-      </Card>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="min-w-0 space-y-4">
+          <AccountIdentityCard account={result.account} role="Titular do perfil profissional"
+            status={<Badge variant={professional ? 'success' : 'neutral'}>{professional ? 'Perfil cadastrado' : 'Perfil a cadastrar'}</Badge>} />
+        </div>
+        <div className="min-w-0 space-y-4">
+          <Card className="space-y-4">
+            <CardHeading wrapIdentity title="Habilitação profissional" icon={IdCard}
+              status={professional && <Badge variant={isCnhCurrent(professional.cnhExpiresAt) ? 'success' : 'warning'}>
+                {isCnhCurrent(professional.cnhExpiresAt) ? 'CNH vigente' : 'CNH vencida'}
+              </Badge>} />
+            <p className="text-muv-small text-muted">A habilitação é compartilhada entre as atuações da mesma conta{result.hasAutonomous ? ', incluindo seu cadastro autônomo' : ''}.</p>
+            {professional && !isCnhCurrent(professional.cnhExpiresAt) && <Alert variant="warning">
+              CNH vencida. Informe uma validade vigente para atualizar os dados profissionais.
+            </Alert>}
+            {editor ? <form ref={form} onSubmit={save} noValidate aria-busy={busy} className="space-y-4">
+              <DriverProfessionalFields draft={editor.draft} errors={errors} change={change} processing={busy} />
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit" loading={busy}>{editor.revision ? 'Salvar alterações' : 'Cadastrar perfil profissional'}</Button>
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => {
+                  setEditor(undefined)
+                  setFeedback(undefined)
+                  requestAnimationFrame(() => heading.current?.focus())
+                }}>Cancelar</Button>
+              </div>
+            </form> : <>
+              {professional ? <dl className="grid gap-3 sm:grid-cols-2">
+                <div><dt>Número da CNH</dt><dd>{formatCnh(professional.cnhNumber)}</dd></div>
+                <div><dt>Categoria</dt><dd>{professional.cnhCategory}</dd></div>
+                <div><dt>Validade</dt><dd>{professional.cnhExpiresAt.split('-').reverse().join('/')}</dd></div>
+                <div><dt>EAR declarado</dt><dd>{professional.hasEar ? 'Sim' : 'Não'}</dd></div>
+              </dl> : <p className="text-muted">Perfil profissional ainda não cadastrado.</p>}
+              <Button type="button" disabled={needsTransition} onClick={openEditor}>
+                {professional ? 'Editar perfil profissional' : 'Cadastrar perfil profissional'}
+              </Button>
+            </>}
+          </Card>
+          <Card className="space-y-3">
+            <CardHeading wrapIdentity title="Convites e vínculos" icon={Link2} />
+            <p className="text-muv-small text-muted">O perfil registra a habilitação. Convites, verificação pela organização e seleção de atuação são processos independentes.</p>
+            <nav aria-label="Área profissional" className="flex flex-wrap gap-x-4 gap-y-3">
+              <Link to={driverInvitationsRoute} className={`inline-flex items-center gap-2 ${linkStyle}`}><Mail size={18} aria-hidden="true" />Convites recebidos</Link>
+              <Link to={driverOwnLinksRoute} className={`inline-flex items-center gap-2 ${linkStyle}`}><Link2 size={18} aria-hidden="true" />Meus vínculos</Link>
+            </nav>
+          </Card>
+        </div>
+      </div>
     </>}
   </main>
 }

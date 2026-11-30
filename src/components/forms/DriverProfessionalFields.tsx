@@ -15,9 +15,9 @@ type Props = {
 
 export default function DriverProfessionalFields({ draft, errors, processing, change }: Props) {
   return <>
-    <Input label="Número da CNH" name="cnhNumber" inputMode="numeric" required readOnly={processing}
-      value={draft.cnhNumber} error={errors.cnhNumber} onChange={(event) => change('cnhNumber', event.target.value)} />
-    <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+      <Input label="Número da CNH" name="cnhNumber" inputMode="numeric" required readOnly={processing}
+        value={draft.cnhNumber} error={errors.cnhNumber} onChange={(event) => change('cnhNumber', event.target.value)} />
       <Select label="Categoria" name="cnhCategory" required disabled={processing} value={draft.cnhCategory}
         error={errors.cnhCategory} onChange={(event) => change('cnhCategory', event.target.value)}>
         <option value="">Selecione</option>
@@ -26,9 +26,9 @@ export default function DriverProfessionalFields({ draft, errors, processing, ch
       <Input label="Data de validade" name="cnhExpiresAt" type="date" required readOnly={processing}
         value={draft.cnhExpiresAt} error={errors.cnhExpiresAt} onChange={(event) => change('cnhExpiresAt', event.target.value)} />
     </div>
-    <RadioGroup label="Possui EAR?" name="hasEar" options={earOptions} required disabled={processing}
+    <RadioGroup label="Possui EAR?" orientation="horizontal" name="hasEar" options={earOptions} required disabled={processing}
       value={draft.hasEar === null ? '' : draft.hasEar ? 'yes' : 'no'} error={errors.hasEar}
+      helperText="A declaração de atividade remunerada é informada pelo titular."
       onChange={(value) => change('hasEar', value === 'yes')} />
-    <p className="text-muted">A declaração de atividade remunerada é informada pelo titular.</p>
   </>
 }

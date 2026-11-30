@@ -1,16 +1,14 @@
-import { Eye, EyeOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 
 import Alert from '../../components/feedback/Alert'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import Input from '../../components/ui/Input'
+import PasswordInput from '../../components/ui/PasswordInput'
+import TextLink from '../../components/ui/TextLink'
 import { useAuth } from '../../contexts/authContext'
 import { checkRecoveryToken, resetPassword } from '../../services/passwordRecovery'
-
-const textLink = 'inline-block font-semibold text-primary underline underline-offset-2'
 
 export default function ResetPasswordPage() {
   const { hash } = useLocation()
@@ -24,7 +22,6 @@ function ResetPasswordForm({ token }: { token: string }) {
   const [result, setResult] = useState<Awaited<ReturnType<typeof resetPassword>> | null>(null)
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [processing, setProcessing] = useState(false)
   const submitting = useRef(false)
   const formRef = useRef<HTMLFormElement>(null)
@@ -77,7 +74,7 @@ function ResetPasswordForm({ token }: { token: string }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 ref={titleRef} tabIndex={-1} className="text-muv-h1 font-bold">Redefinir senha</h1>
+        <h1 ref={titleRef} tabIndex={-1} className="text-muv-h2 font-bold sm:text-muv-h1">Redefinir senha</h1>
         <p className="mt-2 text-muted">Crie uma nova senha para a sua conta demonstrativa.</p>
       </div>
 
@@ -100,11 +97,10 @@ function ResetPasswordForm({ token }: { token: string }) {
         )}
         {canSubmit && (
           <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={processing} className="space-y-4">
-            <Input
+            <PasswordInput
               id="reset-password"
               name="password"
               label="Nova senha"
-              type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               required
               disabled={processing}
@@ -113,11 +109,10 @@ function ResetPasswordForm({ token }: { token: string }) {
               helperText="Pelo menos oito caracteres, com uma letra e um número."
               onChange={(event) => { setPassword(event.target.value); setResult(null) }}
             />
-            <Input
+            <PasswordInput
               id="reset-confirmation"
               name="passwordConfirmation"
               label="Confirmar nova senha"
-              type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               required
               disabled={processing}
@@ -125,23 +120,13 @@ function ResetPasswordForm({ token }: { token: string }) {
               error={errors.passwordConfirmation}
               onChange={(event) => { setConfirmation(event.target.value); setResult(null) }}
             />
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={processing}
-              leftIcon={showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-            aria-controls="reset-password reset-confirmation"
-              onClick={() => setShowPassword((previous) => !previous)}
-            >
-              {showPassword ? 'Ocultar senhas' : 'Mostrar senhas'}
-            </Button>
             {processing && <p role="status" className="text-muv-small text-muted">Redefinindo senha…</p>}
             <Button type="submit" fullWidth loading={processing}>Redefinir senha</Button>
           </form>
         )}
-        {success && <Link replace to="/login" className={textLink}>Acessar a página de login</Link>}
+        {success && <TextLink replace to="/login">Acessar a página de login</TextLink>}
         {(!canSubmit && status !== 'checking' && !success) && (
-          <Link to="/recuperar-senha" className={textLink}>Solicitar nova recuperação</Link>
+          <TextLink to="/recuperar-senha">Solicitar nova recuperação</TextLink>
         )}
       </Card>
     </div>

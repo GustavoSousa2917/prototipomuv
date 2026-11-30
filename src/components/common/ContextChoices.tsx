@@ -8,7 +8,11 @@ import { contextKey, contextLabel } from '../../domain/accountAccess'
 import type { ActingContext } from '../../domain/accountAccess'
 import Alert from '../feedback/Alert'
 import Button from '../ui/Button'
+import Badge from '../ui/Badge'
+import Card from '../ui/Card'
 import RadioGroup from '../ui/RadioGroup'
+import CardHeading from './CardHeading'
+import { actingContextIcons } from './actingContextIcons'
 
 export default function ContextChoices({
   contexts,
@@ -60,19 +64,23 @@ export default function ContextChoices({
       {contexts.length > 1 && (
         <RadioGroup
           name={name}
-          label="Contextos disponíveis"
+          label="Atuações disponíveis"
           variant="card"
           options={contexts.map((context) => ({
             value: contextKey(context),
             label: contextLabel(context),
-            description: activeKey === contextKey(context) ? 'Contexto ativo' : undefined,
+            icon: actingContextIcons[context.kind],
+            status: activeKey === contextKey(context) ? 'Em uso' : undefined,
           }))}
           value={selection}
           onChange={(value) => { setSelection(value); setError('') }}
           disabled={processing}
         />
       )}
-      {contexts.length === 1 && <p className="break-words font-medium">{contextLabel(contexts[0])}</p>}
+      {contexts.length === 1 && <Card padding="sm">
+        <CardHeading wrapIdentity level={3} title={contextLabel(contexts[0])} icon={actingContextIcons[contexts[0].kind]}
+          status={activeKey === contextKey(contexts[0]) ? <Badge variant="success">Em uso</Badge> : undefined} />
+      </Card>}
       {error && <Alert role="alert" variant="danger">{error}</Alert>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={processing}>Acessar contexto</Button>

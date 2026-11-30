@@ -1,13 +1,14 @@
 import PageHeader from '../../components/common/PageHeader'
-import { Eye, EyeOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 
 import Alert from '../../components/feedback/Alert'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import PasswordInput from '../../components/ui/PasswordInput'
 import Input from '../../components/ui/Input'
+import TextLink from '../../components/ui/TextLink'
 import { protectedReturn } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
 
@@ -23,7 +24,6 @@ export default function LoginPage() {
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [message, setMessage] = useState('')
@@ -64,7 +64,7 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Entrar no MUV" eyebrow="Acesso ao MUV"
+      <PageHeader title="Entrar no MUV"
         description="Ambiente demonstrativo. Utilize somente dados fictícios." />
 
       <Card>
@@ -89,11 +89,10 @@ export default function LoginPage() {
               setMessage('')
             }}
           />
-          <Input
+          <PasswordInput
             id="login-password"
             name="password"
             label="Senha"
-            type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
             required
             disabled={processing}
@@ -105,19 +104,9 @@ export default function LoginPage() {
               setMessage('')
             }}
           />
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={processing}
-            leftIcon={showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-            aria-controls="login-password"
-            onClick={() => setShowPassword((previous) => !previous)}
-          >
-            {showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-          </Button>
-          <Link to="/recuperar-senha" className="block font-semibold text-primary underline underline-offset-2">
+          <TextLink to="/recuperar-senha" className="min-h-11">
             Esqueci minha senha
-          </Link>
+          </TextLink>
           {processing && <p role="status" className="text-muv-small text-muted">Entrando…</p>}
           <Button type="submit" fullWidth loading={processing} disabled={initializing}>Entrar</Button>
         </form>
@@ -125,9 +114,9 @@ export default function LoginPage() {
 
       <p className="text-center text-muted">
         Ainda não tem conta?{' '}
-        <Link to="/cadastro" className="font-semibold text-primary underline underline-offset-2">
+        <TextLink to="/cadastro">
           Criar conta
-        </Link>
+        </TextLink>
       </p>
     </div>
   )

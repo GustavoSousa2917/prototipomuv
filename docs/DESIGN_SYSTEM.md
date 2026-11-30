@@ -467,3 +467,43 @@ primeiro card e concentra as medidas no resumo da necessidade. A ficha
 do cliente reutiliza `CardRating` para a nota individual, com valor
 textual e comentário separado. Os formulários de pós-serviço retornam
 o foco ao acionador ao cancelar uma ação iniciada pelo usuário.
+
+
+## Refinamento das páginas de autenticação
+
+O `AuthLayout` concentra o logotipo no cabeçalho. Em desktop, o painel
+institucional usa as ilustrações de veículos do MUV ao lado dos formulários.
+Em larguras menores, o conteúdo principal prioriza o formulário.
+
+`PasswordInput` reutiliza `Input` e as associações de rótulo, ajuda e erro
+de `FormField`. Cada senha tem um botão próprio de exibição, com nome
+acessível atualizado e associação ao campo. O botão participa da ordem
+de teclado e mantém o foco ao alternar a visibilidade.
+
+`StepIndicator` identifica a etapa atual com `aria-current="step"` e
+indica conclusão por ícone e texto acessível. `RadioGroup` aceita ícones
+semânticos decorativos nas opções com descrição. Os cards mantêm seleção
+nativa, realce de borda e fundo e navegação pelas setas. O catálogo usa
+os mesmos componentes em seus exemplos de senha, etapas e seleção.
+
+## Composição dos cadastros profissionais e organizacionais
+
+Em desktop, o card de identidade fica ao lado dos dados e formulários.
+Em mobile, a leitura começa pela identificação do titular e segue pelos
+grupos cadastrais. `AccountIdentityCard` reúne dados provenientes da conta
+em cadastros de autônomo, motorista e organizações. `CardHeading` organiza
+os grupos de habilitação, endereço, responsabilidade, convites e vínculos.
+A opção `wrapIdentity` permite deslocar ícones e avatares para a linha
+anterior ao título quando o espaço útil é reduzido.
+
+`DriverProfessionalFields` agrupa registro, categoria e validade da CNH
+em uma grade que se adapta ao espaço disponível. `IntendedModalityFields`
+compartilha a composição dos campos de modalidade entre prestadores. O
+`Checkbox` com variante `card` aceita um ícone decorativo e realça a
+seleção, mantendo seleção múltipla e o controle nativo.
+
+Os cards do seletor de atuação mostram o ícone de cada tipo e identificam
+a atuação em uso separadamente da escolha a confirmar. Convites, vínculos,
+verificação e vigência da CNH usam rótulos próprios, pois representam
+situações distintas. Minha conta agrupa dados editáveis e ações cadastrais
+na mesma área.

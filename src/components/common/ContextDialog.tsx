@@ -70,7 +70,7 @@ export default function ContextDialog({ trigger, accountMenu = false }: {
         id={id}
         aria-labelledby={id + '-title'}
         onClose={() => setOpen(false)}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-muv-panel border border-border bg-surface p-5 text-foreground shadow-muv-lg backdrop:bg-black/40 sm:p-6"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-muv-panel border border-border bg-surface p-5 text-foreground shadow-muv-lg backdrop:bg-black/40 sm:p-6"
       >
         {open && (
           <div className="min-w-0 space-y-4">
@@ -78,7 +78,7 @@ export default function ContextDialog({ trigger, accountMenu = false }: {
               {accountMenu ? 'Conta e contexto' : 'Trocar contexto'}
             </h2>
             <p className="break-words font-semibold">{user?.fullName}</p>
-            {access?.activeContext && (
+            {contexts.length <= 1 && access?.activeContext && (
               <p className="break-words text-muted">Contexto ativo: {contextLabel(access.activeContext)}</p>
             )}
             {contexts.length > 1

@@ -1,4 +1,7 @@
-import { BadgeCheck, ContactRound, Info, UsersRound } from 'lucide-react'
+import { BadgeCheck, Info, UsersRound } from 'lucide-react'
+import Avatar from '../../components/common/Avatar'
+import { actingContextIcons } from '../../components/common/actingContextIcons'
+import Badge from '../../components/ui/Badge'
 import CardHeading from '../../components/common/CardHeading'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
@@ -107,77 +110,84 @@ function AccountDetails({ userId }: { userId: string }) {
   const phone = account?.phone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3')
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
+    <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Logo />
-        <Link to={active ? environmentRoutes[active.kind] : '/'} className={linkStyle}>Voltar ao ambiente</Link>
-        <Button variant="outline" loading={loggingOut} onClick={exit}>Sair da conta</Button>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+          <Link to={active ? environmentRoutes[active.kind] : '/'} className={linkStyle}>Voltar ao ambiente</Link>
+          <Button variant="outline" loading={loggingOut} onClick={exit}>Sair da conta</Button>
+        </div>
       </header>
-      <h1 ref={heading} tabIndex={-1} className="text-muv-h1 font-bold">Minha conta</h1>
+      <h1 ref={heading} tabIndex={-1} className="w-fit text-muv-h1 font-bold">Minha conta</h1>
       {message && <Alert role="alert" variant="danger">{message}</Alert>}
       {saved && <Alert role="status" variant="success">Dados atualizados.</Alert>}
       {!account ? <Alert role="alert" variant="danger">Não foi possível consultar sua conta.</Alert> : (
-        <>
-          <div ref={personalSection}>
-            <Card className="space-y-4">
-              <CardHeading title="Dados pessoais" icon={ContactRound} />
-              {!draft && (
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+          <div className="min-w-0 space-y-5">
+            <div ref={personalSection}>
+              <Card className="space-y-4 border-t-4 border-t-primary">
+                <CardHeading wrapIdentity title={account.fullName} meta="Titular da conta"
+                  identity={<span aria-hidden="true"><Avatar name={account.fullName} size="lg" /></span>} />
                 <dl className="grid gap-4 sm:grid-cols-2">
-                  <Detail label="Nome completo">{account.fullName}</Detail>
-                  <Detail label="Telefone">{phone}</Detail>
+                  {!draft && <Detail label="Telefone">{phone}</Detail>}
+                  <Detail label="CPF (somente leitura)">{account.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')}</Detail>
+                  <Detail label="E-mail (somente leitura)">{account.email}</Detail>
                 </dl>
-              )}
-              <dl className="grid gap-4 sm:grid-cols-2">
-                <Detail label="CPF (somente leitura)">{account.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')}</Detail>
-                <Detail label="E-mail (somente leitura)">{account.email}</Detail>
-              </dl>
-              {draft ? (
-                <form noValidate onSubmit={save} aria-busy={processing} className="space-y-4">
-                  <Input label="Nome completo" name="fullName" autoComplete="name" required readOnly={processing}
-                    value={draft.fullName} error={errors.fullName} onChange={(event) => setDraft({ ...draft, fullName: event.target.value })} />
-                  <Input label="Telefone" type="tel" name="phone" autoComplete="tel-national" required readOnly={processing}
-                    value={draft.phone} error={errors.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="submit" loading={processing}>Salvar alterações</Button>
-                    <Button variant="secondary" disabled={processing} onClick={closeEditor}>Cancelar</Button>
-                  </div>
-                </form>
+                {draft ? (
+                  <form noValidate onSubmit={save} aria-busy={processing} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Input label="Nome completo" name="fullName" autoComplete="name" required readOnly={processing}
+                        value={draft.fullName} error={errors.fullName} onChange={(event) => setDraft({ ...draft, fullName: event.target.value })} />
+                      <Input label="Telefone" type="tel" name="phone" autoComplete="tel-national" required readOnly={processing}
+                        value={draft.phone} error={errors.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" loading={processing}>Salvar alterações</Button>
+                      <Button variant="secondary" disabled={processing} onClick={closeEditor}>Cancelar</Button>
+                    </div>
+                  </form>
+                ) : (
+                  <Button onClick={() => {
+                    setSaved(false)
+                    setMessage('')
+                    setDraft({ fullName: account.fullName, phone: phone ?? '' })
+                  }}>Editar dados</Button>
+                )}
+              </Card>
+            </div>
+            {account.contexts.some(({ kind }) => kind === 'client') && <Card className="space-y-2">
+              <CardHeading wrapIdentity title="Habilitação profissional" icon={BadgeCheck} />
+              <Link to={driverProfessionalRoute} className={linkStyle}>Cadastrar ou consultar perfil profissional</Link>
+            </Card>}
+          </div>
+          <div className="min-w-0 space-y-5">
+            <Card className="space-y-4">
+              <CardHeading wrapIdentity title="Atuações da conta" icon={UsersRound} meta={account.contexts.length > 1 && !editing ? "Selecione uma atuação para acessar seu ambiente." : undefined} />
+              {account.contexts.length > 1 && !editing ? (
+                <ContextChoices contexts={account.contexts} />
               ) : (
-                <Button onClick={() => {
-                  setSaved(false)
-                  setMessage('')
-                  setDraft({ fullName: account.fullName, phone: phone ?? '' })
-                }}>Editar dados</Button>
+                <ul className="space-y-2">
+                  {account.contexts.map((context) => (
+                    <li key={contextKey(context)}>
+                      <Card padding="sm">
+                        <CardHeading wrapIdentity level={3} title={contextLabel(context)} icon={actingContextIcons[context.kind]}
+                          status={activeKey === contextKey(context) ? <Badge variant="success">Em uso</Badge> : undefined} />
+                      </Card>
+                    </li>
+                  ))}
+                </ul>
               )}
             </Card>
+            <Card className="space-y-4">
+              <CardHeading wrapIdentity title="Informações da conta" icon={Info} />
+              <dl className="grid gap-4 sm:grid-cols-2">
+                <Detail label="Finalidade inicial">{purposeLabels[account.initialPurpose]}</Detail>
+                <Detail label="Data de cadastro">{dateFormat.format(new Date(account.createdAt))}</Detail>
+              </dl>
+              <p className="text-muted">A finalidade inicial registra a intenção informada no cadastro. As permissões profissionais dependem de atribuições próprias.</p>
+            </Card>
           </div>
-          {account.contexts.some(({ kind }) => kind === 'client') && <Card className="space-y-2">
-            <CardHeading title="Habilitação profissional" icon={BadgeCheck} />
-            <Link to={driverProfessionalRoute} className={linkStyle}>Cadastrar ou consultar perfil profissional</Link>
-          </Card>}
-          <Card className="space-y-4">
-            <CardHeading title="Contextos de atuação" icon={UsersRound} />
-            {account.contexts.length > 1 && !editing ? (
-              <ContextChoices contexts={account.contexts} />
-            ) : (
-              <ul className="list-disc space-y-1 pl-5">
-                {account.contexts.map((context) => (
-                  <li key={contextKey(context)} className="break-words">
-                    {contextLabel(context)}{activeKey === contextKey(context) && ' (ativo)'}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-          <Card className="space-y-4">
-            <CardHeading title="Informações da conta" icon={Info} />
-            <dl className="grid gap-4 sm:grid-cols-2">
-              <Detail label="Finalidade inicial">{purposeLabels[account.initialPurpose]}</Detail>
-              <Detail label="Data de cadastro">{dateFormat.format(new Date(account.createdAt))}</Detail>
-            </dl>
-            <p className="text-muted">A finalidade inicial registra a intenção informada no cadastro. As permissões profissionais dependem de atribuições próprias.</p>
-          </Card>
-        </>
+        </div>
       )}
     </main>
   )

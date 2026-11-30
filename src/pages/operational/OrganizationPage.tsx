@@ -1,7 +1,12 @@
+import { Mail, MapPin, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 
+import AccountIdentityCard from '../../components/common/AccountIdentityCard'
+import CardHeading from '../../components/common/CardHeading'
+import { actingContextIcons } from '../../components/common/actingContextIcons'
+import IntendedModalityFields from '../../components/forms/IntendedModalityFields'
 import ContextChoices from '../../components/common/ContextChoices'
 import Alert from '../../components/feedback/Alert'
 import Button from '../../components/ui/Button'
@@ -9,7 +14,7 @@ import Card from '../../components/ui/Card'
 import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
-import { accountRoute, environmentRoutes, organizationRegistrationRoutes, serviceRegionRoutes } from '../../constants/environmentRoutes'
+import { environmentRoutes, organizationRegistrationRoutes, serviceRegionRoutes } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
 import { freightModalities } from '../../domain/autonomousProvider'
 import { brazilianStates, isOrganizationKind, organizationKinds } from '../../domain/organization'
@@ -27,10 +32,11 @@ const addressFields = [
 const linkStyle = 'inline-block font-semibold text-primary underline underline-offset-2'
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 
-function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel }: {
+function OrganizationForm({ userId, organization, kind, onKindChange, onSaved, onCancel }: {
   userId: string
   organization?: Organization
-  initialKind: OrganizationKind
+  kind: OrganizationKind
+  onKindChange: (kind: OrganizationKind) => void
   onSaved: (id: string) => void
   onCancel?: () => void
 }) {
@@ -38,7 +44,6 @@ function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel
     legalName: organization.legalName, tradeName: organization.tradeName, email: organization.email, phone: organization.phone,
     intendedModalities: organization.intendedModalities, address: organization.address,
   } : emptyInput)
-  const [kind, setKind] = useState(initialKind)
   const [cnpj, setCnpj] = useState('')
   const [acceptsResponsibility, setAcceptsResponsibility] = useState(false)
   const [errors, setErrors] = useState<OrganizationErrors>({})
@@ -81,11 +86,11 @@ function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel
     <form ref={form} onSubmit={submit} noValidate aria-busy={busy} className="space-y-4">
       {failure && <div ref={feedback} tabIndex={-1}><Alert role="alert" variant="danger">{failure}</Alert></div>}
       <Card className="space-y-3">
-        <h2 className="text-muv-h2 font-semibold">Identificação da organização</h2>
+        <CardHeading wrapIdentity title="Identificação da organização" icon={actingContextIcons[kind]} />
         <div className="grid gap-3 sm:grid-cols-2">
           {organization ? <Input label="Tipo organizacional" readOnly value={organizationKinds[organization.kind]} /> : (
             <Select name="kind" label="Tipo organizacional" required disabled={busy} value={kind} error={errors.kind}
-              onChange={(event) => { if (isOrganizationKind(event.target.value)) setKind(event.target.value) }}>
+              onChange={(event) => { if (isOrganizationKind(event.target.value)) onKindChange(event.target.value) }}>
               {Object.entries(organizationKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </Select>
           )}
@@ -97,9 +102,9 @@ function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel
           <Input name="tradeName" label="Nome fantasia" readOnly={busy} value={input.tradeName}
             onChange={(event) => setInput({ ...input, tradeName: event.target.value })} />
         </div>
-      </Card>
-      <Card className="space-y-3">
-        <h2 className="text-muv-h2 font-semibold">Contato comercial</h2>
+        <div className="border-t border-border pt-3">
+          <CardHeading wrapIdentity title="Contato comercial" icon={Mail} level={3} />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Input name="phone" label="Telefone comercial" type="tel" required readOnly={busy} value={input.phone} error={errors.phone}
             onChange={(event) => setInput({ ...input, phone: event.target.value })} />
@@ -108,12 +113,14 @@ function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel
         </div>
       </Card>
       <Card className="space-y-3">
-        <h2 className="text-muv-h2 font-semibold">Endereço cadastral</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <CardHeading wrapIdentity title="Endereço cadastral" icon={MapPin} meta="Use o endereço da organização. As regiões de atendimento são configuradas no perfil operacional." />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {addressFields.map(([name, label]) => (
-            <Input key={name} name={name} label={label} required={name !== 'complement'} readOnly={busy}
-              inputMode={name === 'cep' ? 'numeric' : undefined} value={input.address[name]} error={errors[name]}
-              onChange={(event) => setInput({ ...input, address: { ...input.address, [name]: event.target.value } })} />
+            <div key={name} className={name === 'street' ? 'min-w-0 xl:col-span-2' : 'min-w-0'}>
+              <Input name={name} label={label} required={name !== 'complement'} readOnly={busy}
+                inputMode={name === 'cep' ? 'numeric' : undefined} value={input.address[name]} error={errors[name]}
+                onChange={(event) => setInput({ ...input, address: { ...input.address, [name]: event.target.value } })} />
+            </div>
           ))}
           <Select name="state" label="UF" required disabled={busy} value={input.address.state} error={errors.state}
             onChange={(event) => setInput({ ...input, address: { ...input.address, state: event.target.value } })}>
@@ -123,20 +130,15 @@ function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel
         </div>
       </Card>
       <Card className="space-y-4">
-        <fieldset className="space-y-3">
-          <legend className="text-muv-h2 font-semibold">Modalidades pretendidas</legend>
-          <p className="text-muted">Envie a solicitação na página Autorizações.</p>
-          {Object.entries(freightModalities).map(([key, label], index) => (
-            <Checkbox key={key} name={key} label={label} disabled={busy} checked={input.intendedModalities.includes(key)}
-              error={index === 0 ? errors.intendedModalities : undefined}
-              onChange={(event) => setInput({ ...input, intendedModalities: event.target.checked
-                ? [...input.intendedModalities, key] : input.intendedModalities.filter((item) => item !== key) })} />
-          ))}
-        </fieldset>
-        {!organization && <Checkbox name="responsibility" label="Declaro ser responsável pela organização neste protótipo."
-          description="A declaração é simulada." required disabled={busy} checked={acceptsResponsibility}
-          error={errors.acceptsResponsibility} onChange={(event) => setAcceptsResponsibility(event.target.checked)} />}
+        <IntendedModalityFields value={input.intendedModalities} error={errors.intendedModalities}
+          disabled={busy} onChange={(intendedModalities) => setInput({ ...input, intendedModalities })} />
       </Card>
+      {!organization && <Card className="space-y-3">
+        <CardHeading wrapIdentity title="Responsabilidade pela organização" icon={ShieldCheck} />
+        <Checkbox name="responsibility" label="Declaro ser responsável pela organização neste protótipo."
+          description="A declaração é simulada." required disabled={busy} checked={acceptsResponsibility}
+          error={errors.acceptsResponsibility} onChange={(event) => setAcceptsResponsibility(event.target.checked)} />
+      </Card>}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" loading={busy}>{organization ? 'Salvar alterações' : 'Cadastrar organização'}</Button>
         {onCancel
@@ -149,24 +151,40 @@ function OrganizationForm({ userId, organization, initialKind, onSaved, onCancel
 
 function OrganizationDetails({ organization }: { organization: Organization }) {
   const { address } = organization
-  const rows = [
-    ['Tipo', organizationKinds[organization.kind]], ['CNPJ', organization.cnpj],
-    ['Razão social', organization.legalName], ['Nome fantasia', organization.tradeName || 'Não informado'],
-    ['Telefone comercial', organization.phone], ['E-mail comercial', organization.email],
-    ['CEP', address.cep], ['Logradouro', address.street], ['Número', address.number],
-    ['Complemento', address.complement || 'Não informado'], ['Bairro', address.neighborhood],
-    ['Município', address.city], ['UF', address.state],
-    ['Modalidades pretendidas', organization.intendedModalities.map((key) => freightModalities[key]).join(', ')],
-    ['Cadastro', dateFormat.format(new Date(organization.createdAt))],
+  const sections = [
+    {
+      title: 'Identificação e contato', icon: actingContextIcons[organization.kind],
+      rows: [
+        ['Tipo', organizationKinds[organization.kind]], ['CNPJ', organization.cnpj],
+        ['Razão social', organization.legalName], ['Nome fantasia', organization.tradeName || 'Não informado'],
+        ['Telefone comercial', organization.phone], ['E-mail comercial', organization.email],
+      ],
+    },
+    {
+      title: 'Endereço cadastral', icon: MapPin,
+      rows: [
+        ['CEP', address.cep], ['Logradouro', address.street], ['Número', address.number],
+        ['Complemento', address.complement || 'Não informado'], ['Bairro', address.neighborhood],
+        ['Município', address.city], ['UF', address.state],
+      ],
+    },
+    {
+      title: 'Modalidades e registro', icon: ShieldCheck,
+      rows: [
+        ['Modalidades pretendidas', organization.intendedModalities.map((key) => freightModalities[key]).join(', ')],
+        ['Cadastro', dateFormat.format(new Date(organization.createdAt))],
+        ...(organization.createdAt === organization.updatedAt ? [] : [['Atualização', dateFormat.format(new Date(organization.updatedAt))]]),
+      ],
+    },
   ]
-  if (organization.createdAt !== organization.updatedAt) rows.push(['Atualização', dateFormat.format(new Date(organization.updatedAt))])
-  return (
-    <Card>
+  return sections.map(({ title, icon, rows }) => (
+    <Card key={title} className="space-y-4">
+      <CardHeading wrapIdentity title={title} icon={icon} />
       <dl className="grid gap-3 [overflow-wrap:anywhere] sm:grid-cols-2">
-        {rows.map(([label, value]) => <div key={label}><dt className="text-muted">{label}</dt><dd>{value}</dd></div>)}
+        {rows.map(([label, value]) => <div key={label}><dt className="text-muv-small text-muted">{label}</dt><dd className="font-medium">{value}</dd></div>)}
       </dl>
     </Card>
-  )
+  ))
 }
 
 function OrganizationContent({ userId, kind, organizationId }: { userId: string; kind: OrganizationKind; organizationId?: string }) {
@@ -179,6 +197,9 @@ function OrganizationContent({ userId, kind, organizationId }: { userId: string;
   const heading = useRef<HTMLHeadingElement>(null)
   const confirmation = useRef<HTMLDivElement>(null)
   const active = access?.activeContext
+  const [selectedKind, setSelectedKind] = useState(kind)
+  const KindIcon = actingContextIcons[selectedKind]
+  const kindLabel = organizationKinds[selectedKind].toLowerCase()
   const savedContexts = access?.contexts.filter((item) => 'organizationId' in item && item.organizationId === savedId) ?? []
 
   useEffect(() => {
@@ -193,41 +214,52 @@ function OrganizationContent({ userId, kind, organizationId }: { userId: string;
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-6xl space-y-5">
       {!organizationId && <Link to="/prestador" className={linkStyle}>Voltar à área do prestador</Link>}
-      <h1 ref={heading} tabIndex={-1} className="text-muv-h1 font-bold">{organizationId ? 'Perfil organizacional' : 'Cadastro organizacional'}</h1>
+      <header className="flex flex-wrap items-start gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-muv-card bg-primary-light text-primary">
+          <KindIcon size={24} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-[1_1_13rem] [overflow-wrap:anywhere]">
+          <h1 ref={heading} tabIndex={-1} className="text-muv-h2 font-bold sm:text-muv-h1">
+            {organizationId ? (editing ? 'Editar cadastro de ' : 'Perfil de ') + kindLabel : 'Cadastro de ' + kindLabel}
+          </h1>
+          {(!organization || editing) && <p className="text-muv-small text-muted">
+            {organization?.tradeName || organization?.legalName || 'Cadastro vinculado à conta do responsável.'}
+          </p>}
+        </div>
+      </header>
       {savedId && <div ref={confirmation} tabIndex={-1}>
         <Alert role="status" variant="success">{organizationId ? 'Dados organizacionais atualizados.'
           : 'Cadastro realizado. Seu ambiente organizacional está disponível para preparação operacional.'}</Alert>
       </div>}
-      {account && <Card className="space-y-3">
-        <h2 className="text-muv-h2 font-semibold">Dados do responsável</h2>
-        <dl className="grid gap-3 [overflow-wrap:anywhere] sm:grid-cols-2">
-          {[['Nome completo', account.fullName], ['CPF', account.cpf], ['Telefone', account.phone], ['E-mail', account.email]]
-            .map(([label, value]) => <div key={label}><dt className="text-muted">{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-        <Link to={accountRoute} className={linkStyle}>Minha conta</Link>
-      </Card>}
-      {!organizationId && savedId ? (
-        <Card className="space-y-4">
-          {savedContexts.length > 0 && <ContextChoices contexts={savedContexts} />}
-          <Link to={active ? environmentRoutes[active.kind] : '/prestador'} className={linkStyle}>Continuar no contexto atual</Link>
-        </Card>
-      ) : account && (!organizationId || editing) ? (
-        <OrganizationForm userId={userId} organization={organization} initialKind={kind} onSaved={saved}
-          onCancel={organizationId ? () => setEditing(false) : undefined} />
-      ) : organization ? (
-        <>
-          <OrganizationDetails organization={organization} />
-          <Link to={serviceRegionRoutes[kind]} className={`block ${linkStyle}`}>Gerenciar regiões de atendimento</Link>
-          <Button onClick={() => { setSavedId(null); setEditing(true) }}>Editar dados organizacionais</Button>
-        </>
-      ) : result?.kind === 'missing' ? (
-        <Alert>
-          Este contexto demonstrativo ainda não possui cadastro organizacional.
-          <Link to={organizationRegistrationRoutes[kind]} className={`mt-2 block ${linkStyle}`}>Cadastrar organização</Link>
-        </Alert>
-      ) : <Alert role="alert" variant="danger">Não foi possível consultar os dados organizacionais no contexto atual.</Alert>}
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        {account && <AccountIdentityCard account={account} role="Responsável pela organização" />}
+        <div className={`min-w-0 space-y-4 ${account ? '' : 'lg:col-span-2'}`}>
+          {!organizationId && savedId ? (
+            <Card className="space-y-4">
+              {savedContexts.length > 0 && <ContextChoices contexts={savedContexts} />}
+              <Link to={active ? environmentRoutes[active.kind] : '/prestador'} className={linkStyle}>Continuar no contexto atual</Link>
+            </Card>
+          ) : account && (!organizationId || editing) ? (
+            <OrganizationForm userId={userId} organization={organization} kind={selectedKind} onKindChange={setSelectedKind} onSaved={saved}
+              onCancel={organizationId ? () => setEditing(false) : undefined} />
+          ) : organization ? (
+            <>
+              <OrganizationDetails organization={organization} />
+              <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={() => { setSavedId(null); setEditing(true) }}>Editar dados organizacionais</Button>
+                <Link to={serviceRegionRoutes[kind]} className={linkStyle}>Gerenciar regiões de atendimento</Link>
+              </div>
+            </>
+          ) : result?.kind === 'missing' ? (
+            <Alert>
+              Este contexto demonstrativo ainda não possui cadastro organizacional.
+              <Link to={organizationRegistrationRoutes[kind]} className={`mt-2 block ${linkStyle}`}>Cadastrar organização</Link>
+            </Alert>
+          ) : <Alert role="alert" variant="danger">Não foi possível consultar os dados organizacionais no contexto atual.</Alert>}
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,11 +1,11 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 
 import FormField from '../forms/FormField'
 import type { FormFieldOptions } from '../forms/FormField'
 
-type InputProps =
+export type InputProps =
   InputHTMLAttributes<HTMLInputElement> &
-  FormFieldOptions
+  FormFieldOptions & { endAction?: (id: string) => ReactNode }
 
 export default function Input({
   label,
@@ -15,6 +15,7 @@ export default function Input({
   required,
   className = '',
   type = 'text',
+  endAction,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
   ...props
@@ -29,19 +30,24 @@ export default function Input({
       describedBy={describedBy}
       invalid={invalid}
     >
-      {(control) => (
-        <input
-          {...props}
-          {...control}
-          type={type}
-          required={required}
-          className={`
-            ${control.className}
-            min-h-[var(--muv-input-height)]
-            ${className}
-          `}
-        />
-      )}
+      {(control) => {
+        const input = (
+          <input
+            {...props}
+            {...control}
+            type={type}
+            required={required}
+            className={`${control.className} min-h-[var(--muv-input-height)]
+              ${endAction ? 'pr-12 sm:pr-12' : ''} ${className}`}
+          />
+        )
+        return endAction ? (
+          <div className="relative">
+            {input}
+            {endAction(control.id)}
+          </div>
+        ) : input
+      }}
     </FormField>
   )
 }

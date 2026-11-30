@@ -1,4 +1,7 @@
-import { UserRound } from 'lucide-react'
+import { History, IdCard, Link2, UserRound } from 'lucide-react'
+import { actingContextIcons } from '../../components/common/actingContextIcons'
+import PageHeader from '../../components/common/PageHeader'
+import Badge from '../../components/ui/Badge'
 import CardHeading from '../../components/common/CardHeading'
 import { impactMessage } from './impactMessage'
 import { readDriverLinkImpact } from '../../services/driverVerification'
@@ -21,6 +24,7 @@ import { endDriverLink, readDriverLinkDetails, recordDriverVerification } from '
 import type { DriverLinkActor, DriverLinkDetail } from '../../services/driverVerification'
 
 const verificationLabels = { pending: 'Pendente', approved: 'Aprovada', rejected: 'Rejeitada' }
+const verificationVariants = { pending: 'warning', approved: 'success', rejected: 'danger' } as const
 const linkStyle = 'font-semibold text-primary underline underline-offset-2'
 const date = (value: string) => new Date(value).toLocaleString('pt-BR')
 const messages = {
@@ -55,7 +59,10 @@ function Evidence({ evidence }: { evidence: DriverEvidence }) {
 
 export function VerificationSummary({ detail }: { detail: DriverLinkDetail }) {
   return <>
-    <p>Vínculo {detail.status === 'active' ? 'ativo' : 'encerrado'} · Verificação {verificationLabels[detail.verification].toLowerCase()}</p>
+    <div className="flex flex-wrap gap-2">
+      <Badge variant={detail.status === 'active' ? 'success' : 'neutral'}>Vínculo {detail.status === 'active' ? 'ativo' : 'encerrado'}</Badge>
+      <Badge variant={verificationVariants[detail.verification]}>Verificação {verificationLabels[detail.verification].toLowerCase()}</Badge>
+    </div>
     {detail.status === 'active' && detail.expired && <p>CNH vencida.</p>}
     {detail.status === 'active' && detail.differences.length > 0 && <p>Habilitação atual diverge do último retrato.</p>}
   </>
@@ -105,14 +112,17 @@ function DriverLinkPanel({ actor, detail }: { actor: DriverLinkActor; detail: Dr
   }
 
   return <article className="space-y-4 [overflow-wrap:anywhere]">
-    <Card className="space-y-2">
-      <CardHeading icon={UserRound} title={actor.kind === 'driver' ? detail.organizationName : detail.name} />
-      <p>{organizationKinds[detail.organizationKind]} · {actor.kind === 'driver' ? detail.name : detail.organizationName}</p>
-      <p>Vínculo {detail.id}</p>
-      <p>Aceite em {date(detail.acceptedAt)}</p>
+    <Card className="space-y-4 border-t-4 border-t-primary">
+      <CardHeading wrapIdentity icon={actor.kind === 'driver' ? actingContextIcons[detail.organizationKind] : UserRound}
+        title={actor.kind === 'driver' ? detail.organizationName : detail.name}
+        meta={organizationKinds[detail.organizationKind] + ' · ' + (actor.kind === 'driver' ? detail.name : detail.organizationName)} />
+      <dl className="grid gap-3 border-y border-border py-3 sm:grid-cols-2">
+        <div><dt className="text-muv-small text-muted">Identificador do vínculo</dt><dd>{detail.id}</dd></div>
+        <div><dt className="text-muv-small text-muted">Aceite</dt><dd>{date(detail.acceptedAt)}</dd></div>
+      </dl>
       <VerificationSummary detail={detail} />
       {latest && <p>Última decisão em {date(latest.at)}{latest.result === 'rejected' ? ' · ' + latest.reason : ''}</p>}
-      <p>A verificação é independente da autorização administrativa. A aptidão para fretes depende de critérios operacionais.</p>
+      <p className="text-muv-small text-muted">A verificação é independente da autorização administrativa. A aptidão para fretes depende de critérios operacionais.</p>
     </Card>
     <div ref={feedback} tabIndex={-1}>{notice && <Alert role={notice.error ? 'alert' : 'status'}
       variant={notice.error ? 'danger' : 'success'}>{notice.text}</Alert>}</div>
@@ -121,32 +131,34 @@ function DriverLinkPanel({ actor, detail }: { actor: DriverLinkActor; detail: Dr
       <p>Encerrado em {date(detail.ending.at)} por {detail.ending.authorName} ({detail.ending.source === 'driver' ? 'motorista' : 'organização'}).</p>
       <p>Justificativa: {detail.ending.reason}</p>
     </Card>}
-    {current && active && <Card className="space-y-3">
-      <h3 className="text-muv-h2 font-semibold">Dados profissionais atuais</h3>
-      <Evidence evidence={current} />
-      {current.kind === 'available' && <p>CNH {active.expired ? 'vencida' : 'vigente'}.</p>}
-      {current.kind === 'available' && before?.kind === 'available' && active.differences.length > 0 && <>
-        <h4 className="font-semibold">Diferenças em relação à última decisão</h4>
-        <ul className="space-y-1">{active.differences.map((field) => <li key={field}>
-          <strong>{evidenceFields[field]}</strong> · Analisado: {fieldValue(before.details, field)} · Atual: {fieldValue(current.details, field)}
-        </li>)}</ul>
-      </>}
-      {actor.kind === 'organization' && <div className="flex flex-wrap gap-2">
-        <Button disabled={current.kind !== 'available' || active.expired} onClick={() => show('approved')}>{titles.approved}</Button>
-        <Button variant="secondary" onClick={() => show('rejected')}>{titles.rejected}</Button>
-      </div>}
-      <Button variant="danger" onClick={() => show('end')}>{titles.end}</Button>
-    </Card>}
-    <Card className="space-y-3">
-      <h3 className="text-muv-h2 font-semibold">Histórico de verificações</h3>
-      {detail.history.length ? <ol className="space-y-3">{detail.history.map((decision) => <li className="space-y-2 border-t border-border pt-3" key={decision.id}>
-        <h4 className="font-semibold">Análise {decision.sequence} · {verificationLabels[decision.result]}</h4>
-        <p>{decision.authorName} · {date(decision.at)}</p>
-        {decision.result === 'rejected' && <p>Justificativa: {decision.reason}</p>}
-        <p className="font-semibold">Retrato analisado</p>
-        <Evidence evidence={decision.evidence} />
-      </li>)}</ol> : <p>Nenhuma decisão registrada.</p>}
-    </Card>
+    <div className={`grid min-w-0 items-start gap-4 ${current && active ? 'xl:grid-cols-2' : ''}`}>
+      {current && active && <Card className="space-y-4">
+        <CardHeading wrapIdentity level={3} title="Dados profissionais atuais" icon={IdCard} />
+        <Evidence evidence={current} />
+        {current.kind === 'available' && <p>CNH {active.expired ? 'vencida' : 'vigente'}.</p>}
+        {current.kind === 'available' && before?.kind === 'available' && active.differences.length > 0 && <>
+          <h4 className="font-semibold">Diferenças em relação à última decisão</h4>
+          <ul className="space-y-1">{active.differences.map((field) => <li key={field}>
+            <strong>{evidenceFields[field]}</strong> · Analisado: {fieldValue(before.details, field)} · Atual: {fieldValue(current.details, field)}
+          </li>)}</ul>
+        </>}
+        {actor.kind === 'organization' && <div className="flex flex-wrap gap-2">
+          <Button disabled={current.kind !== 'available' || active.expired} onClick={() => show('approved')}>{titles.approved}</Button>
+          <Button variant="secondary" onClick={() => show('rejected')}>{titles.rejected}</Button>
+        </div>}
+        <Button variant="danger" onClick={() => show('end')}>{titles.end}</Button>
+      </Card>}
+      <Card className="space-y-3">
+        <CardHeading wrapIdentity level={3} title="Histórico de verificações" icon={History} />
+        {detail.history.length ? <ol className="space-y-3">{detail.history.map((decision) => <li className="space-y-2 border-t border-border pt-3" key={decision.id}>
+          <h4 className="font-semibold">Análise {decision.sequence} · {verificationLabels[decision.result]}</h4>
+          <p>{decision.authorName} · {date(decision.at)}</p>
+          {decision.result === 'rejected' && <p>Justificativa: {decision.reason}</p>}
+          <p className="font-semibold">Retrato analisado</p>
+          <Evidence evidence={decision.evidence} />
+        </li>)}</ol> : <p>Nenhuma decisão registrada.</p>}
+      </Card>
+    </div>
     <Modal open={!!dialog} onClose={() => setDialog(undefined)} title={dialog ? titles[dialog.action] : ''}
       description={dialog?.action === 'end'
         ? 'O contexto deste vínculo será retirado. O histórico ficará disponível às partes.'
@@ -175,7 +187,7 @@ export function OrganizationDriverDetailPage() {
   const result = readDriverLinkDetails(actor, linkId)
   return <div className="space-y-4">
     <Link to=".." relative="path" className={linkStyle}>Voltar à equipe</Link>
-    <h1 className="text-muv-h1 font-bold">Verificação do vínculo</h1>
+    <PageHeader title="Verificação do vínculo" description="Consulte a habilitação apresentada e as decisões da organização." />
     {result.kind === 'ready' && result.links[0] ? <DriverLinkPanel key={user.id + ':' + linkId} actor={actor} detail={result.links[0]} />
       : <Alert role="alert" variant="danger">{result.kind === 'notFound' ? 'Vínculo indisponível nesta organização.' : 'Não foi possível consultar o vínculo.'}</Alert>}
   </div>
@@ -188,18 +200,21 @@ export function OwnDriverLinksPage({ selected = false }: { selected?: boolean })
   const actor: DriverLinkActor = { kind: 'driver', userId: user.id, activeContext: selected ? true : undefined }
   const result = readDriverLinkDetails(actor, selected && context?.kind === 'linkedDriver' ? context.linkId : undefined)
   const content = <>
-    <h1 className="text-muv-h1 font-bold">{selected ? 'Vínculo selecionado' : 'Meus vínculos'}</h1>
-    <ul className="space-y-2">
-      <li><Link className={linkStyle} to={driverProfessionalRoute}>Perfil profissional</Link></li>
-      <li><Link className={linkStyle} to={driverInvitationsRoute}>Convites recebidos</Link></li>
-      <li><Link className={linkStyle} to={accountRoute}>Selecionar contexto em Minha conta</Link></li>
-      {selected && <li><Link className={linkStyle} to={driverOwnLinksRoute}>Histórico de todos os meus vínculos</Link></li>}
-    </ul>
+    <PageHeader title={selected ? 'Vínculo selecionado' : 'Meus vínculos'} />
+    <Card className="space-y-3">
+      <CardHeading wrapIdentity title="Área profissional" icon={Link2} />
+      <ul className="flex flex-wrap gap-x-5 gap-y-3">
+        <li><Link className={linkStyle} to={driverProfessionalRoute}>Perfil profissional</Link></li>
+        <li><Link className={linkStyle} to={driverInvitationsRoute}>Convites recebidos</Link></li>
+        <li><Link className={linkStyle} to={accountRoute}>Selecionar contexto em Minha conta</Link></li>
+        {selected && <li><Link className={linkStyle} to={driverOwnLinksRoute}>Histórico de todos os meus vínculos</Link></li>}
+      </ul>
+    </Card>
     {result.kind === 'notFound' && <Alert variant="warning">Este contexto está sem vínculo organizacional de negócio ativo.</Alert>}
     {(result.kind === 'storageError' || result.kind === 'denied') && <Alert role="alert" variant="danger">Não foi possível consultar os vínculos.</Alert>}
     {result.kind === 'ready' && (result.links.length > 0 ? result.links.map((detail) =>
       <DriverLinkPanel key={user.id + ':' + detail.id} actor={actor} detail={detail} />) : <Card>Nenhum vínculo registrado.</Card>)}
   </>
   return selected ? <div className="space-y-4">{content}</div>
-    : <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">{content}</main>
+    : <main className="mx-auto max-w-6xl space-y-5 px-4 py-6">{content}</main>
 }

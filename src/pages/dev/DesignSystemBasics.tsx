@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import type { ComponentProps } from 'react'
-import { ArrowDown, ArrowRight, Bell, Eye, EyeOff, Filter, Info, Package, Plus } from 'lucide-react'
+import { ArrowDown, ArrowRight, Bell, Filter, Info, Package, Plus, UsersRound } from 'lucide-react'
 import TextLink from '../../components/ui/TextLink'
 import Tabs from '../../components/ui/Tabs'
 import PreviousNext from '../../components/ui/PreviousNext'
@@ -17,6 +17,7 @@ import Button from '../../components/ui/Button'
 import Checkbox from '../../components/ui/Checkbox'
 import DataTable from '../../components/ui/DataTable'
 import Input from '../../components/ui/Input'
+import PasswordInput from '../../components/ui/PasswordInput'
 import RadioGroup from '../../components/ui/RadioGroup'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
@@ -71,12 +72,7 @@ export function InputDemo() {
 }
 
 export function PasswordDemo() {
-  const [visible, setVisible] = useState(false)
-  const id = useId()
-  return <div className="ds-flow">
-    <Input id={id} label="Senha fictícia" type={visible ? 'text' : 'password'} defaultValue="SomenteDemo" autoComplete="off" />
-    <Button size="sm" variant="outline" aria-controls={id} leftIcon={visible ? <EyeOff size={16} /> : <Eye size={16} />} onClick={() => setVisible(!visible)}>{visible ? 'Ocultar senha' : 'Mostrar senha'}</Button>
-  </div>
+  return <PasswordInput label="Senha fictícia" defaultValue="SomenteDemo" autoComplete="off" />
 }
 
 function ModalityOptions() {
@@ -105,6 +101,7 @@ export function CheckboxDemo() {
     <Checkbox label="Li o resumo" defaultChecked />
     <Checkbox label="Concordo com a demonstração" error="Confirme para continuar." />
     <Checkbox label="Aviso obrigatório" defaultChecked disabled />
+    <Checkbox label="Frete de encomendas" variant="card" icon={Package} defaultChecked />
   </div>
 }
 
@@ -114,8 +111,8 @@ export function RadioDemo() {
   const [period, setPeriod] = useState('manha')
   return <div className="ds-flow">
     <RadioGroup name={`${id}-mode`} label="Modalidade" variant="card" value={mode} onChange={setMode} options={[
-      { value: 'pessoas', label: 'Pessoas', description: 'Transporte de passageiros' },
-      { value: 'encomendas', label: 'Encomendas', description: 'Transporte de volumes' },
+      { value: 'pessoas', label: 'Pessoas', description: 'Transporte de passageiros', icon: UsersRound },
+      { value: 'encomendas', label: 'Encomendas', description: 'Transporte de volumes', icon: Package },
     ]} />
     <RadioGroup name={`${id}-period`} label="Turno" value={period} onChange={setPeriod} options={[
       { value: 'manha', label: 'Manhã' }, { value: 'tarde', label: 'Tarde' }, { value: 'noite', label: 'Noite', disabled: true },

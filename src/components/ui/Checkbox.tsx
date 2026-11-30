@@ -1,14 +1,17 @@
 import { useId } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import type { InputHTMLAttributes } from 'react'
 
 type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label: string
   description?: string
   error?: string
+  variant?: 'default' | 'card'
+  icon?: LucideIcon
 }
 
 export default function Checkbox({
-  id, label, description, error, required, disabled, className = '',
+  id, label, description, error, required, disabled, className = '', variant = 'default', icon: Icon,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
   ...props
@@ -24,12 +27,14 @@ export default function Checkbox({
   ].filter(Boolean).join(' ')
 
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`space-y-2 ${variant === 'card' ? 'flex min-w-0 flex-col' : ''} ${className}`}>
       <label
         htmlFor={checkboxId}
-        className={`flex items-start gap-3 ${disabled
+        className={`flex items-start ${variant === 'card' ? 'gap-2' : 'gap-3'} ${disabled
           ? 'cursor-not-allowed text-muted'
-          : 'cursor-pointer text-foreground'}`}
+          : 'cursor-pointer text-foreground'} ${variant === 'card'
+          ? 'flex-1 rounded-muv-card border border-border bg-surface p-2 sm:p-3 has-checked:border-primary has-checked:bg-primary-light hover:border-primary'
+          : ''}`}
       >
         <input
           {...props}
@@ -42,7 +47,8 @@ export default function Checkbox({
           className="mt-0.5 size-5 shrink-0 accent-primary cursor-pointer disabled:cursor-not-allowed"
         />
         <span className="min-w-0">
-          <span className="text-muv-body font-medium">
+          <span className={variant === 'card' ? 'text-muv-label font-semibold' : 'text-muv-body font-medium'}>
+            {Icon && <Icon size={18} aria-hidden="true" className="mr-2 inline-block align-text-bottom text-primary" />}
             {label}
             {required && <span aria-hidden="true" className="ml-1 text-danger">*</span>}
           </span>

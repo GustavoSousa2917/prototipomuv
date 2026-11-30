@@ -1,14 +1,18 @@
+import { IdCard, Route } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 
+import AccountIdentityCard from '../../components/common/AccountIdentityCard'
+import CardHeading from '../../components/common/CardHeading'
+import IntendedModalityFields from '../../components/forms/IntendedModalityFields'
 import ContextChoices from '../../components/common/ContextChoices'
 import DriverProfessionalFields from '../../components/forms/DriverProfessionalFields'
 import Alert from '../../components/feedback/Alert'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import Checkbox from '../../components/ui/Checkbox'
-import { accountRoute, autonomousProfileRoute, autonomousRegistrationRoute, driverProfessionalRoute, environmentRoutes, serviceRegionRoutes } from '../../constants/environmentRoutes'
+import Badge from '../../components/ui/Badge'
+import { autonomousProfileRoute, autonomousRegistrationRoute, driverProfessionalRoute, environmentRoutes, serviceRegionRoutes } from '../../constants/environmentRoutes'
 import { useAuth } from '../../contexts/authContext'
 import { freightModalities } from '../../domain/autonomousProvider'
 import { driverDetails, emptyDriverProfessional, formatCnh, isCnhCurrent } from '../../domain/driverProfessional'
@@ -126,9 +130,9 @@ function ProfessionalRegistration({ userId, create }: { userId: string; create: 
   const returnTo = active ? environmentRoutes[active.kind] : '/prestador'
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 [overflow-wrap:anywhere]">
+    <div className="mx-auto w-full max-w-6xl space-y-5 [overflow-wrap:anywhere]">
       {create && <Link to="/prestador" className={linkStyle}>Voltar à área do prestador</Link>}
-      <h1 ref={title} tabIndex={-1} className="text-muv-h1 font-bold">{create ? 'Cadastro de prestador autônomo' : 'Perfil do prestador autônomo'}</h1>
+      <h1 ref={title} tabIndex={-1} className="text-muv-h2 font-bold sm:text-muv-h1">{create ? 'Cadastro de prestador autônomo' : editing ? 'Editar dados do prestador autônomo' : 'Perfil do prestador autônomo'}</h1>
       {feedback && <div ref={focusedFeedback} tabIndex={-1}>
         <Alert role={failed ? 'alert' : 'status'} variant={failed ? 'danger' : 'success'}>{feedback}</Alert>
       </div>}
@@ -144,83 +148,79 @@ function ProfessionalRegistration({ userId, create }: { userId: string; create: 
           {professional && !isCnhCurrent(professional.cnhExpiresAt) && <Alert variant="warning">
             CNH vencida. Informe uma validade vigente para atualizar o cadastro.
           </Alert>}
-          <Card className="space-y-3">
-            <h2 className="text-muv-h2 font-semibold">Dados da conta</h2>
-            <dl className="grid gap-3 break-words sm:grid-cols-2">
-              <div><dt className="text-muted">Nome completo</dt><dd>{result.account.fullName}</dd></div>
-              <div><dt className="text-muted">CPF</dt><dd>{result.account.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')}</dd></div>
-              <div><dt className="text-muted">Telefone</dt><dd>{result.account.phone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3')}</dd></div>
-              <div><dt className="text-muted">E-mail</dt><dd>{result.account.email}</dd></div>
-            </dl>
-            <Link to={accountRoute} className={linkStyle}>Minha conta</Link>
-          </Card>
-          {editing && draft ? (
-            <form ref={form} onSubmit={submit} noValidate aria-busy={processing} className="space-y-4">
-              <Card className="space-y-4">
-                <h2 className="text-muv-h2 font-semibold">Habilitação profissional</h2>
-                {create && professional && <p className="text-muted">Habilitação reaproveitada do perfil profissional da conta.</p>}
-                <DriverProfessionalFields draft={draft} errors={errors} processing={processing} change={changeDriver} />
-                {create && revision !== result.revision && <Button type="button" variant="secondary" onClick={restartDraft}>Carregar dados atuais</Button>}
+          <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div className="min-w-0 space-y-4">
+              <AccountIdentityCard account={result.account} role="Prestador autônomo"
+                status={provider ? <Badge variant="success">Cadastro realizado</Badge> : undefined} />
+              <Card className="space-y-3">
+                <CardHeading wrapIdentity title="Próximas etapas" icon={Route} />
+                <p className="text-muv-small text-muted">
+                  {create && 'Após o cadastro, selecione a atuação de prestador autônomo. '}
+                  Configure as regiões de atendimento e solicite autorização para as modalidades desejadas.
+                </p>
               </Card>
-              <Card>
-                <fieldset className="space-y-3" aria-describedby="modality-hint">
-                  <legend className="text-muv-h2 font-semibold">Modalidades pretendidas</legend>
-                  <p id="modality-hint" className="text-muted">Envie a solicitação na página Autorizações.</p>
-                  {Object.entries(freightModalities).map(([key, label], index) => (
-                    <Checkbox key={key} label={label} name="intendedModalities" disabled={processing}
-                      checked={draft.intendedModalities.includes(key)} error={index === 0 ? errors.intendedModalities : undefined}
-                      onChange={(event) => changeModalities(event.target.checked
-                        ? [...draft.intendedModalities, key] : draft.intendedModalities.filter((item) => item !== key))} />
-                  ))}
-                </fieldset>
-              </Card>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button type="submit" loading={processing}>{create ? 'Cadastrar prestador' : 'Salvar alterações'}</Button>
-                {create ? <Link to="/prestador" className={linkStyle}>Cancelar</Link> : (
-                  <Button variant="secondary" disabled={processing} onClick={() => {
-                    setDraft(null)
-                    setErrors({})
-                    setFeedback('')
-                  }}>Cancelar</Button>
-                )}
-              </div>
-            </form>
-          ) : provider ? (
-            <Card className="space-y-4">
-              <h2 className="text-muv-h2 font-semibold">Dados profissionais</h2>
-              <dl className="grid gap-3 sm:grid-cols-2">
-                <div><dt>Número da CNH</dt><dd>{formatCnh(provider.cnhNumber)}</dd></div>
-                <div><dt>Categoria</dt><dd>{provider.cnhCategory}</dd></div>
-                <div><dt>Validade</dt><dd>{provider.cnhExpiresAt.split('-').reverse().join('/')}</dd></div>
-                <div><dt>EAR declarado</dt><dd>{provider.hasEar ? 'Sim' : 'Não'}</dd></div>
-                <div><dt>Cadastro</dt><dd>{dateFormat.format(new Date(provider.createdAt))}</dd></div>
-                {provider.updatedAt !== provider.createdAt && <div><dt>Atualização</dt><dd>{dateFormat.format(new Date(provider.updatedAt))}</dd></div>}
-              </dl>
-              <div>
-                <h3 className="font-semibold">Modalidades pretendidas</h3>
-                <ul className="list-disc pl-5">
-                  {provider.intendedModalities.map((key) => <li key={key}>{freightModalities[key]}</li>)}
-                </ul>
-              </div>
-              <p className="text-muted">O cadastro permite preparar a operação. Consulte a situação administrativa na página Autorizações. A prontidão operacional será determinada em etapa posterior.</p>
-              {!create && <Link to={driverProfessionalRoute} className={`block ${linkStyle}`}>Consultar habilitação compartilhada</Link>}
-              {!create && <Link to={serviceRegionRoutes.autonomous} className={`block ${linkStyle}`}>Gerenciar regiões de atendimento</Link>}
-              {create ? (
-                <div className="space-y-4">
-                  {!saved && <Link to={autonomousProfileRoute} className={linkStyle}>Consultar cadastro profissional</Link>}
-                  {autonomous.length > 0 && <ContextChoices contexts={autonomous} />}
-                  <Link to={returnTo} className={linkStyle}>Continuar no contexto atual</Link>
-                </div>
+            </div>
+            <div className="min-w-0">
+              {editing && draft ? (
+                <form ref={form} onSubmit={submit} noValidate aria-busy={processing} className="space-y-4">
+                  <Card className="space-y-4">
+                    <CardHeading wrapIdentity title="Habilitação profissional" icon={IdCard} />
+                    {create && professional && <p className="text-muted">Habilitação reaproveitada do perfil profissional da conta.</p>}
+                    <DriverProfessionalFields draft={draft} errors={errors} processing={processing} change={changeDriver} />
+                    {create && revision !== result.revision && <Button type="button" variant="secondary" onClick={restartDraft}>Carregar dados atuais</Button>}
+                  </Card>
+                  <Card>
+                    <IntendedModalityFields name="intendedModalities" value={draft.intendedModalities}
+                      disabled={processing} error={errors.intendedModalities} onChange={changeModalities} />
+                  </Card>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button type="submit" loading={processing}>{create ? 'Cadastrar prestador' : 'Salvar alterações'}</Button>
+                    {create ? <Link to="/prestador" className={linkStyle}>Cancelar</Link> : (
+                      <Button variant="secondary" disabled={processing} onClick={() => {
+                        setDraft(null)
+                        setErrors({})
+                        setFeedback('')
+                      }}>Cancelar</Button>
+                    )}
+                  </div>
+                </form>
+              ) : provider ? (
+                <Card className="space-y-4">
+                  <CardHeading wrapIdentity title="Dados profissionais" icon={IdCard} />
+                  <dl className="grid gap-3 sm:grid-cols-2">
+                    <div><dt>Número da CNH</dt><dd>{formatCnh(provider.cnhNumber)}</dd></div>
+                    <div><dt>Categoria</dt><dd>{provider.cnhCategory}</dd></div>
+                    <div><dt>Validade</dt><dd>{provider.cnhExpiresAt.split('-').reverse().join('/')}</dd></div>
+                    <div><dt>EAR declarado</dt><dd>{provider.hasEar ? 'Sim' : 'Não'}</dd></div>
+                    <div><dt>Cadastro</dt><dd>{dateFormat.format(new Date(provider.createdAt))}</dd></div>
+                    {provider.updatedAt !== provider.createdAt && <div><dt>Atualização</dt><dd>{dateFormat.format(new Date(provider.updatedAt))}</dd></div>}
+                  </dl>
+                  <div>
+                    <h3 className="font-semibold">Modalidades pretendidas</h3>
+                    <ul className="list-disc pl-5">
+                      {provider.intendedModalities.map((key) => <li key={key}>{freightModalities[key]}</li>)}
+                    </ul>
+                  </div>
+                  {!create && <Link to={driverProfessionalRoute} className={`block ${linkStyle}`}>Consultar habilitação compartilhada</Link>}
+                  {!create && <Link to={serviceRegionRoutes.autonomous} className={`block ${linkStyle}`}>Gerenciar regiões de atendimento</Link>}
+                  {create ? (
+                    <div className="space-y-4">
+                      {!saved && <Link to={autonomousProfileRoute} className={linkStyle}>Consultar cadastro profissional</Link>}
+                      {autonomous.length > 0 && <ContextChoices contexts={autonomous} />}
+                      <Link to={returnTo} className={linkStyle}>Continuar no contexto atual</Link>
+                    </div>
+                  ) : (
+                    <Button onClick={restartDraft}>Editar dados profissionais</Button>
+                  )}
+                </Card>
               ) : (
-                <Button onClick={restartDraft}>Editar dados profissionais</Button>
+                <Alert>
+                  Esta conta tem acesso ao ambiente demonstrativo e ainda não possui cadastro profissional.
+                  <Link to={autonomousRegistrationRoute} className={`mt-2 block ${linkStyle}`}>Iniciar cadastro autônomo</Link>
+                </Alert>
               )}
-            </Card>
-          ) : (
-            <Alert>
-              Esta conta tem acesso ao ambiente demonstrativo e ainda não possui cadastro profissional.
-              <Link to={autonomousRegistrationRoute} className={`mt-2 block ${linkStyle}`}>Iniciar cadastro autônomo</Link>
-            </Alert>
-          )}
+            </div>
+          </div>
         </>
       )}
     </div>
